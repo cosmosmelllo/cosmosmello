@@ -167,7 +167,7 @@ def page(path, title, body, desc='An open, sourced record of the projects and mo
 {banner}
 <header class="masthead"><div class="wrap head">
 <a class="brand" href="/">{SUN_MARK.format(c='h', c2='#ffffff')}<span>cosmosmello</span></a>
-<nav aria-label="Main">{nav}<span class="lang" title="Portuguese and Spanish are coming">EN <span class="soon">· PT · ES</span></span></nav>
+<nav aria-label="Main">{nav}</nav>
 </div></header>
 <main id="main">
 {body}
@@ -178,7 +178,6 @@ def page(path, title, body, desc='An open, sourced record of the projects and mo
 <div class="foot-cols">
 <div><p class="eyebrow river">Project</p><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a><a href="/data/">Download data</a></div>
 <div><p class="eyebrow laterite">About</p><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#cite">How to cite</a><a href="/about/#contact">Contact</a></div>
-<div><p class="eyebrow canopy">Language</p><span>English</span><span class="muted">Português (soon)</span><span class="muted">Español (soon)</span></div>
 </div></div>
 <div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data licence: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>

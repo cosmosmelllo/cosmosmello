@@ -151,7 +151,7 @@ def page(path, title, body, desc='An open, sourced record of the projects and mo
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
         for key, href, label in [('projects', '/projects/', 'Projects'), ('timeline', '/timeline/', 'Timeline'),
-                                 ('data', '/data/', 'Data'), ('about', '/about/', 'About')])
+                                 ('about', '/about/', 'About')])
     banner = '<div class="preview">Preview · not yet approved · drafts are shown</div>' if PREVIEW else ''
     full = f'''<!doctype html>
 <html lang="en">
@@ -178,8 +178,8 @@ def page(path, title, body, desc='An open, sourced record of the projects and mo
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
 <div class="foot-cols">
-<div><p class="eyebrow river">Project</p><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a><a href="/data/">Download data</a></div>
-<div><p class="eyebrow laterite">About</p><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#cite">How to cite</a><a href="/about/#contact">Contact</a></div>
+<div><p class="eyebrow river">Project</p><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a></div>
+<div><p class="eyebrow laterite">About</p><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></div>
 </div></div>
 <div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data licence: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>
@@ -236,7 +236,7 @@ home = f'''
 {event_list(events[:3])}
 </div></section>
 <section class="sec rule" id="projects"><div class="wrap">
-<div class="sechead"><div><p class="eyebrow violet">Projects</p><h2>Launch projects</h2></div><a class="btn outline small" href="/data/">Download data (CSV)</a></div>
+<div class="sechead"><div><p class="eyebrow violet">Projects</p><h2>Launch projects</h2></div></div>
 {project_rows(live)}
 </div></section>
 <section class="sec tint" id="methodology"><div class="wrap">
@@ -249,10 +249,7 @@ home = f'''
 <div class="legend">{"".join(f'<span><span class="bar bar-{c}" aria-hidden="true"></span> {s}</span>' for s, c in SECTORS.items())}</div>
 <a class="more" href="/about/#methodology">Read the full methodology →</a>
 </div></section>
-<section class="sec" id="cite"><div class="wrap two">
-<div><p class="eyebrow canopy">How to cite</p><p class="citation">{CITE}</p></div>
-<div><p class="eyebrow canopy">License</p><p>Data and text are free to reuse with credit under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>.</p></div>
-</div></section>
+
 <section class="sec rule" id="about"><div class="wrap about">
 <div class="portrait" aria-hidden="true"><span>Photo</span></div>
 <div><p class="eyebrow laterite">About</p><h2>Started where two rivers meet</h2>
@@ -275,7 +272,6 @@ projects = f'''<section class="sec"><div class="wrap">
 </div>
 {project_rows(live)}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
-<p class="after"><a class="btn outline small" href="/data/projects.csv" download>Download this list (CSV)</a></p>
 </div></section>
 <script>
 (function(){{var sector='',st=document.getElementById('f-status'),co=document.getElementById('f-country');
@@ -329,7 +325,6 @@ for p in live:
 <aside class="pside">
 {map_html}
 <div class="factsbox"><p class="eyebrow river">Facts</p><dl class="facts">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>
-<div class="factsbox" id="cite-this"><p class="eyebrow canopy">Cite this project</p><p class="citation small">{cite}</p></div>
 </aside>
 </div></div></section>'''
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects')
@@ -354,27 +349,7 @@ li.hidden=!!s.value&&!(a&&a.getAttribute('href')==='/projects/'+s.value+'/');}})
 </script>'''
 page('/timeline/', 'Timeline · cosmosmello', timeline, active='timeline')
 
-# Data
-os.makedirs(os.path.join(OUT, 'data'), exist_ok=True)
-exports = {'projects': live, 'timeline': events, 'policies': policies,
-           'actors': [a for a in D['actors'] if any(a['id'] in ids(p.get(f, '')) for p in live for f in ('owners', 'builders', 'funders'))],
-           'sources': D['sources']}
-for name, rows in exports.items():
-    cols = [c for c in (list(D[name][0].keys()) if D[name] else []) if c not in ('publish',)]
-    with open(os.path.join(OUT, 'data', name + '.csv'), 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=cols, extrasaction='ignore'); w.writeheader(); w.writerows(rows)
-dl = ''.join(f'<li><a href="/data/{n}.csv" download>{n}.csv</a> <span class="muted">· {len(r)} rows</span></li>' for n, r in exports.items())
-data = f'''<section class="sec"><div class="wrap">
-<p class="eyebrow river">Data</p><h1 class="ph">Download the data</h1>
-<p class="lead narrow">Everything on this site comes from five tables. They are free to reuse with credit under Creative Commons Attribution 4.0.</p>
-<div class="two">
-<div><h2 class="h3" id="current">Current version: {VERSION}</h2><ul class="plain">{dl}</ul>
-<p class="muted">Tables link to each other by id: each event, policy and source names the project it belongs to.</p></div>
-<div><h2 class="h3" id="change-log">Change log</h2><ol class="plain"><li><b>Version {VERSION}</b> · {e(fdate(TODAY))}<br>First release: three projects.</li></ol>
-<h2 class="h3" id="past">Past versions</h2><p class="muted">Each release will be archived on Zenodo with a permanent DOI, starting with the first public release.</p>
-<h2 class="h3" id="license">License</h2><p><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Please cite as: <span class="citation inline">{CITE}</span></p></div>
-</div></div></section>'''
-page('/data/', 'Data · cosmosmello', data, active='data')
+
 
 # About
 about = f'''<section class="sec"><div class="wrap">
@@ -388,7 +363,6 @@ about = f'''<section class="sec"><div class="wrap">
 <h3>Money</h3><p class="body">Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.</p>
 <h3>Corrections</h3><p class="body">Corrections are public and dated. The old value stays in the change log, so anyone who cited it can see what changed.</p>
 </section>
-<section id="cite"><h2>How to cite</h2><p class="citation">{CITE}</p><p class="body">Each project page has its own citation.</p></section>
 </div>
 <div>
 <section id="mikael"><h2>Mikael Mello</h2><div class="portrait" aria-hidden="true"><span>Photo</span></div><p class="body">cosmosmello is an independent research project by Mikael Mello. He grew up in Manaus, where the Rio Negro and the Solimões run side by side before they mix, and studies Global Studies at UCLA. Brazil and the United States are his two homes.</p></section>

@@ -1,0 +1,10 @@
+id,date,project,type,what_happened,sources,approved_on
+e-0001,2026-02-05,serra-verde,Loan,"Serra Verde agrees a US$565 million financing package with the US International Development Finance Corporation, including an option for the US government to take a minority stake.",s-0010,
+e-0002,2026-04-20,serra-verde,Deal,USA Rare Earth announces an agreement to buy Serra Verde for about US$2.8 billion in cash and shares.,s-0011,
+e-0003,2026-07-23,bioceanic-route,Works,The two halves of the bridge between Porto Murtinho and Carmelo Peralta meet over the Paraguay River.,s-0007,
+e-0004,2026-08-11,autazes-potash,Court,"A federal appeals court (TRF-1) blocks an appeal against the project, leaving in place rulings that uphold its licenses and the Indigenous consultation, according to the company.",s-0002,
+e-0005,2026-08-18,autazes-potash,Court,The president of Brazil's Supreme Federal Court rejects a petition that sought to halt construction permits and other work at the project.,s-0003,
+e-0006,2026-09-03,autazes-potash,Policy,"Brazil enacts Law 15.496, creating Profert, a program to expand domestic fertilizer production.","s-0004, s-0013",
+e-0007,2026-09-03,serra-verde,Deal,USA Rare Earth completes its purchase of Serra Verde.,s-0012,
+e-0008,2026-09-14,autazes-potash,Contract,"Potássio do Brasil signs a 28-year agreement with Gera Center for a modular power plant at the site, which is not yet connected to the grid.",s-0005,
+e-0009,2026-11-26,bioceanic-route,Other,"Brazil's federal tax authority sets 31 December 2027 as the estimated completion date for the bridge works, a year later than its previous estimate.",s-0009,

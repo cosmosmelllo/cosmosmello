@@ -7,6 +7,8 @@ Usage:
 The build stops with a list of problems if any check fails.
 """
 import csv, html, os, re, shutil, sys, datetime
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
+import mapsvg
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'public')
@@ -265,21 +267,25 @@ opts = lambda vals, label: f'<option value="">{label}</option>' + ''.join(f'<opt
 projects = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
 <p class="lead narrow">A project is tracked when it links two or more countries of the Americas, has moved beyond an announcement, and its key facts can be sourced.</p>
-<form class="filters" aria-label="Filter projects">
-<label>Country <select id="f-country">{opts([(c, COUNTRIES[c]) for c in all_countries], "All countries")}</select></label>
-<label>Sector <select id="f-sector">{opts([(s, s) for s in SECTORS], "All sectors")}</select></label>
-<label>Status <select id="f-status">{opts([(s, s) for s in STATUSES], "All statuses")}</select></label>
-</form>
+<div class="chiprow" role="group" aria-label="Filter projects">
+<button type="button" class="chip on" data-sector="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-sector="{s}" aria-pressed="false"><span class="bar bar-{c}" aria-hidden="true"></span>{s}</button>' for s, c in SECTORS.items())}
+<span class="divider" aria-hidden="true"></span>
+<label class="chip select"><span class="vh">Status</span><select id="f-status">{opts([(s, s) for s in STATUSES], "Any status")}</select></label>
+<label class="chip select"><span class="vh">Country</span><select id="f-country">{opts([(c, COUNTRIES[c]) for c in all_countries], "Any country")}</select></label>
+</div>
 {project_rows(live)}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
-<p><a class="btn outline small" href="/data/projects.csv" download>Download this list (CSV)</a></p>
+<p class="after"><a class="btn outline small" href="/data/projects.csv" download>Download this list (CSV)</a></p>
 </div></section>
 <script>
-(function(){{var f=['country','sector','status'].map(function(k){{return document.getElementById('f-'+k)}});
+(function(){{var sector='',st=document.getElementById('f-status'),co=document.getElementById('f-country');
 function run(){{var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){{
-var ok=(!f[0].value||tr.dataset.countries.split(', ').indexOf(f[0].value)>-1)&&(!f[1].value||tr.dataset.sector.split(', ').indexOf(f[1].value)>-1)&&(!f[2].value||tr.dataset.status===f[2].value);
-tr.hidden=!ok;if(ok)shown++;}});document.getElementById('none').hidden=shown>0;}}
-f.forEach(function(s){{s.addEventListener('change',run)}});}})();
+var ok=(!co.value||tr.dataset.countries.split(', ').indexOf(co.value)>-1)&&(!sector||tr.dataset.sector.split(', ').indexOf(sector)>-1)&&(!st.value||tr.dataset.status===st.value);
+tr.hidden=!ok;if(ok)shown++;}});document.getElementById('none').hidden=shown>0;
+st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}}
+document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{sector=b.dataset.sector;
+document.querySelectorAll('.chiprow button').forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});run();}});}});
+st.addEventListener('change',run);co.addEventListener('change',run);}})();
 </script>'''
 page('/projects/', 'Projects · cosmosmello', projects, active='projects')
 
@@ -301,12 +307,18 @@ for p in live:
                   + (f' · about {e(money(p["value_usd"], "USD"))}' if p['currency'] != 'USD' and p['value_usd'] else '') + '</p>') if p['value'] else '<p class="muted">No sourced figure yet.</p>'
     pol_html = ''.join(f'<li><b>{e(r["name"])}</b> · {e(COUNTRIES.get(r["country"], r["country"]))} · {e(r["status"])} since {e(fdate(r["date"]))}<br><span class="src">Source: {src_links(r["sources"])}</span></li>' for r in ppol) or '<li class="muted">None recorded yet.</li>'
     src_html = ''.join(f'<li id="{s}"><a href="{e(S[s]["url"])}" rel="noopener">{e(S[s]["title"])}</a>. {e(S[s]["publisher"])}, {e(fdate(S[s]["date"]))}. <span class="tag">{e(S[s]["type"])}</span>{" <a href=\"" + e(S[s]["archive_url"]) + "\">Saved copy</a>" if S[s]["archive_url"] else ""}</li>' for s in used)
+    map_html = ''
+    if p.get('map'):
+        kinds = {it.strip().split(' ', 1)[0] for it in p['map'].split(';') if it.strip()}
+        key = ('<span class="key"></span>route ' if 'route' in kinds else '') + ('<span class="key d"></span>money ' if 'money' in kinds else '')
+        map_html = f'<figure class="pmap">{mapsvg.svg(300, 200, p["map"], ids(p["countries"]), p["sector"], label="Map of " + p["name"] + ": " + p["location"], zoom=True)}<figcaption>{key}· {e(p["location"])} · positions approximate</figcaption></figure>'
     cite = f'Mello, M. (2026). {e(p["name"])}. In <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com/projects/{p["id"]}/. Accessed [DATE].'
     body = f'''<section class="sec"><div class="wrap">
 <p class="crumbs"><a href="/projects/">Projects</a> / {e(p["name"])}</p>
-<div class="ptop">{bars(p["sector"])}<div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))} · <b>{e(p["status"])}</b></p></div></div>
 <div class="pgrid">
 <div class="pmain">
+<div class="ptop">{bars(p["sector"])}<div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))} · <b>{e(p["status"])}</b></p></div></div>
+{map_html.replace('class="pmap"', 'class="pmap mob"').replace('mc300200', 'mm300200')}
 <section id="summary"><h2 class="h3">Summary</h2><p class="body">{e(p["summary"])}</p><p class="src">Sources: {src_links(p["sources"])}</p></section>
 <section id="money"><h2 class="h3">Money</h2>{money_html}</section>
 <section id="actors"><h2 class="h3">Actors</h2><dl class="facts"><dt>Owners</dt><dd>{actor_list("owners")}</dd><dt>Builders</dt><dd>{actor_list("builders")}</dd><dt>Funders</dt><dd>{actor_list("funders")}</dd></dl></section>
@@ -315,6 +327,7 @@ for p in live:
 <section id="sources"><h2 class="h3">Sources</h2><ol class="sources">{src_html}</ol></section>
 </div>
 <aside class="pside">
+{map_html}
 <div class="factsbox"><p class="eyebrow river">Facts</p><dl class="facts">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>
 <div class="factsbox" id="cite-this"><p class="eyebrow canopy">Cite this project</p><p class="citation small">{cite}</p></div>
 </aside>

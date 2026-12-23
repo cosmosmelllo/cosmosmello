@@ -223,38 +223,30 @@ shutil.copy(os.path.join(ROOT, 'assets', 'site.css'), os.path.join(OUT, 'assets'
 latest_date = max([r['last_checked'] for r in live] or [TODAY])
 
 # Home
-home = f'''
-<div class="infobar"><div class="wrap"><span>Data last updated: {e(fdate(latest_date))}</span><span>{len(live)} projects</span><span>Version {VERSION} (pilot)</span></div></div>
-<section class="hero"><div class="wrap hero-in">
-<div class="hero-text"><p class="eyebrow laterite">An open tracker of integration in the Americas</p>
-<h1>What connects the Americas, and who it reaches.</h1>
-<p class="lead">An open, sourced record of the infrastructure that links countries across the hemisphere, and the money behind it. Starting with Brazil and the United States.</p>
-<div class="buttons"><a class="btn" href="/projects/">View the projects</a><a class="btn outline" href="/about/#methodology">Read the methodology</a></div></div>
-<figure class="hero-fig">{HERO}</figure></div></section>
-<section class="sec rule" id="latest-updates"><div class="wrap">
-<div class="sechead"><div><p class="eyebrow river">Latest updates</p><h2>What changed recently</h2></div><a class="more" href="/timeline/">Full timeline →</a></div>
-{event_list(events[:3])}
-</div></section>
-<section class="sec rule" id="projects"><div class="wrap">
-<div class="sechead"><div><p class="eyebrow violet">Projects</p><h2>Launch projects</h2></div></div>
-{project_rows(live)}
-</div></section>
-<section class="sec tint" id="methodology"><div class="wrap">
-<p class="eyebrow river">Methodology</p><h2 class="narrow">Anything that links two or more countries of the Americas</h2>
-<div class="three">
-<div class="topline laterite"><h3>What is included</h3><p>Projects that cross a border, are financed from another American country, or exist to move goods, energy or data between countries.</p></div>
-<div class="topline river"><h3>How it is verified</h3><p>Every figure carries a source and a date. Official documents first, then company filings, then established news outlets.</p></div>
-<div class="topline canopy"><h3>How it changes</h3><p>Records are versioned. When facts change, the old value stays in the change log.</p></div>
-</div>
-<div class="legend">{"".join(f'<span><span class="bar bar-{c}" aria-hidden="true"></span> {s}</span>' for s, c in SECTORS.items())}</div>
-<a class="more" href="/about/#methodology">Read the full methodology →</a>
-</div></section>
+def cards(rows):
+    out = ''
+    for p in rows:
+        fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
+        out += f'''<li class="card"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
+<p class="ctag">{e(p.get("tagline") or "")}</p>
+<p class="cmeta">{e(route(p))}</p>
+{fig}
+<p class="cfoot"><span>{e(p["status"])}</span><span class="open" aria-hidden="true">Open project →</span></p></li>'''
+    return f'<ul class="cards">{out}</ul>'
 
-<section class="sec rule" id="about"><div class="wrap about">
-<div class="portrait" aria-hidden="true"><span>Photo</span></div>
-<div><p class="eyebrow laterite">About</p><h2>Started where two rivers meet</h2>
-<p class="body">cosmosmello is an independent research project by Mikael Mello. He grew up in Manaus, where the Rio Negro and the Solimões run side by side before they mix, and studies Global Studies at UCLA. Brazil and the United States are his two homes.</p>
-<a class="more" href="/about/">More about the project →</a></div>
+
+home = f'''
+<section class="hero compact"><div class="wrap hero-in">
+<div class="hero-text"><h1>What connects the Americas, and who it reaches.</h1>
+<p class="lead">A repository of the projects that link countries across the hemisphere, and the money behind them.</p></div>
+<figure class="hero-fig">{HERO}</figure></div></section>
+<section class="sec tint" id="projects"><div class="wrap">
+<div class="sechead"><h2>Choose a project</h2><span class="muted">{len(live)} projects · updated {e(fdate(latest_date))}</span></div>
+{cards(live)}
+</div></section>
+<section class="sec" id="about"><div class="wrap">
+<p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
+<a class="more" href="/about/">About the project and its method →</a>
 </div></section>'''
 page('/', 'cosmosmello: an open tracker of integration in the Americas', home)
 

@@ -208,3 +208,7 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 .foot .wrap{gap:16px;padding-top:28px}.foot-top{gap:14px}.foot-nav{gap:0 20px}
 .foot-base{gap:2px 12px;padding-top:12px}
 }
+/* project rows: the whole row opens the project */
+.pt tbody tr{position:relative}.ptitle::after{content:"";position:absolute;inset:0}
+.pt tbody tr:hover{background:var(--paper-2)}.pt tbody tr:hover .ptitle{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.ptitle:focus-visible{outline:none}.ptitle:focus-visible::after{outline:2px solid var(--river);outline-offset:-2px}

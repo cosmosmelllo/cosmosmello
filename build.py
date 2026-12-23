@@ -214,9 +214,8 @@ def project_rows(rows):
     for p in rows:
         out += f'''<tr data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}">
 <th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/{p["id"]}/">{e(p["name"])}</a><span class="sub">{e(route(p))}</span></div></div></th>
-<td>{status_dot(p["status"])}</td>
-<td class="arrow"><span aria-hidden="true">→</span></td></tr>'''
-    return f'''<div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:72%">Project</th><th scope="col" style="width:22%">Status</th><th scope="col" style="width:6%"><span class="vh">Open</span></th></tr></thead>
+<td>{status_dot(p["status"])}</td></tr>'''
+    return f'''<div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:80%">Project</th><th scope="col" style="width:20%">Status</th></tr></thead>
 <tbody>{out}</tbody></table></div>'''
 
 

@@ -131,7 +131,7 @@ p{margin:0 0 12px}
 
 .masthead nav{gap:16px}
 }
-/* color rule: river blue means "you can click this"; labels and lines stay neutral */
+/* labels and lines stay neutral */
 .eyebrow.laterite,.eyebrow.river,.eyebrow.violet,.eyebrow.canopy{color:var(--ink-muted)}
 .foot{border-top:1px solid var(--rule)}
 .pt thead th{border-bottom:1px solid var(--ink-muted)}
@@ -161,9 +161,9 @@ p{margin:0 0 12px}
 .prog li.done{border-color:var(--st)}.prog li.now{color:var(--ink);font-weight:700}
 .prog-off{margin:16px 0 8px}
 @media (max-width:820px){.prog li{font-size:0}.prog li.now{font-size:14px;white-space:nowrap}.prog li.now:nth-child(5){direction:rtl}}
-/* titles: one blue across the whole site */
-h1,h2:not(.h3),.ph,.card h3 a,.card h3 a:hover,.ptitle,.ptitle:hover{color:var(--river)}
-.ptitle:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.card.wide .ctag{margin:0}
-.sec.after-cards{padding-top:0}#projects:has(+.after-cards){padding-bottom:44px}
-.after-cards+*,main:has(.after-cards)+.foot{margin-top:0}
+/* titles: blue only on project cards, dark everywhere else */
+.card h3 a,.card h3 a:hover{color:var(--river)}
+.ptitle,.ptitle:hover{color:var(--ink)}.ptitle:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+/* home closing line and button */
+.closing{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}.closing .body{margin:0;flex:0 1 620px}
+.closing .btn{border-radius:6px}

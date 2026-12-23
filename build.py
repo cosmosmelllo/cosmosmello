@@ -258,9 +258,9 @@ home = f'''
 <div class="sechead"><h2>Choose a project</h2><span class="muted">{len(live)} projects · updated {e(fdate(latest_date))}</span></div>
 {cards(live)}
 </div></section>
-<section class="sec tint after-cards" id="about"><div class="wrap">
-<div class="card wide"><h3><a href="/about/">About and method</a></h3>
-<p class="ctag">Every fact here carries a source and a date. An independent research project by Mikael Mello.</p></div>
+<section class="sec" id="about"><div class="wrap closing">
+<p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
+<a class="btn" href="/about/">About and method</a>
 </div></section>'''
 page('/', 'cosmosmello: an open tracker of integration in the Americas', home)
 

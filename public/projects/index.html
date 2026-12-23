@@ -42,7 +42,7 @@
 <script>
 (function(){var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
 var list=function(v){return v?v.split(', '):[]};
-function run(){var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){
+function run(){var shown=0;document.querySelectorAll('.pt tbody tr,.cards .card').forEach(function(tr){
 var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){return pick.indexOf(x)>-1}))&&(!st.value||tr.dataset.status===st.value);
 tr.hidden=!ok;if(ok)shown++;});document.getElementById('none').hidden=shown>0;
 st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}

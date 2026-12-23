@@ -239,12 +239,38 @@ for name in ('site.css', 'mikael-mello.jpg'):
 
 latest_date = max([r['last_checked'] for r in live] or [TODAY])
 
+# Filters, shared by Home and Projects
+all_countries = sorted({c for p in live for c in ids(p['countries'])}, key=lambda c: COUNTRIES[c])
+opts = lambda vals, label: f'<option value="">{label}</option>' + ''.join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in vals)
+FILTERS = f'''<div class="chiprow" role="group" aria-label="Filter projects">
+<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false">{g}</button>' for g, v in GROUPS.items())}
+<span class="divider" aria-hidden="true"></span>
+<label class="chip select"><span class="vh">Status</span><select id="f-status">{opts([(s, s) for s in STATUSES], "Any status")}</select></label>
+<label class="chip select"><span class="vh">Country</span><select id="f-country">{opts([(c, COUNTRIES[c]) for c in all_countries], "Any country")}</select></label>
+</div>
+<div class="chiprow sub" id="infra" role="group" aria-label="Kinds of infrastructure" hidden>
+<button type="button" class="chip on" data-sectors="{", ".join(GROUPS["Infrastructure"])}" aria-pressed="true">All infrastructure</button>{"".join(f'<button type="button" class="chip" data-sectors="{x}" aria-pressed="false">{x}</button>' for x in GROUPS["Infrastructure"])}
+</div>'''
+FILTER_JS = f'''<script>
+(function(){{var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
+var list=function(v){{return v?v.split(', '):[]}};
+function run(){{var shown=0;document.querySelectorAll('.pt tbody tr,.cards .card').forEach(function(tr){{
+var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){{return pick.indexOf(x)>-1}}))&&(!st.value||tr.dataset.status===st.value);
+tr.hidden=!ok;if(ok)shown++;}});document.getElementById('none').hidden=shown>0;
+st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}}
+function mark(row,b){{row.querySelectorAll('button').forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});}}
+document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{
+var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
+if(row!==sub){{sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}}run();}});}});
+st.addEventListener('change',run);co.addEventListener('change',run);}})();
+</script>'''
+
 # Home
 def cards(rows):
     out = ''
     for p in rows:
         fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
-        out += f'''<li class="card"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
+        out += f'''<li class="card" data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
 <p class="ctag">{e(p.get("tagline") or "")}</p>
 <p class="cmeta">{e(route(p))}</p>
 {fig}
@@ -259,45 +285,26 @@ home = f'''
 <figure class="hero-fig">{HERO}</figure></div></section>
 <section class="sec tint" id="projects"><div class="wrap">
 <div class="sechead"><h2>Choose a project</h2><span class="muted">{len(live)} projects · updated {e(fdate(latest_date))}</span></div>
+{FILTERS}
 {cards(live)}
+<p class="muted" id="none" hidden>No projects match these filters.</p>
 </div></section>
 <section class="sec" id="about"><div class="wrap closing">
 <p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
 <a class="btn" href="/about/">About</a>
-</div></section>'''
+</div></section>
+{FILTER_JS}'''
 page('/', 'cosmosmello: what is being built in the Americas', home)
 
 # Projects
-all_countries = sorted({c for p in live for c in ids(p['countries'])}, key=lambda c: COUNTRIES[c])
-opts = lambda vals, label: f'<option value="">{label}</option>' + ''.join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in vals)
 projects = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
 <p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
-<div class="chiprow" role="group" aria-label="Filter projects">
-<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false">{g}</button>' for g, v in GROUPS.items())}
-<span class="divider" aria-hidden="true"></span>
-<label class="chip select"><span class="vh">Status</span><select id="f-status">{opts([(s, s) for s in STATUSES], "Any status")}</select></label>
-<label class="chip select"><span class="vh">Country</span><select id="f-country">{opts([(c, COUNTRIES[c]) for c in all_countries], "Any country")}</select></label>
-</div>
-<div class="chiprow sub" id="infra" role="group" aria-label="Kinds of infrastructure" hidden>
-<button type="button" class="chip on" data-sectors="{", ".join(GROUPS["Infrastructure"])}" aria-pressed="true">All infrastructure</button>{"".join(f'<button type="button" class="chip" data-sectors="{x}" aria-pressed="false">{x}</button>' for x in GROUPS["Infrastructure"])}
-</div>
+{FILTERS}
 {project_rows(live)}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
 </div></section>
-<script>
-(function(){{var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
-var list=function(v){{return v?v.split(', '):[]}};
-function run(){{var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){{
-var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){{return pick.indexOf(x)>-1}}))&&(!st.value||tr.dataset.status===st.value);
-tr.hidden=!ok;if(ok)shown++;}});document.getElementById('none').hidden=shown>0;
-st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}}
-function mark(row,b){{row.querySelectorAll('button').forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});}}
-document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{
-var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
-if(row!==sub){{sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}}run();}});}});
-st.addEventListener('change',run);co.addEventListener('change',run);}})();
-</script>'''
+{FILTER_JS}'''
 page('/projects/', 'Projects · cosmosmello', projects, active='projects')
 
 # Project pages

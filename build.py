@@ -17,7 +17,10 @@ VERSION = '0.1'
 TODAY = datetime.date.today().isoformat()
 
 COUNTRIES = {'AR': 'Argentina', 'BR': 'Brazil', 'CA': 'Canada', 'CL': 'Chile', 'PY': 'Paraguay', 'US': 'United States',
-             'BO': 'Bolivia', 'CO': 'Colombia', 'EC': 'Ecuador', 'MX': 'Mexico', 'PE': 'Peru', 'UY': 'Uruguay', 'VE': 'Venezuela'}
+             'BO': 'Bolivia', 'CO': 'Colombia', 'EC': 'Ecuador', 'MX': 'Mexico', 'PE': 'Peru', 'UY': 'Uruguay', 'VE': 'Venezuela',
+             'BS': 'The Bahamas', 'GY': 'Guyana', 'PA': 'Panama',
+             # outside the Americas: funders, owners and partners
+             'AU': 'Australia', 'CN': 'China', 'GB': 'United Kingdom'}
 SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy',
            'Water': 'water', 'Public works': 'works'}
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
@@ -81,8 +84,8 @@ for tab in ('projects', 'timeline', 'policies'):
 for r in D['timeline']:
     if r['project'] not in P:
         errors.append(f'timeline {r["id"]}: project "{r["project"]}" is not in Projects')
-    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', r['date']):
-        errors.append(f'timeline {r["id"]}: date "{r["date"]}" must be year-month-day')
+    if not re.fullmatch(r'\d{4}-\d{2}(-\d{2})?', r['date']):
+        errors.append(f'timeline {r["id"]}: date "{r["date"]}" must be year-month-day, or year-month if the day is not known')
 for r in D['policies']:
     for p in ids(r['projects']):
         if p not in P:
@@ -329,7 +332,7 @@ for p in live:
     if p.get('map'):
         kinds = {it.strip().split(' ', 1)[0] for it in p['map'].split(';') if it.strip()}
         key = ('<span class="key"></span>route ' if 'route' in kinds else '') + ('<span class="key d"></span>money ' if 'money' in kinds else '')
-        map_html = f'<figure class="pmap">{mapsvg.svg(300, 200, p["map"], ids(p["countries"]), p["sector"], label="Map of " + p["name"] + ": " + p["location"], zoom=True)}<figcaption>{key}· {e(p["location"])} · positions approximate</figcaption></figure>'
+        map_html = f'<figure class="pmap">{mapsvg.svg(300, 200, p["map"], ids(p["countries"]), p["sector"], label="Map of " + p["name"] + ": " + p["location"], zoom=True)}<figcaption>{key + "· " if key else ""}{e(p["location"])} · positions approximate</figcaption></figure>'
     cite = f'Mello, M. (2026). {e(p["name"])}. In <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com/projects/{p["id"]}/. Accessed [DATE].'
     body = f'''<section class="sec"><div class="wrap">
 <p class="crumbs"><a href="/projects/">Projects</a> / {e(p["name"])}</p>

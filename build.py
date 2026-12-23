@@ -231,7 +231,7 @@ def cards(rows):
 <p class="ctag">{e(p.get("tagline") or "")}</p>
 <p class="cmeta">{e(route(p))}</p>
 {fig}
-<p class="cfoot">{e(p["status"])}</p></li>'''
+<p class="cfoot"><span class="status st-{p["status"].lower().replace(" ", "-")}">{e(p["status"])}</span></p></li>'''
     return f'<ul class="cards">{out}</ul>'
 
 

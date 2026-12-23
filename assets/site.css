@@ -169,3 +169,4 @@ p{margin:0 0 12px}
 /* one button style: the pill from the Projects filters */
 .btn{min-height:36px;padding:6px 18px;border:1px solid var(--slate);border-radius:18px;font-size:14px;font-weight:400;white-space:nowrap}
 @media (max-width:820px){.btn,.chip{min-height:42px;border-radius:21px}}
+img.portrait{display:block;width:220px;height:auto;object-fit:cover}

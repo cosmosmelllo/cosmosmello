@@ -161,7 +161,7 @@ HERO = '''<svg viewBox="0 0 380 300" role="img" aria-label="A mustard sun rising
 CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com'
 
 
-def page(path, title, body, desc='An open, sourced record of the projects and money that link the countries of the Americas.', active=''):
+def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active=''):
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
         for key, href, label in [('projects', '/projects/', 'Projects'), ('timeline', '/timeline/', 'Timeline'),
@@ -252,8 +252,8 @@ def cards(rows):
 
 home = f'''
 <section class="hero compact"><div class="wrap hero-in">
-<div class="hero-text"><h1>What connects the Americas, and who it reaches.</h1>
-<p class="lead">A repository of the projects that link countries across the hemisphere, and the money behind them.</p></div>
+<div class="hero-text"><h1>What is being built in the Americas, and who it reaches.</h1>
+<p class="lead">A repository of projects that reach across borders, and the money behind them.</p></div>
 <figure class="hero-fig">{HERO}</figure></div></section>
 <section class="sec tint" id="projects"><div class="wrap">
 <div class="sechead"><h2>Choose a project</h2><span class="muted">{len(live)} projects · updated {e(fdate(latest_date))}</span></div>
@@ -263,14 +263,14 @@ home = f'''
 <p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
 <a class="btn" href="/about/">About</a>
 </div></section>'''
-page('/', 'cosmosmello: an open tracker of integration in the Americas', home)
+page('/', 'cosmosmello: what is being built in the Americas', home)
 
 # Projects
 all_countries = sorted({c for p in live for c in ids(p['countries'])}, key=lambda c: COUNTRIES[c])
 opts = lambda vals, label: f'<option value="">{label}</option>' + ''.join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in vals)
 projects = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
-<p class="lead narrow">A project is tracked when it links two or more countries of the Americas, has moved beyond an announcement, and its key facts can be sourced.</p>
+<p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
 <div class="chiprow" role="group" aria-label="Filter projects">
 <button type="button" class="chip on" data-sector="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-sector="{s}" aria-pressed="false"><span class="bar bar-{c}" aria-hidden="true"></span>{s}</button>' for s, c in SECTORS.items())}
 <span class="divider" aria-hidden="true"></span>
@@ -369,7 +369,11 @@ about = f'''<section class="sec"><div class="wrap">
 <div class="aboutgrid">
 <div>
 <section id="methodology"><h2>Methodology</h2>
-<h3>What is included</h3><p class="body">A project is tracked when three things are true: it links two or more countries of the Americas (it crosses a border, is funded from another American country, or moves goods, energy or data between them); it is more than an announcement (there is a signed contract, a license, a loan, or works have started); and its key facts can be sourced. Large domestic projects stay out.</p>
+<h3>What is included</h3><p class="body">A project is tracked when it meets all four rules:</p>
+<ol class="rules"><li><b>Place.</b> It is in at least one country of the Americas.</li>
+<li><b>Sector.</b> It is in transport, energy, mining, digital or finance.</li>
+<li><b>Reach.</b> It matters beyond its own city or town, because it uses foreign money or a foreign company, or moves goods, energy or data across a border.</li>
+<li><b>Evidence.</b> It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control.</li></ol>
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>
 <h3>Statuses</h3><dl class="facts wide"><dt><span class="status st-announced">Announced</span></dt><dd>A public plan; no license or money yet</dd><dt><span class="status st-in-licensing">In licensing</span></dt><dd>Permits requested, studies under way</dd><dt><span class="status st-licensed">Licensed</span></dt><dd>Main permit granted</dd><dt><span class="status st-under-construction">Under construction</span></dt><dd>Works started on site</dd><dt><span class="status st-operating">Operating</span></dt><dd>In regular use</dd><dt><span class="status st-suspended">Suspended</span></dt><dd>Stopped by a court, regulator or owner</dd><dt><span class="status st-cancelled">Cancelled</span></dt><dd>Officially abandoned</dd></dl>
 <h3>Money</h3><p class="body">Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.</p>

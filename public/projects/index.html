@@ -21,10 +21,13 @@
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
 <p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
 <div class="chiprow" role="group" aria-label="Filter projects">
-<button type="button" class="chip on" data-sector="" aria-pressed="true">All</button><button type="button" class="chip" data-sector="Transport" aria-pressed="false"><span class="bar bar-river" aria-hidden="true"></span>Transport</button><button type="button" class="chip" data-sector="Energy" aria-pressed="false"><span class="bar bar-solimoes" aria-hidden="true"></span>Energy</button><button type="button" class="chip" data-sector="Mining" aria-pressed="false"><span class="bar bar-laterite" aria-hidden="true"></span>Mining</button><button type="button" class="chip" data-sector="Digital" aria-pressed="false"><span class="bar bar-violet" aria-hidden="true"></span>Digital</button><button type="button" class="chip" data-sector="Finance" aria-pressed="false"><span class="bar bar-canopy" aria-hidden="true"></span>Finance</button>
+<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button><button type="button" class="chip" data-group="Infrastructure" data-sectors="Transport, Energy, Digital, Water, Public works" aria-pressed="false"><span class="bar bar-infra" aria-hidden="true"></span>Infrastructure</button><button type="button" class="chip" data-group="Mining" data-sectors="Mining" aria-pressed="false"><span class="bar bar-laterite" aria-hidden="true"></span>Mining</button><button type="button" class="chip" data-group="Finance" data-sectors="Finance" aria-pressed="false"><span class="bar bar-canopy" aria-hidden="true"></span>Finance</button>
 <span class="divider" aria-hidden="true"></span>
 <label class="chip select"><span class="vh">Status</span><select id="f-status"><option value="">Any status</option><option value="Announced">Announced</option><option value="In licensing">In licensing</option><option value="Licensed">Licensed</option><option value="Under construction">Under construction</option><option value="Operating">Operating</option><option value="Suspended">Suspended</option><option value="Cancelled">Cancelled</option></select></label>
 <label class="chip select"><span class="vh">Country</span><select id="f-country"><option value="">Any country</option><option value="AR">Argentina</option><option value="BR">Brazil</option><option value="CA">Canada</option><option value="CL">Chile</option><option value="PY">Paraguay</option><option value="US">United States</option></select></label>
+</div>
+<div class="chiprow sub" id="infra" role="group" aria-label="Kinds of infrastructure" hidden>
+<button type="button" class="chip on" data-sectors="Transport, Energy, Digital, Water, Public works" aria-pressed="true">All infrastructure</button><button type="button" class="chip" data-sectors="Transport" aria-pressed="false"><span class="bar bar-river" aria-hidden="true"></span>Transport</button><button type="button" class="chip" data-sectors="Energy" aria-pressed="false"><span class="bar bar-solimoes" aria-hidden="true"></span>Energy</button><button type="button" class="chip" data-sectors="Digital" aria-pressed="false"><span class="bar bar-violet" aria-hidden="true"></span>Digital</button><button type="button" class="chip" data-sectors="Water" aria-pressed="false"><span class="bar bar-water" aria-hidden="true"></span>Water</button><button type="button" class="chip" data-sectors="Public works" aria-pressed="false"><span class="bar bar-works" aria-hidden="true"></span>Public works</button>
 </div>
 <div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:58%">Project</th><th scope="col" style="width:18%">Sector</th><th scope="col" style="width:18%">Status</th><th scope="col" style="width:6%"><span class="vh">Open</span></th></tr></thead>
 <tbody><tr data-countries="CA, BR" data-sector="Mining" data-status="Licensed">
@@ -32,7 +35,7 @@
 <td>Mining</td><td><span class="status st-licensed">Licensed</span></td>
 <td class="arrow"><span aria-hidden="true">→</span></td></tr><tr data-countries="BR, PY, AR, CL" data-sector="Transport" data-status="Under construction">
 <th scope="row"><div class="pcell"><span class="bar bar-river" aria-hidden="true"></span><div><a class="ptitle" href="/projects/bioceanic-route/">Bioceanic Route</a><span class="sub">Brazil → Paraguay → Argentina → Chile</span></div></div></th>
-<td>Transport</td><td><span class="status st-under-construction">Under construction</span></td>
+<td>Infrastructure (transport)</td><td><span class="status st-under-construction">Under construction</span></td>
 <td class="arrow"><span aria-hidden="true">→</span></td></tr><tr data-countries="US, BR" data-sector="Mining, Finance" data-status="Operating">
 <th scope="row"><div class="pcell"><span class="bar bar-laterite" aria-hidden="true"></span><span class="bar bar-canopy" aria-hidden="true"></span><div><a class="ptitle" href="/projects/serra-verde/">Serra Verde Rare Earths</a><span class="sub">United States → Brazil</span></div></div></th>
 <td>Mining · Finance</td><td><span class="status st-operating">Operating</span></td>
@@ -40,13 +43,16 @@
 <p class="muted" id="none" hidden>No projects match these filters.</p>
 </div></section>
 <script>
-(function(){var sector='',st=document.getElementById('f-status'),co=document.getElementById('f-country');
+(function(){var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
+var list=function(v){return v?v.split(', '):[]};
 function run(){var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){
-var ok=(!co.value||tr.dataset.countries.split(', ').indexOf(co.value)>-1)&&(!sector||tr.dataset.sector.split(', ').indexOf(sector)>-1)&&(!st.value||tr.dataset.status===st.value);
+var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){return pick.indexOf(x)>-1}))&&(!st.value||tr.dataset.status===st.value);
 tr.hidden=!ok;if(ok)shown++;});document.getElementById('none').hidden=shown>0;
 st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}
-document.querySelectorAll('.chiprow button').forEach(function(b){b.addEventListener('click',function(){sector=b.dataset.sector;
-document.querySelectorAll('.chiprow button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});run();});});
+function mark(row,b){row.querySelectorAll('button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});}
+document.querySelectorAll('.chiprow button').forEach(function(b){b.addEventListener('click',function(){
+var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
+if(row!==sub){sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}run();});});
 st.addEventListener('change',run);co.addEventListener('change',run);})();
 </script>
 </main>

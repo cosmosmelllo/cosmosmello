@@ -192,3 +192,6 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 @media (max-width:374px){.wrap{padding-left:16px;padding-right:16px}.head .brand{font-size:20px}.masthead nav a{padding:10px 5px}.masthead nav{margin-right:-5px;font-size:14px}}
 @media (max-width:339px){.head .mark{display:none}}
 .rules{margin:0 0 12px;padding-left:22px;max-width:680px;font-size:17px;line-height:27px}.rules li{margin-bottom:8px}
+/* sector groups */
+.bar-infra{background:#8a918b}.bar-water{background:#3a9492}.bar-works{background:#a8557c}
+.chiprow.sub{margin-top:-12px}.chiprow[hidden]{display:none}

@@ -18,7 +18,10 @@ TODAY = datetime.date.today().isoformat()
 
 COUNTRIES = {'AR': 'Argentina', 'BR': 'Brazil', 'CA': 'Canada', 'CL': 'Chile', 'PY': 'Paraguay', 'US': 'United States',
              'BO': 'Bolivia', 'CO': 'Colombia', 'EC': 'Ecuador', 'MX': 'Mexico', 'PE': 'Peru', 'UY': 'Uruguay', 'VE': 'Venezuela'}
-SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy'}
+SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy',
+           'Water': 'water', 'Public works': 'works'}
+# Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
+GROUPS = {'Infrastructure': ['Transport', 'Energy', 'Digital', 'Water', 'Public works'], 'Mining': ['Mining'], 'Finance': ['Finance']}
 STATUSES = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating', 'Suspended', 'Cancelled']
 REQUIRED = {
     'projects': ['id', 'name', 'countries', 'sector', 'status', 'summary', 'last_checked', 'sources', 'publish'],
@@ -134,6 +137,12 @@ def bars(sector):
     return ''.join(f'<span class="bar bar-{SECTORS[s]}" aria-hidden="true"></span>' for s in ids(sector))
 
 
+def sector_label(sector):
+    infra = [x.lower() for x in ids(sector) if x in GROUPS['Infrastructure']]
+    rest = [x for x in ids(sector) if x not in GROUPS['Infrastructure']]
+    return e(' · '.join(([f'Infrastructure ({", ".join(infra)})'] if infra else []) + rest))
+
+
 def status_dot(st):
     return f'<span class="status st-{st.lower().replace(" ", "-")}">{e(st)}</span>'
 
@@ -211,7 +220,7 @@ def project_rows(rows):
     for p in rows:
         out += f'''<tr data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}">
 <th scope="row"><div class="pcell">{bars(p["sector"])}<div><a class="ptitle" href="/projects/{p["id"]}/">{e(p["name"])}</a><span class="sub">{e(route(p))}</span></div></div></th>
-<td>{e(" · ".join(ids(p["sector"])))}</td><td>{status_dot(p["status"])}</td>
+<td>{sector_label(p["sector"])}</td><td>{status_dot(p["status"])}</td>
 <td class="arrow"><span aria-hidden="true">→</span></td></tr>'''
     return f'''<div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:58%">Project</th><th scope="col" style="width:18%">Sector</th><th scope="col" style="width:18%">Status</th><th scope="col" style="width:6%"><span class="vh">Open</span></th></tr></thead>
 <tbody>{out}</tbody></table></div>'''
@@ -272,22 +281,28 @@ projects = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
 <p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
 <div class="chiprow" role="group" aria-label="Filter projects">
-<button type="button" class="chip on" data-sector="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-sector="{s}" aria-pressed="false"><span class="bar bar-{c}" aria-hidden="true"></span>{s}</button>' for s, c in SECTORS.items())}
+<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false"><span class="bar bar-{"infra" if len(v) > 1 else SECTORS[v[0]]}" aria-hidden="true"></span>{g}</button>' for g, v in GROUPS.items())}
 <span class="divider" aria-hidden="true"></span>
 <label class="chip select"><span class="vh">Status</span><select id="f-status">{opts([(s, s) for s in STATUSES], "Any status")}</select></label>
 <label class="chip select"><span class="vh">Country</span><select id="f-country">{opts([(c, COUNTRIES[c]) for c in all_countries], "Any country")}</select></label>
+</div>
+<div class="chiprow sub" id="infra" role="group" aria-label="Kinds of infrastructure" hidden>
+<button type="button" class="chip on" data-sectors="{", ".join(GROUPS["Infrastructure"])}" aria-pressed="true">All infrastructure</button>{"".join(f'<button type="button" class="chip" data-sectors="{x}" aria-pressed="false"><span class="bar bar-{SECTORS[x]}" aria-hidden="true"></span>{x}</button>' for x in GROUPS["Infrastructure"])}
 </div>
 {project_rows(live)}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
 </div></section>
 <script>
-(function(){{var sector='',st=document.getElementById('f-status'),co=document.getElementById('f-country');
+(function(){{var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
+var list=function(v){{return v?v.split(', '):[]}};
 function run(){{var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){{
-var ok=(!co.value||tr.dataset.countries.split(', ').indexOf(co.value)>-1)&&(!sector||tr.dataset.sector.split(', ').indexOf(sector)>-1)&&(!st.value||tr.dataset.status===st.value);
+var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){{return pick.indexOf(x)>-1}}))&&(!st.value||tr.dataset.status===st.value);
 tr.hidden=!ok;if(ok)shown++;}});document.getElementById('none').hidden=shown>0;
 st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}}
-document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{sector=b.dataset.sector;
-document.querySelectorAll('.chiprow button').forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});run();}});}});
+function mark(row,b){{row.querySelectorAll('button').forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});}}
+document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{
+var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
+if(row!==sub){{sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}}run();}});}});
 st.addEventListener('change',run);co.addEventListener('change',run);}})();
 </script>'''
 page('/projects/', 'Projects · cosmosmello', projects, active='projects')
@@ -303,7 +318,7 @@ for p in live:
     def actor_list(field):
         a = ids(p.get(field, ''))
         return ', '.join(f'{e(A[x]["name"])}' for x in a) if a else '<span class="muted">Not known yet</span>'
-    facts = [('Countries', e(', '.join(country_names(p['countries'])))), ('Sector', e(' · '.join(ids(p['sector'])))),
+    facts = [('Countries', e(', '.join(country_names(p['countries'])))), ('Sector', sector_label(p['sector'])),
              ('Status', status_dot(p['status'])), ('Location', e(p['location']) or '<span class="muted">Not known yet</span>'),
              ('Last checked', e(fdate(p['last_checked'])))]
     money_html = (f'<p class="figure">{e(money(p["value"], p["currency"]))}</p><p class="muted">{e(p["value_kind"])}'
@@ -371,7 +386,7 @@ about = f'''<section class="sec"><div class="wrap">
 <section id="methodology"><h2>Methodology</h2>
 <h3>What is included</h3><p class="body">A project is tracked when it meets all four rules:</p>
 <ol class="rules"><li><b>Place.</b> It is in at least one country of the Americas.</li>
-<li><b>Sector.</b> It is in transport, energy, mining, digital or finance.</li>
+<li><b>Sector.</b> It is infrastructure, mining or finance. Infrastructure means transport, energy, digital, water, and public works such as hospitals, schools and housing.</li>
 <li><b>Reach.</b> It matters beyond its own city or town, because it uses foreign money or a foreign company, or moves goods, energy or data across a border.</li>
 <li><b>Evidence.</b> It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control.</li></ol>
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>

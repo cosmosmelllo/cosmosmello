@@ -9,7 +9,8 @@ import json, math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ISO = {'AR': '032', 'BO': '068', 'BR': '076', 'CA': '124', 'CL': '152', 'CO': '170', 'EC': '218', 'MX': '484',
        'PE': '604', 'PY': '600', 'US': '840', 'UY': '858', 'VE': '862'}
-SOFT = {'Transport': '#8cc0d8', 'Energy': '#e8c46e', 'Mining': '#eb9575', 'Digital': '#bcaee0', 'Finance': '#8fd0ae'}
+SOFT = {'Transport': '#8cc0d8', 'Energy': '#e8c46e', 'Mining': '#eb9575', 'Digital': '#bcaee0', 'Finance': '#8fd0ae',
+        'Water': '#86cfcd', 'Public works': '#e0a3c0'}
 LON0, LAT0 = math.radians(-78), math.radians(8)
 
 

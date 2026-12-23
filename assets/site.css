@@ -216,3 +216,4 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 .card[hidden]{display:none}#projects .sechead{margin-bottom:12px}#projects .chiprow{margin:0 0 20px}#projects .chiprow.sub{margin-top:-8px}
 .cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .cfoot{margin-top:auto}.cfig+.cfoot{margin-top:0}
+.browse{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}a.chip{text-decoration:none;color:var(--ink)}a.chip:hover{color:var(--ink)}

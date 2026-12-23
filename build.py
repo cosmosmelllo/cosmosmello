@@ -257,7 +257,7 @@ FILTERS = f'''<div class="chiprow" role="group" aria-label="Filter projects">
 FILTER_JS = f'''<script>
 (function(){{var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
 var list=function(v){{return v?v.split(', '):[]}};
-function run(){{var shown=0;document.querySelectorAll('.pt tbody tr,.cards .card').forEach(function(tr){{
+function run(){{var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){{
 var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){{return pick.indexOf(x)>-1}}))&&(!st.value||tr.dataset.status===st.value);
 tr.hidden=!ok;if(ok)shown++;}});document.getElementById('none').hidden=shown>0;
 st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}}
@@ -265,7 +265,9 @@ function mark(row,b){{row.querySelectorAll('button').forEach(function(x){{var on
 document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{
 var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
 if(row!==sub){{sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}}run();}});}});
-st.addEventListener('change',run);co.addEventListener('change',run);}})();
+st.addEventListener('change',run);co.addEventListener('change',run);
+function open(){{var h=location.hash.slice(1);document.querySelectorAll('.chiprow button[data-group]').forEach(function(b){{if(b.dataset.group.toLowerCase()===h)b.click();}});}}
+window.addEventListener('hashchange',open);open();}})();
 </script>'''
 
 # Home
@@ -281,22 +283,27 @@ def cards(rows):
     return f'<ul class="cards">{out}</ul>'
 
 
+# Home shows the 3 projects with the newest events; the rest live on the Projects page
+newest = {}
+for ev in events:
+    newest[ev['project']] = max(newest.get(ev['project'], ''), ev['date'])
+featured = sorted(live, key=lambda p: newest.get(p['id'], ''), reverse=True)[:3]
+browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS)
+
 home = f'''
 <section class="hero compact"><div class="wrap hero-in">
 <div class="hero-text"><h1>What is being built in the Americas, and who it reaches.</h1>
 <p class="lead">A repository of projects that reach across borders, and the money behind them.</p></div>
 <figure class="hero-fig">{HERO}</figure></div></section>
 <section class="sec tint" id="projects"><div class="wrap">
-<div class="sechead"><h2>Choose a project</h2><span class="muted">{len(live)} projects · updated {e(fdate(latest_date))}</span></div>
-{FILTERS}
-{cards(live)}
-<p class="muted" id="none" hidden>No projects match these filters.</p>
+<div class="sechead"><h2>Recently updated</h2><span class="muted">Last checked {e(fdate(latest_date))}</span></div>
+{cards(featured)}
+<div class="browse">{browse}</div>
 </div></section>
 <section class="sec" id="about"><div class="wrap closing">
 <p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
 <a class="btn" href="/about/">About</a>
-</div></section>
-{FILTER_JS}'''
+</div></section>'''
 page('/', 'cosmosmello: what is being built in the Americas', home)
 
 # Projects

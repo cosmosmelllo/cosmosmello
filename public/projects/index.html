@@ -60,7 +60,7 @@
 <script>
 (function(){var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
 var list=function(v){return v?v.split(', '):[]};
-function run(){var shown=0;document.querySelectorAll('.pt tbody tr,.cards .card').forEach(function(tr){
+function run(){var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){
 var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){return pick.indexOf(x)>-1}))&&(!st.value||tr.dataset.status===st.value);
 tr.hidden=!ok;if(ok)shown++;});document.getElementById('none').hidden=shown>0;
 st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}
@@ -68,7 +68,9 @@ function mark(row,b){row.querySelectorAll('button').forEach(function(x){var on=x
 document.querySelectorAll('.chiprow button').forEach(function(b){b.addEventListener('click',function(){
 var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
 if(row!==sub){sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}run();});});
-st.addEventListener('change',run);co.addEventListener('change',run);})();
+st.addEventListener('change',run);co.addEventListener('change',run);
+function open(){var h=location.hash.slice(1);document.querySelectorAll('.chiprow button[data-group]').forEach(function(b){if(b.dataset.group.toLowerCase()===h)b.click();});}
+window.addEventListener('hashchange',open);open();})();
 </script>
 </main>
 <footer class="foot"><div class="wrap">

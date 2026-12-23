@@ -134,6 +134,20 @@ def bars(sector):
     return ''.join(f'<span class="bar bar-{SECTORS[s]}" aria-hidden="true"></span>' for s in ids(sector))
 
 
+def status_dot(st):
+    return f'<span class="status st-{st.lower().replace(" ", "-")}">{e(st)}</span>'
+
+
+def progress(st):
+    """Five steps from plan to operation. Suspended and cancelled left the path, so they show only the dot."""
+    steps = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating']
+    if st not in steps:
+        return f'<p class="prog-off">{status_dot(st)}</p>'
+    n = steps.index(st)
+    lis = ''.join(f'<li class="{"done" if i <= n else ""}{" now" if i == n else ""}"{" aria-current=\'step\'" if i == n else ""}>{x}</li>' for i, x in enumerate(steps))
+    return f'<ol class="prog st-{st.lower().replace(" ", "-")}" aria-label="Status: {e(st)}">{lis}</ol>'
+
+
 def src_links(sids):
     out = []
     for s in ids(sids):
@@ -197,7 +211,7 @@ def project_rows(rows):
     for p in rows:
         out += f'''<tr data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}">
 <th scope="row"><div class="pcell">{bars(p["sector"])}<div><a class="ptitle" href="/projects/{p["id"]}/">{e(p["name"])}</a><span class="sub">{e(route(p))}</span></div></div></th>
-<td>{e(" · ".join(ids(p["sector"])))}</td><td>{e(p["status"])}</td>
+<td>{e(" · ".join(ids(p["sector"])))}</td><td>{status_dot(p["status"])}</td>
 <td class="arrow"><span aria-hidden="true">→</span></td></tr>'''
     return f'''<div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:58%">Project</th><th scope="col" style="width:18%">Sector</th><th scope="col" style="width:18%">Status</th><th scope="col" style="width:6%"><span class="vh">Open</span></th></tr></thead>
 <tbody>{out}</tbody></table></div>'''
@@ -231,7 +245,7 @@ def cards(rows):
 <p class="ctag">{e(p.get("tagline") or "")}</p>
 <p class="cmeta">{e(route(p))}</p>
 {fig}
-<p class="cfoot"><span class="status st-{p["status"].lower().replace(" ", "-")}">{e(p["status"])}</span></p></li>'''
+<p class="cfoot">{status_dot(p["status"])}</p></li>'''
     return f'<ul class="cards">{out}</ul>'
 
 
@@ -289,7 +303,7 @@ for p in live:
         a = ids(p.get(field, ''))
         return ', '.join(f'{e(A[x]["name"])}' for x in a) if a else '<span class="muted">Not known yet</span>'
     facts = [('Countries', e(', '.join(country_names(p['countries'])))), ('Sector', e(' · '.join(ids(p['sector'])))),
-             ('Status', e(p['status'])), ('Location', e(p['location']) or '<span class="muted">Not known yet</span>'),
+             ('Status', status_dot(p['status'])), ('Location', e(p['location']) or '<span class="muted">Not known yet</span>'),
              ('Last checked', e(fdate(p['last_checked'])))]
     money_html = (f'<p class="figure">{e(money(p["value"], p["currency"]))}</p><p class="muted">{e(p["value_kind"])}'
                   + (f' · about {e(money(p["value_usd"], "USD"))}' if p['currency'] != 'USD' and p['value_usd'] else '') + '</p>') if p['value'] else '<p class="muted">No sourced figure yet.</p>'
@@ -305,7 +319,8 @@ for p in live:
 <p class="crumbs"><a href="/projects/">Projects</a> / {e(p["name"])}</p>
 <div class="pgrid">
 <div class="pmain">
-<div class="ptop">{bars(p["sector"])}<div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))} · <b>{e(p["status"])}</b></p></div></div>
+<div class="ptop">{bars(p["sector"])}<div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))}</p></div></div>
+{progress(p["status"])}
 {map_html.replace('class="pmap"', 'class="pmap mob"').replace('mc300200', 'mm300200')}
 <section id="summary"><h2 class="h3">Summary</h2><p class="body">{e(p["summary"])}</p><p class="src">Sources: {src_links(p["sources"])}</p></section>
 <section id="money"><h2 class="h3">Money</h2>{money_html}</section>
@@ -351,7 +366,7 @@ about = f'''<section class="sec"><div class="wrap">
 <section id="methodology"><h2>Methodology</h2>
 <h3>What is included</h3><p class="body">A project is tracked when three things are true: it links two or more countries of the Americas (it crosses a border, is funded from another American country, or moves goods, energy or data between them); it is more than an announcement (there is a signed contract, a license, a loan, or works have started); and its key facts can be sourced. Large domestic projects stay out.</p>
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>
-<h3>Statuses</h3><dl class="facts wide"><dt>Announced</dt><dd>A public plan; no license or money yet</dd><dt>In licensing</dt><dd>Permits requested, studies under way</dd><dt>Licensed</dt><dd>Main permit granted</dd><dt>Under construction</dt><dd>Works started on site</dd><dt>Operating</dt><dd>In regular use</dd><dt>Suspended</dt><dd>Stopped by a court, regulator or owner</dd><dt>Cancelled</dt><dd>Officially abandoned</dd></dl>
+<h3>Statuses</h3><dl class="facts wide"><dt><span class="status st-announced">Announced</span></dt><dd>A public plan; no license or money yet</dd><dt><span class="status st-in-licensing">In licensing</span></dt><dd>Permits requested, studies under way</dd><dt><span class="status st-licensed">Licensed</span></dt><dd>Main permit granted</dd><dt><span class="status st-under-construction">Under construction</span></dt><dd>Works started on site</dd><dt><span class="status st-operating">Operating</span></dt><dd>In regular use</dd><dt><span class="status st-suspended">Suspended</span></dt><dd>Stopped by a court, regulator or owner</dd><dt><span class="status st-cancelled">Cancelled</span></dt><dd>Officially abandoned</dd></dl>
 <h3>Money</h3><p class="body">Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.</p>
 <h3>Corrections</h3><p class="body">Corrections are public and dated. The old value stays in the change log, so anyone who cited it can see what changed.</p>
 </section>

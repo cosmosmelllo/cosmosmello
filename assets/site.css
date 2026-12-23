@@ -151,12 +151,16 @@ p{margin:0 0 12px}
 .cfig{font-family:var(--serif);font-size:25px;line-height:30px;margin:auto 0 20px}.cfig span{display:block;font-family:var(--sans);font-size:14px;line-height:20px;color:var(--ink-muted)}
 .cfoot{border-top:1px solid var(--rule);padding-top:14px;margin:0;font-size:15px}
 @media (max-width:820px){.hero.compact h1{font-size:36px;line-height:42px}.hero.compact .hero-in{gap:20px;padding-top:32px;padding-bottom:28px}.hero.compact .hero-fig{max-width:180px;min-width:150px}.hero.compact .hero-text{flex-basis:100%}.sec{padding:40px 0}}
-/* status: grey = early or ended, mustard = licensed, orange = being built, green = running */
-.status{display:inline-block;padding:3px 12px;border-radius:13px;font-size:14px;line-height:20px;font-weight:700;background:var(--paper-2);color:var(--ink-muted)}
-.st-licensed{background:#f8edcf;color:#6f5209}
-.st-under-construction{background:#f9e2d8;color:#8f3c1f}
-.st-operating{background:#dcefe4;color:#1f5637}
-.st-suspended{background:#e8e3f4;color:#4b3f75}
+/* status: hollow dot = not approved yet, filled = approved or later */
+.st-announced{--st:#8a918b}.st-in-licensing{--st:#c9961a}.st-licensed{--st:#c9961a}.st-under-construction{--st:#c65a33}.st-operating{--st:#2f7d53}.st-suspended{--st:#7a68b8}.st-cancelled{--st:#45484a}
+.status{display:inline-flex;align-items:center;gap:9px;color:var(--ink);white-space:nowrap}
+.status::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--st);background:var(--st)}
+.st-announced.status::before,.st-in-licensing.status::before{background:transparent}
+.prog{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:20px 0 8px;padding:0;max-width:680px}
+.prog li{border-top:4px solid var(--rule);padding-top:8px;font-size:13px;line-height:17px;color:var(--ink-muted)}
+.prog li.done{border-color:var(--st)}.prog li.now{color:var(--ink);font-weight:700}
+.prog-off{margin:16px 0 8px}
+@media (max-width:820px){.prog li{font-size:0}.prog li.now{font-size:14px;white-space:nowrap}.prog li.now:nth-child(5){direction:rtl}}
 /* titles: one blue across the whole site */
 h1,h2:not(.h3),.ph,.card h3 a,.card h3 a:hover,.ptitle,.ptitle:hover{color:var(--river)}
 .ptitle:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}

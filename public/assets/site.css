@@ -164,3 +164,6 @@ p{margin:0 0 12px}
 /* titles: one blue across the whole site */
 h1,h2:not(.h3),.ph,.card h3 a,.card h3 a:hover,.ptitle,.ptitle:hover{color:var(--river)}
 .ptitle:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.card.wide .ctag{margin:0}
+.sec.after-cards{padding-top:0}#projects:has(+.after-cards){padding-bottom:44px}
+.after-cards+*,main:has(.after-cards)+.foot{margin-top:0}

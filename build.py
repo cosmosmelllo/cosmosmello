@@ -339,20 +339,24 @@ for p in live:
 # Timeline
 week_ago = (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=7)).isoformat()
 this_week = [ev for ev in events if ev.get('approved_on') and ev['approved_on'] >= week_ago]
-tl_projects = opts([(p['id'], p['name']) for p in live], 'All projects')
 timeline = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow river">Timeline</p><h1 class="ph">Timeline</h1>
 <p class="lead narrow">Every event across all projects, newest first. Each one is dated and sourced.</p>
 <h2 class="h3" id="this-week">This week</h2>
 {event_list(this_week) if this_week else '<p class="muted">No new events approved this week.</p>'}
 <h2 class="h3" id="all-events">All events</h2>
-<form class="filters" aria-label="Filter events"><label>Project <select id="f-project">{tl_projects}</select></label></form>
+<div class="chiprow" role="group" aria-label="Filter events by project">
+<button type="button" class="chip on" data-project="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-project="{p["id"]}" aria-pressed="false"><span class="bar bar-{SECTORS.get(ids(p["sector"])[0], "")}" aria-hidden="true"></span>{e(p["name"])}</button>' for p in live)}
+</div>
 <div id="all">{event_list(events)}</div>
+<p class="muted" id="none" hidden>No events for this project yet.</p>
 </div></section>
 <script>
-(function(){{var s=document.getElementById('f-project');s.addEventListener('change',function(){{
+(function(){{var bs=document.querySelectorAll('.chiprow button');bs.forEach(function(b){{b.addEventListener('click',function(){{
+var v=b.dataset.project,shown=0;bs.forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});
 document.querySelectorAll('#all .events li').forEach(function(li){{var a=li.querySelector('.etype a');
-li.hidden=!!s.value&&!(a&&a.getAttribute('href')==='/projects/'+s.value+'/');}});}});}})();
+var hide=!!v&&!(a&&a.getAttribute('href')==='/projects/'+v+'/');li.style.display=hide?'none':'';if(!hide)shown++;}});
+document.getElementById('none').hidden=shown>0;}});}});}})();
 </script>'''
 page('/timeline/', 'Timeline · cosmosmello', timeline, active='timeline')
 

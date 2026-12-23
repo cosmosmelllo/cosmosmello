@@ -145,7 +145,7 @@ p{margin:0 0 12px}
 .card h3{font-family:var(--serif);font-size:27px;line-height:32px;font-weight:500;margin:0 0 8px}
 .card h3 a{color:var(--ink);text-decoration:none}.card h3 a::after{content:"";position:absolute;inset:0;border-radius:6px}
 .card h3 a:focus-visible{outline:none}.card h3 a:focus-visible::after{outline:2px solid var(--river);outline-offset:2px}
-.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(25,30,26,.07),0 8px 18px rgba(25,30,26,.11)}.card h3 a:hover{color:var(--ink)}.card:active{transform:none}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(25,30,26,.07),0 8px 18px rgba(25,30,26,.11)}.card:active{transform:none}
 @media (prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}}
 .ctag{font-size:18px;line-height:25px;margin:0 0 6px}.cmeta{font-size:15px;color:var(--ink-muted);margin:0 0 20px}
 .cfig{font-family:var(--serif);font-size:25px;line-height:30px;margin:auto 0 20px}.cfig span{display:block;font-family:var(--sans);font-size:14px;line-height:20px;color:var(--ink-muted)}
@@ -157,3 +157,6 @@ p{margin:0 0 12px}
 .st-under-construction{background:#f9e2d8;color:#8f3c1f}
 .st-operating{background:#dcefe4;color:#1f5637}
 .st-suspended{background:#e8e3f4;color:#4b3f75}
+/* titles: one blue across the whole site */
+h1,h2:not(.h3),.ph,.card h3 a,.card h3 a:hover,.ptitle,.ptitle:hover{color:var(--river)}
+.ptitle:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}

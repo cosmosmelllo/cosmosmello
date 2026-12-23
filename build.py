@@ -133,10 +133,6 @@ def fdate(d):
         return d
 
 
-def bars(sector):
-    return ''.join(f'<span class="bar bar-{SECTORS[s]}" aria-hidden="true"></span>' for s in ids(sector))
-
-
 def sector_label(sector):
     infra = [x.lower() for x in ids(sector) if x in GROUPS['Infrastructure']]
     rest = [x for x in ids(sector) if x not in GROUPS['Infrastructure']]
@@ -200,10 +196,8 @@ def page(path, title, body, desc='An open, sourced record of projects in the Ame
 <footer class="foot"><div class="wrap">
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
-<div class="foot-cols">
-<div><p class="eyebrow river">Project</p><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a></div>
-<div><p class="eyebrow laterite">About</p><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></div>
-</div></div>
+<nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
+</div>
 <div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data licence: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>
 </body>
@@ -219,7 +213,7 @@ def project_rows(rows):
     out = ''
     for p in rows:
         out += f'''<tr data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}">
-<th scope="row"><div class="pcell">{bars(p["sector"])}<div><a class="ptitle" href="/projects/{p["id"]}/">{e(p["name"])}</a><span class="sub">{e(route(p))}</span></div></div></th>
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/{p["id"]}/">{e(p["name"])}</a><span class="sub">{e(route(p))}</span></div></div></th>
 <td>{sector_label(p["sector"])}</td><td>{status_dot(p["status"])}</td>
 <td class="arrow"><span aria-hidden="true">→</span></td></tr>'''
     return f'''<div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:58%">Project</th><th scope="col" style="width:18%">Sector</th><th scope="col" style="width:18%">Status</th><th scope="col" style="width:6%"><span class="vh">Open</span></th></tr></thead>
@@ -281,13 +275,13 @@ projects = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
 <p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
 <div class="chiprow" role="group" aria-label="Filter projects">
-<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false"><span class="bar bar-{"infra" if len(v) > 1 else SECTORS[v[0]]}" aria-hidden="true"></span>{g}</button>' for g, v in GROUPS.items())}
+<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false">{g}</button>' for g, v in GROUPS.items())}
 <span class="divider" aria-hidden="true"></span>
 <label class="chip select"><span class="vh">Status</span><select id="f-status">{opts([(s, s) for s in STATUSES], "Any status")}</select></label>
 <label class="chip select"><span class="vh">Country</span><select id="f-country">{opts([(c, COUNTRIES[c]) for c in all_countries], "Any country")}</select></label>
 </div>
 <div class="chiprow sub" id="infra" role="group" aria-label="Kinds of infrastructure" hidden>
-<button type="button" class="chip on" data-sectors="{", ".join(GROUPS["Infrastructure"])}" aria-pressed="true">All infrastructure</button>{"".join(f'<button type="button" class="chip" data-sectors="{x}" aria-pressed="false"><span class="bar bar-{SECTORS[x]}" aria-hidden="true"></span>{x}</button>' for x in GROUPS["Infrastructure"])}
+<button type="button" class="chip on" data-sectors="{", ".join(GROUPS["Infrastructure"])}" aria-pressed="true">All infrastructure</button>{"".join(f'<button type="button" class="chip" data-sectors="{x}" aria-pressed="false">{x}</button>' for x in GROUPS["Infrastructure"])}
 </div>
 {project_rows(live)}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
@@ -335,7 +329,7 @@ for p in live:
 <p class="crumbs"><a href="/projects/">Projects</a> / {e(p["name"])}</p>
 <div class="pgrid">
 <div class="pmain">
-<div class="ptop">{bars(p["sector"])}<div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))}</p></div></div>
+<div class="ptop"><div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))}</p></div></div>
 {progress(p["status"])}
 {map_html.replace('class="pmap"', 'class="pmap mob"').replace('mc300200', 'mm300200')}
 <section id="summary"><h2 class="h3">Summary</h2><p class="body">{e(p["summary"])}</p><p class="src">Sources: {src_links(p["sources"])}</p></section>
@@ -362,7 +356,7 @@ timeline = f'''<section class="sec"><div class="wrap">
 {event_list(this_week) if this_week else '<p class="muted">No new events approved this week.</p>'}
 <h2 class="h3" id="all-events">All events</h2>
 <div class="chiprow" role="group" aria-label="Filter events by project">
-<button type="button" class="chip on" data-project="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-project="{p["id"]}" aria-pressed="false"><span class="bar bar-{SECTORS.get(ids(p["sector"])[0], "")}" aria-hidden="true"></span>{e(p["name"])}</button>' for p in live)}
+<button type="button" class="chip on" data-project="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-project="{p["id"]}" aria-pressed="false">{e(p["name"])}</button>' for p in live)}
 </div>
 <div id="all">{event_list(events)}</div>
 <p class="muted" id="none" hidden>No events for this project yet.</p>

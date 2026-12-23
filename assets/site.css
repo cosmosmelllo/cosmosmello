@@ -195,3 +195,18 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 /* sector groups */
 .bar-infra{background:#8a918b}.bar-water{background:#3a9492}.bar-works{background:#a8557c}
 .chiprow.sub{margin-top:-12px}.chiprow[hidden]{display:none}
+/* colour is used for status only */
+.status::before{width:8px;height:8px}.status{gap:8px}
+/* footer */
+.foot .wrap{gap:24px;padding-top:36px;padding-bottom:28px}.foot-top{align-items:flex-end}.foot-brand p{margin-bottom:0}
+.foot-nav{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:15px}.foot-nav a{color:var(--ink);text-decoration:none;padding:6px 0}.foot-nav a:hover{text-decoration:underline}
+.foot-base{font-family:var(--sans);font-size:13px}
+@media (max-width:820px){
+.pt tbody tr:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;padding:20px 0}
+.pt tbody tr:last-child:not([hidden]){border-bottom:0}
+.pt tbody th{flex:0 0 100%}.pcell>div{gap:2px}
+.pt td:nth-of-type(2){order:1}.pt td:nth-of-type(1){order:2}
+.pt td:nth-of-type(1)::before{content:"\00b7";margin:0 8px}
+.foot .wrap{gap:16px;padding-top:28px}.foot-top{gap:14px}.foot-nav{gap:0 20px}
+.foot-base{gap:2px 12px;padding-top:12px}
+}

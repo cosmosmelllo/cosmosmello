@@ -190,3 +190,4 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 .ptitle::after{content:"";position:absolute;inset:0}
 }
 @media (max-width:374px){.wrap{padding-left:16px;padding-right:16px}.head .brand{font-size:20px}.masthead nav a{padding:10px 5px}.masthead nav{margin-right:-5px;font-size:14px}}
+@media (max-width:339px){.head .mark{display:none}}

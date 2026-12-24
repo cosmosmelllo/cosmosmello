@@ -31,6 +31,7 @@ REQUIRED = {
     'projects': ['id', 'name', 'countries', 'sector', 'status', 'summary', 'last_checked', 'sources', 'publish'],
     'timeline': ['id', 'date', 'project', 'type', 'what_happened', 'sources'],
     'policies': ['id', 'name', 'country', 'type', 'status', 'date', 'projects', 'sources'],
+    'agreements': ['id', 'date', 'name', 'countries', 'kind', 'promised', 'named', 'sources', 'publish'],
     'actors': ['id', 'name', 'type', 'country'],
     'sources': ['id', 'title', 'publisher', 'date', 'url', 'type', 'language'],
 }
@@ -77,7 +78,7 @@ for r in D['projects']:
                 errors.append(f'projects {r["id"]}: {f} names actor "{a}", which is not in Actors')
     if r['publish'] not in ('yes', 'no'):
         errors.append(f'projects {r["id"]}: publish must be yes or no')
-for tab in ('projects', 'timeline', 'policies'):
+for tab in ('projects', 'timeline', 'policies', 'agreements'):
     for r in D[tab]:
         for s in ids(r.get('sources', '')):
             if s not in S:
@@ -91,6 +92,17 @@ for r in D['policies']:
     for p in ids(r['projects']):
         if p not in P:
             errors.append(f'policies {r["id"]}: project "{p}" is not in Projects')
+for r in D['agreements']:
+    for c in ids(r['countries']):
+        if c not in COUNTRIES:
+            errors.append(f'agreements {r["id"]}: country code "{c}" is unknown')
+    for p in ids(r['projects']):
+        if p not in P:
+            errors.append(f'agreements {r["id"]}: project "{p}" is not in Projects')
+    if r['projects'] and not (r['outcome'] and re.fullmatch(r'\d{4}-\d{2}-\d{2}', r['outcome_date'])):
+        errors.append(f'agreements {r["id"]}: a linked project needs an outcome and an outcome_date')
+    if not re.fullmatch(r'\d{4}-\d{2}(-\d{2})?', r['date']):
+        errors.append(f'agreements {r["id"]}: date "{r["date"]}" must be year-month-day or year-month')
 for r in D['sources']:
     if not r['url'].startswith('https://'):
         errors.append(f'sources {r["id"]}: url must start with https://')
@@ -135,6 +147,17 @@ def fdate(d):
         return datetime.datetime.strptime(d, '%Y-%m-%d').strftime('%-d %b %Y')
     except ValueError:
         return d
+
+
+def elapsed(a, b):
+    # plain words for the time between two dates, for example "10 years, 7 months"
+    x, y = (datetime.date.fromisoformat(d if len(d) == 10 else d + '-01') for d in (a, b))
+    m = (y.year - x.year) * 12 + y.month - x.month - (y.day < x.day)
+    if m < 1:
+        n = (y - x).days
+        return f'{n} day' + ('' if n == 1 else 's')
+    parts = [(m // 12, 'year'), (m % 12, 'month')]
+    return ', '.join(f'{n} {w}' + ('' if n == 1 else 's') for n, w in parts if n)
 
 
 def sector_label(sector):
@@ -338,6 +361,9 @@ for p in live:
     facts = [('Countries', e(', '.join(country_names(p['countries'])))), ('Sector', sector_label(p['sector'])),
              ('Status', status_dot(p['status'])), ('Location', e(p['location']) or '<span class="muted">Not known yet</span>'),
              ('Last checked', e(fdate(p['last_checked'])))]
+    came = [r for r in D['agreements'] if p['id'] in ids(r['projects']) and (PREVIEW or r['publish'] == 'yes')]
+    if came:
+        facts.insert(-1, ('Came from', '<br>'.join(f'<a href="/timeline/#{r["id"]}">{e(r["name"])}</a>, {r["date"][:4]}' for r in came)))
     money_html = (f'<p class="figure">{e(money(p["value"], p["currency"]))}</p><p class="muted">{e(p["value_kind"])}'
                   + (f' · about {e(money(p["value_usd"], "USD"))}' if p['currency'] != 'USD' and p['value_usd'] else '') + '</p>') if p['value'] else '<p class="muted">No sourced figure yet.</p>'
     pol_html = ''.join(f'<li><b>{e(r["name"])}</b> · {e(COUNTRIES.get(r["country"], r["country"]))} · {e(r["status"])} since {e(fdate(r["date"]))}<br><span class="src">Source: {src_links(r["sources"])}</span></li>' for r in ppol) or '<li class="muted">None recorded yet.</li>'
@@ -369,27 +395,34 @@ for p in live:
 </div></div></section>'''
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects')
 
-# Timeline
-week_ago = (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=7)).isoformat()
-this_week = [ev for ev in events if ev.get('approved_on') and ev['approved_on'] >= week_ago]
-timeline = f'''<section class="sec"><div class="wrap">
-<p class="eyebrow river">Timeline</p><h1 class="ph">Timeline</h1>
-<p class="lead narrow">Every event across all projects, newest first. Each one is dated and sourced.</p>
-<h2 class="h3" id="this-week">This week</h2>
-{event_list(this_week) if this_week else '<p class="muted">No new events approved this week.</p>'}
-<h2 class="h3" id="all-events">All events</h2>
-<div class="chiprow"><label class="chip select"><span class="vh">Project</span><select id="f-project"><option value="">All projects</option>{"".join(f'<option value="{p["id"]}">{e(p["name"])}</option>' for p in sorted(live, key=az))}</select></label></div>
-<div id="all">{event_list(events)}</div>
-<p class="muted" id="none" hidden>No events for this project yet.</p>
-</div></section>
-<script>
-(function(){{var s=document.getElementById('f-project');function run(){{var v=s.value,shown=0;s.parentNode.classList.toggle('on',!!v);
-document.querySelectorAll('#all .events li').forEach(function(li){{var a=li.querySelector('.etype a'),hide=!!v&&!(a&&a.getAttribute('href')==='/projects/'+v+'/');li.style.display=hide?'none':'';if(!hide)shown++;}});
-document.getElementById('none').hidden=shown>0;}}s.addEventListener('change',run);run();}})();
-</script>'''
-page('/timeline/', 'Timeline · cosmosmello', timeline, active='timeline')
+# Timeline: partnerships that could lead to projects, and the ones that did
+agreements = sorted([r for r in D['agreements'] if PREVIEW or r['publish'] == 'yes'], key=lambda r: r['date'], reverse=True)
 
 
+def promise_list(rows):
+    out = ''
+    for r in rows:
+        built = [f'<a href="/projects/{p}/">{e(P[p]["name"])}</a>' for p in ids(r['projects']) if p in LIVE]
+        if built:
+            result = f'<b>{e(r["outcome"])} {elapsed(r["date"], r["outcome_date"])} later.</b> Project: {", ".join(built)}'
+        else:
+            result = f'<b>{elapsed(r["date"], TODAY)}, no project yet.</b>'
+        out += f'''<li id="{r["id"]}" class="{"has" if built else "none"}"><time datetime="{r["date"]}">{e(fdate(r["date"]))}</time>
+<h2>{e(r["name"])}</h2>
+<p>{e(r["promised"])}</p>
+<p>{result}</p>
+{f'<p class="muted">Next: {e(r["watch"])}</p>' if r["watch"] else ""}
+<p class="src">Sources: {src_links(r["sources"])}</p></li>'''
+    return f'<ol class="annc">{out}</ol>' if rows else '<p class="muted">No entries yet.</p>'
+
+
+body = f'''<section class="sec"><div class="wrap">
+<h1 class="ph">Timeline</h1>
+<p class="lead narrow">Partnerships that could lead to projects, and the ones that did.</p>
+<p class="akey"><span><i class="has"></i>Became a project</span><span><i></i>No project yet</span></p>
+{promise_list(agreements)}
+</div></section>'''
+page('/timeline/', 'Timeline · cosmosmello', body, active='timeline')
 
 # About
 about = f'''<section class="sec"><div class="wrap">
@@ -402,6 +435,7 @@ about = f'''<section class="sec"><div class="wrap">
 <li><b>Sector.</b> It is infrastructure, mining or finance. Infrastructure means transport, energy, digital, water, and public works such as hospitals, schools and housing.</li>
 <li><b>Reach.</b> It matters beyond its own city or town, because it uses foreign money or a foreign company, or moves goods, energy or data across a border.</li>
 <li><b>Evidence.</b> It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control. Those need two independent sources.</li></ol>
+<h3>What goes on the Timeline</h3><p class="body">A partnership between at least two countries, or state companies from two countries, with a promise that could lead to something being built. It becomes a project when it meets the four rules above.</p>
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>
 <h3>Statuses</h3><dl class="facts wide"><dt><span class="status st-announced">Announced</span></dt><dd>A public plan; no license or money yet</dd><dt><span class="status st-in-licensing">In licensing</span></dt><dd>Permits requested, studies under way</dd><dt><span class="status st-licensed">Licensed</span></dt><dd>Main permit granted</dd><dt><span class="status st-under-construction">Under construction</span></dt><dd>Works started on site</dd><dt><span class="status st-operating">Operating</span></dt><dd>In regular use</dd><dt><span class="status st-suspended">Suspended</span></dt><dd>Stopped by a court, regulator or owner</dd><dt><span class="status st-cancelled">Cancelled</span></dt><dd>Officially abandoned</dd></dl>
 <h3>Money</h3><p class="body">Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.</p>

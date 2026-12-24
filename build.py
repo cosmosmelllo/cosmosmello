@@ -189,7 +189,7 @@ CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in th
 def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active=''):
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
-        for key, href, label in [('projects', '/projects/', 'Projects'), ('news', '/news/', 'News'),
+        for key, href, label in [('projects', '/projects/', 'Projects'), ('announcements', '/announcements/', 'Announcements'),
                                  ('about', '/about/', 'About')])
     banner = '<div class="preview">Preview · not yet approved · drafts are shown</div>' if PREVIEW else ''
     full = f'''<!doctype html>
@@ -216,7 +216,7 @@ def page(path, title, body, desc='An open, sourced record of projects in the Ame
 <footer class="foot"><div class="wrap">
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
-<nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/news/">News</a><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
+<nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/announcements/">Announcements</a><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
 </div>
 <div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data licence: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>
@@ -379,44 +379,34 @@ for p in live:
 </div></div></section>'''
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects')
 
-# News: agreements first, then every project event
+# Announcements: a short timeline of partnerships that could lead to projects
 agreements = sorted([r for r in D['agreements'] if PREVIEW or r['publish'] == 'yes'], key=lambda r: r['date'], reverse=True)
 
 
-def agreement_rows(rows):
+def announcement_list(rows):
     out = ''
     for r in rows:
         built = [f'<a href="/projects/{p}/">{e(P[p]["name"])}</a>' for p in ids(r['projects']) if p in LIVE]
-        out += f'''<li><time datetime="{r["date"]}">{e(fdate(r["date"]))}</time><div><h3>{e(r["name"])}</h3>
-<p class="muted">{e(", ".join(country_names(r["countries"])))} · {e(r["kind"])}</p>
-<dl class="facts wide"><dt>Promised</dt><dd>{e(r["promised"])}</dd><dt>Projects named</dt><dd>{e(r["named"])}</dd><dt>What to watch</dt><dd>{e(r["watch"])}</dd><dt>Projects so far</dt><dd>{", ".join(built) or "None found yet"}</dd></dl>
-<p class="src">Sources: {src_links(r["sources"])}</p></div></li>'''
-    return f'<ol class="events agreements">{out}</ol>' if rows else '<p class="muted">No agreements yet.</p>'
+        out += f'''<li class="{"has" if built else "none"}"><time datetime="{r["date"]}">{e(fdate(r["date"]))}</time>
+<h2>{e(r["name"])}</h2>
+<p>{e(r["promised"])}</p>
+<p class="next"><b>Next:</b> {e(r["watch"])}</p>
+<p class="muted">{"Projects: " + ", ".join(built) if built else "No project yet"}</p>
+<p class="src">Sources: {src_links(r["sources"])}</p></li>'''
+    return f'<ol class="annc">{out}</ol>' if rows else '<p class="muted">No announcements yet.</p>'
 
 
-news = f'''<section class="sec"><div class="wrap">
-<h1 class="ph">News</h1>
-<p class="lead narrow">What governments and companies promise, and what happens to the projects.</p>
-<div class="browse"><a class="chip" href="#agreements">Agreements</a><a class="chip" href="#updates">Project updates</a></div>
-<h2 id="agreements">Agreements</h2>
-<p class="muted">Partnerships that could lead to projects. When one does, it is linked here.</p>
-{agreement_rows(agreements)}
-<h2 id="updates">Project updates</h2>
-<div class="chiprow"><label class="chip select"><span class="vh">Project</span><select id="f-project"><option value="">All projects</option>{"".join(f'<option value="{p["id"]}">{e(p["name"])}</option>' for p in sorted(live, key=az))}</select></label></div>
-<div id="all">{event_list(events)}</div>
-<p class="muted" id="none" hidden>No updates for this project yet.</p>
-</div></section>
-<script>
-(function(){{var s=document.getElementById('f-project');function run(){{var v=s.value,shown=0;s.parentNode.classList.toggle('on',!!v);
-document.querySelectorAll('#all .events li').forEach(function(li){{var a=li.querySelector('.etype a'),hide=!!v&&!(a&&a.getAttribute('href')==='/projects/'+v+'/');li.style.display=hide?'none':'';if(!hide)shown++;}});
-document.getElementById('none').hidden=shown>0;}}s.addEventListener('change',run);run();}})();
-</script>'''
-page('/news/', 'News · cosmosmello', news, active='news')
+body = f'''<section class="sec"><div class="wrap">
+<h1 class="ph">Announcements</h1>
+<p class="lead narrow">Partnerships that could lead to projects. When one does, the project is linked here.</p>
+{announcement_list(agreements)}
+</div></section>'''
+page('/announcements/', 'Announcements · cosmosmello', body, active='announcements')
 
-# The old Timeline address forwards to News, because published addresses never break
+# The old Timeline address forwards here, because published addresses never break
 os.makedirs(os.path.join(OUT, 'timeline'), exist_ok=True)
 with open(os.path.join(OUT, 'timeline', 'index.html'), 'w') as f:
-    f.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved to News · cosmosmello</title><meta http-equiv="refresh" content="0; url=/news/#updates"><link rel="canonical" href="https://cosmosmello.com/news/"></head><body><p>The Timeline is now part of <a href="/news/">News</a>.</p></body></html>')
+    f.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved · cosmosmello</title><meta http-equiv="refresh" content="0; url=/announcements/"><link rel="canonical" href="https://cosmosmello.com/announcements/"></head><body><p>This page moved to <a href="/announcements/">Announcements</a>. Each project keeps its own timeline.</p></body></html>')
 
 # About
 about = f'''<section class="sec"><div class="wrap">

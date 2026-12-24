@@ -217,3 +217,9 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 .cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .cfoot{margin-top:auto}.cfig+.cfoot{margin-top:0}
 .browse{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}a.chip{text-decoration:none;color:var(--ink)}a.chip:hover{color:var(--ink)}
+/* news: agreements */
+#agreements,#updates{margin-top:48px;scroll-margin-top:24px}
+.agreements li{padding:28px 0}
+.agreements h3{font-family:var(--serif);font-size:25px;line-height:31px;font-weight:500;margin:0 0 4px}
+.agreements .facts{margin:14px 0 12px}
+@media(max-width:760px){.agreements .facts{grid-template-columns:112px 1fr}}

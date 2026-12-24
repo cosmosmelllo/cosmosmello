@@ -1,5 +1,5 @@
 id,date,project,type,what_happened,sources,approved_on
-e-0001,2026-02-05,serra-verde,Loan,"Serra Verde agrees a US$565 million financing package with the US International Development Finance Corporation, including an option for the US government to take a minority stake.",s-0010,2026-12-13
+e-0001,2026-02-05,serra-verde,Loan,"Serra Verde agrees a US$565 million financing package with the US International Development Finance Corporation, including an option for the US government to take a minority stake.","s-0010, s-0131",2026-12-13
 e-0002,2026-04-20,serra-verde,Deal,USA Rare Earth announces an agreement to buy Serra Verde for about US$2.8 billion in cash and shares.,s-0011,2026-12-13
 e-0003,2026-07-23,bioceanic-route,Works,The two halves of the bridge between Porto Murtinho and Carmelo Peralta meet over the Paraguay River.,s-0007,2026-12-13
 e-0004,2026-08-11,autazes-potash,Court,"A federal appeals court (TRF-1) blocks an appeal against the project, leaving in place rulings that uphold its licenses and the Indigenous consultation, according to the company.",s-0002,2026-12-13
@@ -7,4 +7,82 @@ e-0005,2026-08-18,autazes-potash,Court,The president of Brazil's Supreme Federal
 e-0006,2026-09-03,autazes-potash,Policy,"Brazil enacts Law 15.496, creating Profert, a program to expand domestic fertilizer production.","s-0004, s-0013",2026-12-13
 e-0007,2026-09-03,serra-verde,Deal,USA Rare Earth completes its purchase of Serra Verde.,s-0012,2026-12-13
 e-0008,2026-09-14,autazes-potash,Contract,"Potássio do Brasil signs a 28-year agreement with Gera Center for a modular power plant at the site, which is not yet connected to the grid.",s-0005,2026-12-13
-e-0009,2026-11-26,bioceanic-route,Other,"Brazil's federal tax authority sets 31 December 2027 as the estimated completion date for the bridge works, a year later than its previous estimate.",s-0009,2026-12-13
+e-0009,2026-11-26,bioceanic-route,Other,"Brazil's federal tax authority extends the customs permit for the bridge site to 31 December 2027, its estimate for the end of the works.","s-0009, s-0129",2026-12-13
+e-0010,2025-06,chancay-port,Opening,The port begins full commercial operations.,s-0015,2026-12-24
+e-0011,2026-02,chancay-port,Dispute,"The US State Department warns that Peru risks its sovereignty, after a court exempts the port from the national transport regulator.",s-0015,2026-12-24
+e-0012,2026-07,chancay-port,Court,"An appeals court in Lima restores the regulator’s oversight, and COSCO’s appeal goes to the Constitutional Court.","s-0100, s-0101",2026-12-24
+e-0013,2026-12,chancay-port,Works,"COSCO asks Peru’s environmental agency to approve US$49 million of changes, so the port can handle more kinds of cargo.",s-0016,2026-12-24
+e-0014,2026-02,gordie-howe-bridge,Dispute,President Trump threatens to block the opening until the United States is compensated.,s-0019,2026-12-24
+e-0015,2026-07-27,gordie-howe-bridge,Opening,The bridge opens to traffic.,"s-0018, s-0020",2026-12-24
+e-0016,2025-05,southern-energy-lng,Contract,"The partners commit to the first floating plant, with a 20-year charter of the vessel Hilli Episeyo.",s-0021,2026-12-24
+e-0017,2025-12-01,southern-energy-lng,Contract,Germany’s SEFE signs a preliminary agreement to buy up to two million tonnes a year for eight years.,s-0022,2026-12-24
+e-0018,2026-04,southern-energy-lng,Contract,CoreMarine and Jumbo Offshore win the contract to moor and connect both plants.,s-0023,2026-12-24
+e-0019,2026-08-28,southern-energy-lng,Loan,The pipeline consortium announces a US$900 million loan from a group of international banks.,s-0024,2026-12-24
+e-0020,2025-06,humboldt-cable,Contract,Google and Chile’s Desarrollo País agree to build the cable together.,s-0025,2026-12-24
+e-0021,2026-06,humboldt-cable,License,Valparaíso’s regional coastal commission approves the cable’s installation.,s-0026,2026-12-24
+e-0022,2026-12-18,humboldt-cable,License,"Google is reported to have won Chile’s final approvals, with the cable already connected on the coast.",s-0027,2026-12-24
+e-0023,2025-12-05,bogota-metro,Loan,The World Bank approves a loan for the main construction phase.,s-0028,2026-12-24
+e-0024,2026-11-30,bogota-metro,Works,"The city reports 85.51% overall progress. The national comptroller, which measures it differently, says 44%.","s-0030, s-0031",2026-12-24
+e-0025,2026-08,rio-indio-reservoir,Contract,The canal authority opens a tender for a company to help manage the project.,s-0034,2026-12-24
+e-0026,2026-01-30,thacker-pass,Deal,The US Department of Energy receives rights to 5% of Lithium Americas and 5% of the mine venture.,s-0036,2026-12-24
+e-0027,2026-08-21,thacker-pass,Loan,A fourth loan payment of US$239 million brings the Department of Energy total to US$1.448 billion.,s-0036,2026-12-24
+e-0028,2026-11-11,thacker-pass,Other,The estimated cost of the first phase rises from US$2.93 billion to US$3.83 billion.,"s-0036, s-0135",2026-12-24
+e-0029,2025-01-10,guyana-gas-to-energy,Loan,Guyana and the Export-Import Bank of the United States sign the US$527 million loan.,"s-0038, s-0132",2026-12-24
+e-0030,2026-09-29,guyana-gas-to-energy,Loan,"Guyana asks for one more year to use the loan, until 30 September 2027, according to Kaieteur News.",s-0039,2026-12-24
+e-0031,2026-11,guyana-gas-to-energy,Other,"The vice president says first power, promised for December, is delayed again, according to Kaieteur News.",s-0040,2026-12-24
+e-0032,2026-02,bahamas-hospital,Dispute,The US ambassador urges The Bahamas to look for other financing. China defends the loan.,"s-0044, s-0042",2026-12-24
+e-0033,2026-04-17,bahamas-hospital,Works,The Bahamas breaks ground on the hospital.,s-0043,2026-12-24
+e-0034,2025-08-21,autazes-potash,Contract,"Switzerland’s Keytrade signs a binding 10-year agreement to buy up to 900,000 tons of potash a year.",s-0045,2026-12-24
+e-0035,2025-10-28,autazes-potash,Contract,"Kimia Solutions signs the third long-term purchase agreement. About 91% of planned production is now sold in advance, according to the company.",s-0046,2026-12-24
+e-0036,2025-01,bioceanic-route,Works,Work advances on the 13.1-kilometre access road on the Brazilian side of the bridge.,s-0047,2026-12-24
+e-0037,2025-11-22,bioceanic-route,Works,An inspection finds the bridge 84% complete.,s-0048,2026-12-24
+e-0038,2025-11,serra-verde,Loan,"The US International Development Finance Corporation backs the mine with up to US$465 million, later raised to US$565 million.",s-0049,2026-12-24
+e-0039,2025-06-05,uyuni-lithium,Court,"A court in Colcha K is reported to have suspended both contracts. Later rulings conflict, and the case goes to the Constitutional Tribunal.","s-0050, s-0051",2026-12-24
+e-0040,2026-10,uyuni-lithium,Other,Both contracts are still signed but not ratified.,s-0052,2026-12-24
+e-0041,2026-06,vicuna-copper,Policy,Argentina admits the project to its incentive regime for large investments.,s-0055,2026-12-24
+e-0042,2026-12-02,vicuna-copper,Deal,BHP and Lundin Mining approve the US$8.7 billion first stage.,"s-0053, s-0054",2026-12-24
+e-0043,2026-03-10,rincon-lithium,Loan,Rio Tinto secures US$1.175 billion from four international lenders.,"s-0056, s-0057",2026-12-24
+e-0044,2026-09-30,cobre-panama,Other,A government commission recommends studying a new agreement and a restart leading to an orderly closure.,s-0058,2026-12-24
+e-0045,2026-11-16,cobre-panama,Other,President Mulino announces formal talks with First Quantum.,s-0059,2026-12-24
+e-0046,2026-03-09,trion-oil,Works,Drilling of the first of 24 wells is announced.,s-0061,2026-12-24
+e-0047,2026-09-30,trion-oil,Works,"The project is 71% complete, according to Woodside.",s-0062,2026-12-24
+e-0048,2026-01-06,pecem-data-center,Works,Construction begins.,s-0064,2026-12-24
+e-0049,2026-07-01,salvador-itaparica-bridge,Works,Construction officially begins.,s-0067,2026-12-24
+e-0050,2025-12-30,granmorgu-oil,Works,Suriname’s state oil company reports the project 25% complete.,s-0072,2026-12-24
+e-0051,2026-09-19,granmorgu-oil,Works,The partners say about half of the investment has been spent.,s-0071,2026-12-24
+e-0052,2026-03-13,paysandu-e-fuels,License,HIF Global applies for the environmental permit.,s-0073,2026-12-24
+e-0053,2026-12-15,paysandu-e-fuels,Contract,"Uruguay and HIF Global sign the agreement for the plant. A wind farm would come first, in 2027.",s-0074,2026-12-24
+e-0054,2025-12-08,uc-105-road,Other,"New satellite images show more illegal mining, airstrips and illicit crops along the road.",s-0077,2026-12-24
+e-0055,2026-12,regiotram-occidente,Works,The regional rail company reports 47% progress on the first phase. The first trains are due from China in 2027.,s-0078,2026-12-24
+e-0056,2026-03-04,cascabel-copper,Deal,"Jiangxi Copper completes its purchase of SolGold, the project’s owner.","s-0081, s-0082",2026-12-24
+e-0057,2026-06-02,cascabel-copper,Contract,Ecuador’s energy minister is reported as saying the mining contract will be renegotiated.,s-0081,2026-12-24
+e-0058,2026-04-24,villeta-fertilizer,Deal,ATOME announces its final decision to invest.,s-0083,2026-12-24
+e-0059,2026-10-05,villeta-fertilizer,Dispute,"ATOME tells investors the project is at a standstill after a government decision, and that it may go to arbitration.",s-0084,2026-12-24
+e-0060,2026-09-30,tia-maria-copper,Works,"The mine is 49.6% complete, with US$884.3 million spent.","s-0086, s-0087",2026-12-24
+e-0061,2026-09-29,lng-canada-phase-2,Deal,The five owners approve the expansion.,"s-0088, s-0089",2026-12-24
+e-0062,2026-06-22,acajutla-la-union-ports,License,"The operator says the government has approved the first phase, with a new pier at Acajutla.",s-0090,2026-12-24
+e-0063,2026-03,saguaro-lng,Court,A federal court bars the project’s gas tankers from entering the Gulf of California while the case continues.,"s-0093, s-0102",2026-12-24
+e-0064,2026-03-27,manzanillo-power,Opening,"President Abinader opens the plant, starting with 200 megawatts.","s-0136, s-0137",2026-12-24
+e-0065,2026-05-08,manzanillo-power,Loan,Nine international banks commit to finance the plant.,s-0097,2026-12-24
+e-0066,2026-08,rosarito-desalination,Contract,Mexico’s water commission awards the contract to Spain’s Cox.,s-0098,2026-12-24
+e-0067,2026-12-18,rosarito-desalination,Works,President Sheinbaum presents the start of construction.,s-0099,2026-12-24
+e-0068,2026-01,chancay-port,Court,A first court limits the national transport regulator’s power over the port.,s-0100,2026-12-24
+e-0069,2026-06-02,graca-aranha-silvania-line,License,Brazil’s environmental agency grants the construction licence. Work at the two end stations is already under way.,s-0104,2026-12-24
+e-0070,2026-07-16,graca-aranha-silvania-line,Other,The government moves the start of operations forward from 2030 to March 2028.,s-0105,2026-12-24
+e-0071,2025-09-05,santos-guaruja-tunnel,Contract,Mota-Engil wins the auction to build and run the tunnel.,s-0107,2026-12-24
+e-0072,2026-01-28,santos-guaruja-tunnel,Contract,São Paulo’s government and Mota-Engil sign the contract.,s-0108,2026-12-24
+e-0073,2026-02-13,volta-grande-gold,Court,A federal court gives the project its construction licence back.,s-0111,2026-12-24
+e-0074,2026-10-21,volta-grande-gold,Court,Prosecutors announce that the Supreme Court has suspended the licence again.,s-0110,2026-12-24
+e-0075,2026-03-24,raia-gas,Works,Drilling begins on the first of six wells.,"s-0113, s-0114",2026-12-24
+e-0076,2025-10-15,bacalhau-oil,Opening,The field produces its first oil.,s-0115,2026-12-24
+e-0077,2026-03-27,sao-paulo-campinas-train,Works,Construction begins in Vinhedo.,s-0118,2026-12-24
+e-0078,2026-12-21,sao-paulo-campinas-train,Works,"Work is under way at 20 sites, according to the state government.",s-0119,2026-12-24
+e-0079,2025-12-19,caldeira-rare-earths,License,The state environmental council grants a preliminary licence.,s-0126,2026-12-24
+e-0080,2026-12-15,caldeira-rare-earths,Court,The state audit court confirms its order freezing the construction licence process.,s-0123,2026-12-24
+e-0081,2025-12-19,colossus-rare-earths,License,The state environmental council grants a preliminary licence.,s-0126,2026-12-24
+e-0082,2026-12-15,colossus-rare-earths,Court,The state audit court confirms its order freezing the construction licence process.,s-0123,2026-12-24
+e-0083,2026-12-18,caldeira-rare-earths,Court,A judge provisionally lets the licensing resume.,"s-0138, s-0139",2026-12-24
+e-0084,2026-12-18,colossus-rare-earths,Court,A judge refuses to lift the freeze.,s-0139,2026-12-24
+e-0085,2026-06,villeta-fertilizer,Policy,Paraguay cancels the presidential decrees that set the project’s electricity price.,"s-0133, s-0134",2026-12-24
+e-0086,2026-12-21,villeta-fertilizer,Dispute,ATOME says it will start international arbitration in mid-January unless the two sides settle.,s-0133,2026-12-24
+e-0087,2026-12-21,colossus-rare-earths,Court,"The state court provisionally lifts the freeze, and the licensing can resume.","s-0140, s-0141",2026-12-24

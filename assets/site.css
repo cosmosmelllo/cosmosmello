@@ -212,3 +212,8 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 .pt tbody tr{position:relative}.ptitle::after{content:"";position:absolute;inset:0}
 .pt tbody tr:hover{background:var(--paper-2)}.pt tbody tr:hover .ptitle{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .ptitle:focus-visible{outline:none}.ptitle:focus-visible::after{outline:2px solid var(--river);outline-offset:-2px}
+/* home filters */
+.card[hidden]{display:none}#projects .sechead{margin-bottom:12px}#projects .chiprow{margin:0 0 20px}#projects .chiprow.sub{margin-top:-8px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.cfoot{margin-top:auto}.cfig+.cfoot{margin-top:0}
+.browse{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}a.chip{text-decoration:none;color:var(--ink)}a.chip:hover{color:var(--ink)}

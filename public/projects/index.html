@@ -24,7 +24,7 @@
 <button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button><button type="button" class="chip" data-group="Infrastructure" data-sectors="Transport, Energy, Digital, Water, Public works" aria-pressed="false">Infrastructure</button><button type="button" class="chip" data-group="Mining" data-sectors="Mining" aria-pressed="false">Mining</button><button type="button" class="chip" data-group="Finance" data-sectors="Finance" aria-pressed="false">Finance</button>
 <span class="divider" aria-hidden="true"></span>
 <label class="chip select"><span class="vh">Status</span><select id="f-status"><option value="">Any status</option><option value="Announced">Announced</option><option value="In licensing">In licensing</option><option value="Licensed">Licensed</option><option value="Under construction">Under construction</option><option value="Operating">Operating</option><option value="Suspended">Suspended</option><option value="Cancelled">Cancelled</option></select></label>
-<label class="chip select"><span class="vh">Country</span><select id="f-country"><option value="">Any country</option><option value="AR">Argentina</option><option value="BR">Brazil</option><option value="CA">Canada</option><option value="CL">Chile</option><option value="PY">Paraguay</option><option value="US">United States</option></select></label>
+<label class="chip select"><span class="vh">Country</span><select id="f-country"><option value="">Any country</option><option value="AR">Argentina</option><option value="AU">Australia</option><option value="BO">Bolivia</option><option value="BR">Brazil</option><option value="CA">Canada</option><option value="CL">Chile</option><option value="CN">China</option><option value="CO">Colombia</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="SV">El Salvador</option><option value="FR">France</option><option value="GY">Guyana</option><option value="JP">Japan</option><option value="MY">Malaysia</option><option value="MX">Mexico</option><option value="NO">Norway</option><option value="PA">Panama</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PT">Portugal</option><option value="RU">Russia</option><option value="KR">South Korea</option><option value="ES">Spain</option><option value="SR">Suriname</option><option value="BS">The Bahamas</option><option value="TR">Turkey</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="UY">Uruguay</option></select></label>
 </div>
 <div class="chiprow sub" id="infra" role="group" aria-label="Kinds of infrastructure" hidden>
 <button type="button" class="chip on" data-sectors="Transport, Energy, Digital, Water, Public works" aria-pressed="true">All infrastructure</button><button type="button" class="chip" data-sectors="Transport" aria-pressed="false">Transport</button><button type="button" class="chip" data-sectors="Energy" aria-pressed="false">Energy</button><button type="button" class="chip" data-sectors="Digital" aria-pressed="false">Digital</button><button type="button" class="chip" data-sectors="Water" aria-pressed="false">Water</button><button type="button" class="chip" data-sectors="Public works" aria-pressed="false">Public works</button>
@@ -32,11 +32,83 @@
 <div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:80%">Project</th><th scope="col" style="width:20%">Status</th></tr></thead>
 <tbody><tr data-countries="CA, BR" data-sector="Mining" data-status="Licensed">
 <th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/autazes-potash/">Autazes Potash Project</a><span class="sub">Canada, Brazil</span></div></div></th>
-<td><span class="status st-licensed">Licensed</span></td></tr><tr data-countries="BR, PY, AR, CL" data-sector="Transport" data-status="Under construction">
+<td><span class="status st-licensed">Licensed</span></td></tr><tr data-countries="NO, US, PT, CN, BR" data-sector="Energy" data-status="Operating">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/bacalhau-oil/">Bacalhau Oil Field</a><span class="sub">Norway, United States, Portugal, China, Brazil</span></div></div></th>
+<td><span class="status st-operating">Operating</span></td></tr><tr data-countries="BR, PY, AR, CL" data-sector="Transport" data-status="Under construction">
 <th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/bioceanic-route/">Bioceanic Route</a><span class="sub">Brazil, Paraguay, Argentina, Chile</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="CN, CO" data-sector="Transport" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/bogota-metro/">Bogotá Metro Line 1</a><span class="sub">China, Colombia</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="AU, BR" data-sector="Mining" data-status="In licensing">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/caldeira-rare-earths/">Caldeira Rare Earths</a><span class="sub">Australia, Brazil</span></div></div></th>
+<td><span class="status st-in-licensing">In licensing</span></td></tr><tr data-countries="CN, EC" data-sector="Mining" data-status="In licensing">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/cascabel-copper/">Cascabel Copper</a><span class="sub">China, Ecuador</span></div></div></th>
+<td><span class="status st-in-licensing">In licensing</span></td></tr><tr data-countries="CA, PA" data-sector="Mining" data-status="Suspended">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/cobre-panama/">Cobre Panamá</a><span class="sub">Canada, Panama</span></div></div></th>
+<td><span class="status st-suspended">Suspended</span></td></tr><tr data-countries="AU, BR" data-sector="Mining" data-status="In licensing">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/colossus-rare-earths/">Colossus Rare Earths</a><span class="sub">Australia, Brazil</span></div></div></th>
+<td><span class="status st-in-licensing">In licensing</span></td></tr><tr data-countries="CA, US" data-sector="Transport" data-status="Operating">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/gordie-howe-bridge/">Gordie Howe International Bridge</a><span class="sub">Canada, United States</span></div></div></th>
+<td><span class="status st-operating">Operating</span></td></tr><tr data-countries="CN, BR" data-sector="Energy" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/graca-aranha-silvania-line/">Graça Aranha–Silvânia Power Line</a><span class="sub">China, Brazil</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="FR, US, SR" data-sector="Energy" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/granmorgu-oil/">GranMorgu Oil</a><span class="sub">France, United States, Suriname</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="US, GY" data-sector="Energy" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/guyana-gas-to-energy/">Guyana Gas-to-Energy</a><span class="sub">United States, Guyana</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="US, CL, AU" data-sector="Digital" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/humboldt-cable/">Humboldt Cable</a><span class="sub">United States, Chile, Australia</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="GB, MY, CN, JP, KR, CA" data-sector="Energy" data-status="Licensed">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/lng-canada-phase-2/">LNG Canada Phase 2</a><span class="sub">United Kingdom, Malaysia, China, Japan, South Korea, Canada</span></div></div></th>
+<td><span class="status st-licensed">Licensed</span></td></tr><tr data-countries="DO" data-sector="Energy" data-status="Operating">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/manzanillo-power/">Manzanillo Power Land</a><span class="sub">Dominican Republic</span></div></div></th>
+<td><span class="status st-operating">Operating</span></td></tr><tr data-countries="CN, BS" data-sector="Public works" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/bahamas-hospital/">New Providence Hospital</a><span class="sub">China, The Bahamas</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="US, UY" data-sector="Energy" data-status="In licensing">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/paysandu-e-fuels/">Paysandú E-fuels Plant</a><span class="sub">United States, Uruguay</span></div></div></th>
+<td><span class="status st-in-licensing">In licensing</span></td></tr><tr data-countries="CN, BR" data-sector="Digital" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/pecem-data-center/">Pecém Data Center</a><span class="sub">China, Brazil</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="CN, PE" data-sector="Transport" data-status="Operating">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/chancay-port/">Port of Chancay</a><span class="sub">China, Peru</span></div></div></th>
+<td><span class="status st-operating">Operating</span></td></tr><tr data-countries="TR, SV" data-sector="Transport" data-status="Licensed">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/acajutla-la-union-ports/">Ports of Acajutla and La Unión</a><span class="sub">Turkey, El Salvador</span></div></div></th>
+<td><span class="status st-licensed">Licensed</span></td></tr><tr data-countries="NO, ES, CN, BR" data-sector="Energy" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/raia-gas/">Raia Gas</a><span class="sub">Norway, Spain, China, Brazil</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="CN, CO" data-sector="Transport" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/regiotram-occidente/">RegioTram de Occidente</a><span class="sub">China, Colombia</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="GB, AU, JP, AR" data-sector="Mining" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/rincon-lithium/">Rincon Lithium</a><span class="sub">United Kingdom, Australia, Japan, Argentina</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="PA" data-sector="Water" data-status="In licensing">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/rio-indio-reservoir/">Río Indio Reservoir</a><span class="sub">Panama</span></div></div></th>
+<td><span class="status st-in-licensing">In licensing</span></td></tr><tr data-countries="ES, MX" data-sector="Water" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/rosarito-desalination/">Rosarito Desalination Plant</a><span class="sub">Spain, Mexico</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="US, MX" data-sector="Energy" data-status="Suspended">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/saguaro-lng/">Saguaro Energía LNG</a><span class="sub">United States, Mexico</span></div></div></th>
+<td><span class="status st-suspended">Suspended</span></td></tr><tr data-countries="CN, BR" data-sector="Transport" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/salvador-itaparica-bridge/">Salvador–Itaparica Bridge</a><span class="sub">China, Brazil</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="PT, CN, BR" data-sector="Transport" data-status="In licensing">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/santos-guaruja-tunnel/">Santos–Guarujá Tunnel</a><span class="sub">Portugal, China, Brazil</span></div></div></th>
+<td><span class="status st-in-licensing">In licensing</span></td></tr><tr data-countries="CN, BR" data-sector="Transport" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/sao-paulo-campinas-train/">São Paulo–Campinas Train</a><span class="sub">China, Brazil</span></div></div></th>
 <td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="US, BR" data-sector="Mining, Finance" data-status="Operating">
 <th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/serra-verde/">Serra Verde Rare Earths</a><span class="sub">United States, Brazil</span></div></div></th>
-<td><span class="status st-operating">Operating</span></td></tr></tbody></table></div>
+<td><span class="status st-operating">Operating</span></td></tr><tr data-countries="AR, GB" data-sector="Energy" data-status="Licensed">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/southern-energy-lng/">Southern Energy LNG</a><span class="sub">Argentina, United Kingdom</span></div></div></th>
+<td><span class="status st-licensed">Licensed</span></td></tr><tr data-countries="CA, US" data-sector="Mining" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/thacker-pass/">Thacker Pass Lithium</a><span class="sub">Canada, United States</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="MX, PE" data-sector="Mining" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/tia-maria-copper/">Tía María Copper</a><span class="sub">Mexico, Peru</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="AU, MX" data-sector="Energy" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/trion-oil/">Trion Oil Field</a><span class="sub">Australia, Mexico</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="PE" data-sector="Transport" data-status="Under construction">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/uc-105-road/">UC-105 Road, Ucayali</a><span class="sub">Peru</span></div></div></th>
+<td><span class="status st-under-construction">Under construction</span></td></tr><tr data-countries="CN, RU, BO" data-sector="Mining" data-status="In licensing">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/uyuni-lithium/">Uyuni Lithium Plants</a><span class="sub">China, Russia, Bolivia</span></div></div></th>
+<td><span class="status st-in-licensing">In licensing</span></td></tr><tr data-countries="AU, CA, AR, CL" data-sector="Mining" data-status="Licensed">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/vicuna-copper/">Vicuña Copper</a><span class="sub">Australia, Canada, Argentina, Chile</span></div></div></th>
+<td><span class="status st-licensed">Licensed</span></td></tr><tr data-countries="GB, PY" data-sector="Energy" data-status="Suspended">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/villeta-fertilizer/">Villeta Green Fertilizer</a><span class="sub">United Kingdom, Paraguay</span></div></div></th>
+<td><span class="status st-suspended">Suspended</span></td></tr><tr data-countries="CA, BR" data-sector="Mining" data-status="Suspended">
+<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/volta-grande-gold/">Volta Grande Gold</a><span class="sub">Canada, Brazil</span></div></div></th>
+<td><span class="status st-suspended">Suspended</span></td></tr></tbody></table></div>
 <p class="muted" id="none" hidden>No projects match these filters.</p>
 </div></section>
 <script>
@@ -50,7 +122,9 @@ function mark(row,b){row.querySelectorAll('button').forEach(function(x){var on=x
 document.querySelectorAll('.chiprow button').forEach(function(b){b.addEventListener('click',function(){
 var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
 if(row!==sub){sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}run();});});
-st.addEventListener('change',run);co.addEventListener('change',run);})();
+st.addEventListener('change',run);co.addEventListener('change',run);
+function open(){var h=location.hash.slice(1);document.querySelectorAll('.chiprow button[data-group]').forEach(function(b){if(b.dataset.group.toLowerCase()===h)b.click();});}
+window.addEventListener('hashchange',open);open();})();
 </script>
 </main>
 <footer class="foot"><div class="wrap">

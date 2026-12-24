@@ -6,7 +6,7 @@ Usage:
 
 The build stops with a list of problems if any check fails.
 """
-import csv, html, os, re, shutil, sys, datetime
+import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
 import mapsvg
 
@@ -17,7 +17,11 @@ VERSION = '0.1'
 TODAY = datetime.date.today().isoformat()
 
 COUNTRIES = {'AR': 'Argentina', 'BR': 'Brazil', 'CA': 'Canada', 'CL': 'Chile', 'PY': 'Paraguay', 'US': 'United States',
-             'BO': 'Bolivia', 'CO': 'Colombia', 'EC': 'Ecuador', 'MX': 'Mexico', 'PE': 'Peru', 'UY': 'Uruguay', 'VE': 'Venezuela'}
+             'BO': 'Bolivia', 'CO': 'Colombia', 'EC': 'Ecuador', 'MX': 'Mexico', 'PE': 'Peru', 'UY': 'Uruguay', 'VE': 'Venezuela',
+             'BS': 'The Bahamas', 'DO': 'Dominican Republic', 'SR': 'Suriname', 'SV': 'El Salvador', 'GY': 'Guyana', 'PA': 'Panama',
+             # outside the Americas: funders, owners and partners
+             'AU': 'Australia', 'CN': 'China', 'ES': 'Spain', 'FR': 'France', 'GB': 'United Kingdom', 'JP': 'Japan',
+             'KR': 'South Korea', 'MY': 'Malaysia', 'NO': 'Norway', 'PT': 'Portugal', 'RU': 'Russia', 'TR': 'Turkey'}
 SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy',
            'Water': 'water', 'Public works': 'works'}
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
@@ -81,8 +85,8 @@ for tab in ('projects', 'timeline', 'policies'):
 for r in D['timeline']:
     if r['project'] not in P:
         errors.append(f'timeline {r["id"]}: project "{r["project"]}" is not in Projects')
-    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', r['date']):
-        errors.append(f'timeline {r["id"]}: date "{r["date"]}" must be year-month-day')
+    if not re.fullmatch(r'\d{4}-\d{2}(-\d{2})?', r['date']):
+        errors.append(f'timeline {r["id"]}: date "{r["date"]}" must be year-month-day, or year-month if the day is not known')
 for r in D['policies']:
     for p in ids(r['projects']):
         if p not in P:
@@ -139,13 +143,19 @@ def sector_label(sector):
     return e(' · '.join(([f'Infrastructure ({", ".join(infra)})'] if infra else []) + rest))
 
 
+def az(p):
+    return unicodedata.normalize('NFD', p['name']).encode('ascii', 'ignore').decode().lower()
+
+
 def status_dot(st):
     return f'<span class="status st-{st.lower().replace(" ", "-")}">{e(st)}</span>'
 
 
-def progress(st):
+def progress(st, unofficial=''):
     """Five steps from plan to operation. Suspended and cancelled left the path, so they show only the dot."""
     steps = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating']
+    if unofficial == 'yes':
+        return f'<p class="prog-off">{status_dot(st)} <span class="muted">· unofficial, see the summary</span></p>'
     if st not in steps:
         return f'<p class="prog-off">{status_dot(st)}</p>'
     n = steps.index(st)
@@ -239,41 +249,10 @@ for name in ('site.css', 'mikael-mello.jpg'):
 
 latest_date = max([r['last_checked'] for r in live] or [TODAY])
 
-# Home
-def cards(rows):
-    out = ''
-    for p in rows:
-        fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
-        out += f'''<li class="card"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
-<p class="ctag">{e(p.get("tagline") or "")}</p>
-<p class="cmeta">{e(route(p))}</p>
-{fig}
-<p class="cfoot">{status_dot(p["status"])}</p></li>'''
-    return f'<ul class="cards">{out}</ul>'
-
-
-home = f'''
-<section class="hero compact"><div class="wrap hero-in">
-<div class="hero-text"><h1>What is being built in the Americas, and who it reaches.</h1>
-<p class="lead">A repository of projects that reach across borders, and the money behind them.</p></div>
-<figure class="hero-fig">{HERO}</figure></div></section>
-<section class="sec tint" id="projects"><div class="wrap">
-<div class="sechead"><h2>Choose a project</h2><span class="muted">{len(live)} projects · updated {e(fdate(latest_date))}</span></div>
-{cards(live)}
-</div></section>
-<section class="sec" id="about"><div class="wrap closing">
-<p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
-<a class="btn" href="/about/">About</a>
-</div></section>'''
-page('/', 'cosmosmello: what is being built in the Americas', home)
-
-# Projects
+# Filters, shared by Home and Projects
 all_countries = sorted({c for p in live for c in ids(p['countries'])}, key=lambda c: COUNTRIES[c])
 opts = lambda vals, label: f'<option value="">{label}</option>' + ''.join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in vals)
-projects = f'''<section class="sec"><div class="wrap">
-<p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
-<p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
-<div class="chiprow" role="group" aria-label="Filter projects">
+FILTERS = f'''<div class="chiprow" role="group" aria-label="Filter projects">
 <button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false">{g}</button>' for g, v in GROUPS.items())}
 <span class="divider" aria-hidden="true"></span>
 <label class="chip select"><span class="vh">Status</span><select id="f-status">{opts([(s, s) for s in STATUSES], "Any status")}</select></label>
@@ -281,11 +260,8 @@ projects = f'''<section class="sec"><div class="wrap">
 </div>
 <div class="chiprow sub" id="infra" role="group" aria-label="Kinds of infrastructure" hidden>
 <button type="button" class="chip on" data-sectors="{", ".join(GROUPS["Infrastructure"])}" aria-pressed="true">All infrastructure</button>{"".join(f'<button type="button" class="chip" data-sectors="{x}" aria-pressed="false">{x}</button>' for x in GROUPS["Infrastructure"])}
-</div>
-{project_rows(live)}
-<p class="muted" id="none" hidden>No projects match these filters.</p>
-</div></section>
-<script>
+</div>'''
+FILTER_JS = f'''<script>
 (function(){{var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
 var list=function(v){{return v?v.split(', '):[]}};
 function run(){{var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){{
@@ -296,8 +272,56 @@ function mark(row,b){{row.querySelectorAll('button').forEach(function(x){{var on
 document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{
 var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
 if(row!==sub){{sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}}run();}});}});
-st.addEventListener('change',run);co.addEventListener('change',run);}})();
+st.addEventListener('change',run);co.addEventListener('change',run);
+function open(){{var h=location.hash.slice(1);document.querySelectorAll('.chiprow button[data-group]').forEach(function(b){{if(b.dataset.group.toLowerCase()===h)b.click();}});}}
+window.addEventListener('hashchange',open);open();}})();
 </script>'''
+
+# Home
+def cards(rows):
+    out = ''
+    for p in rows:
+        fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
+        out += f'''<li class="card" data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
+<p class="ctag">{e(p.get("tagline") or "")}</p>
+<p class="cmeta">{e(route(p))}</p>
+{fig}
+<p class="cfoot">{status_dot(p["status"])}</p></li>'''
+    return f'<ul class="cards">{out}</ul>'
+
+
+# Home shows the 3 projects with the newest events; the rest live on the Projects page
+newest = {}
+for ev in events:
+    newest[ev['project']] = max(newest.get(ev['project'], ''), ev['date'])
+featured = sorted(live, key=lambda p: newest.get(p['id'], ''), reverse=True)[:3]
+browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS)
+
+home = f'''
+<section class="hero compact"><div class="wrap hero-in">
+<div class="hero-text"><h1>What is being built in the Americas, and who it reaches.</h1>
+<p class="lead">A repository of projects that reach across borders, and the money behind them.</p></div>
+<figure class="hero-fig">{HERO}</figure></div></section>
+<section class="sec tint" id="projects"><div class="wrap">
+<div class="sechead"><h2>Recently updated</h2><span class="muted">Last checked {e(fdate(latest_date))}</span></div>
+{cards(featured)}
+<div class="browse">{browse}</div>
+</div></section>
+<section class="sec" id="about"><div class="wrap closing">
+<p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
+<a class="btn" href="/about/">About</a>
+</div></section>'''
+page('/', 'cosmosmello: what is being built in the Americas', home)
+
+# Projects
+projects = f'''<section class="sec"><div class="wrap">
+<p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
+<p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
+{FILTERS}
+{project_rows(sorted(live, key=az))}
+<p class="muted" id="none" hidden>No projects match these filters.</p>
+</div></section>
+{FILTER_JS}'''
 page('/projects/', 'Projects · cosmosmello', projects, active='projects')
 
 # Project pages
@@ -322,14 +346,14 @@ for p in live:
     if p.get('map'):
         kinds = {it.strip().split(' ', 1)[0] for it in p['map'].split(';') if it.strip()}
         key = ('<span class="key"></span>route ' if 'route' in kinds else '') + ('<span class="key d"></span>money ' if 'money' in kinds else '')
-        map_html = f'<figure class="pmap">{mapsvg.svg(300, 200, p["map"], ids(p["countries"]), p["sector"], label="Map of " + p["name"] + ": " + p["location"], zoom=True)}<figcaption>{key}· {e(p["location"])} · positions approximate</figcaption></figure>'
+        map_html = f'<figure class="pmap">{mapsvg.svg(300, 200, p["map"], ids(p["countries"]), p["sector"], label="Map of " + p["name"] + ": " + p["location"], zoom=True)}<figcaption>{key + "· " if key else ""}{e(p["location"])} · positions approximate</figcaption></figure>'
     cite = f'Mello, M. (2026). {e(p["name"])}. In <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com/projects/{p["id"]}/. Accessed [DATE].'
     body = f'''<section class="sec"><div class="wrap">
 <p class="crumbs"><a href="/projects/">Projects</a> / {e(p["name"])}</p>
 <div class="pgrid">
 <div class="pmain">
 <div class="ptop"><div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))}</p></div></div>
-{progress(p["status"])}
+{progress(p["status"], p.get("unofficial", ""))}
 {map_html.replace('class="pmap"', 'class="pmap mob"').replace('mc300200', 'mm300200')}
 <section id="summary"><h2 class="h3">Summary</h2><p class="body">{e(p["summary"])}</p><p class="src">Sources: {src_links(p["sources"])}</p></section>
 <section id="money"><h2 class="h3">Money</h2>{money_html}</section>
@@ -354,18 +378,14 @@ timeline = f'''<section class="sec"><div class="wrap">
 <h2 class="h3" id="this-week">This week</h2>
 {event_list(this_week) if this_week else '<p class="muted">No new events approved this week.</p>'}
 <h2 class="h3" id="all-events">All events</h2>
-<div class="chiprow" role="group" aria-label="Filter events by project">
-<button type="button" class="chip on" data-project="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-project="{p["id"]}" aria-pressed="false">{e(p["name"])}</button>' for p in live)}
-</div>
+<div class="chiprow"><label class="chip select"><span class="vh">Project</span><select id="f-project"><option value="">All projects</option>{"".join(f'<option value="{p["id"]}">{e(p["name"])}</option>' for p in sorted(live, key=az))}</select></label></div>
 <div id="all">{event_list(events)}</div>
 <p class="muted" id="none" hidden>No events for this project yet.</p>
 </div></section>
 <script>
-(function(){{var bs=document.querySelectorAll('.chiprow button');bs.forEach(function(b){{b.addEventListener('click',function(){{
-var v=b.dataset.project,shown=0;bs.forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});
-document.querySelectorAll('#all .events li').forEach(function(li){{var a=li.querySelector('.etype a');
-var hide=!!v&&!(a&&a.getAttribute('href')==='/projects/'+v+'/');li.style.display=hide?'none':'';if(!hide)shown++;}});
-document.getElementById('none').hidden=shown>0;}});}});}})();
+(function(){{var s=document.getElementById('f-project');function run(){{var v=s.value,shown=0;s.parentNode.classList.toggle('on',!!v);
+document.querySelectorAll('#all .events li').forEach(function(li){{var a=li.querySelector('.etype a'),hide=!!v&&!(a&&a.getAttribute('href')==='/projects/'+v+'/');li.style.display=hide?'none':'';if(!hide)shown++;}});
+document.getElementById('none').hidden=shown>0;}}s.addEventListener('change',run);run();}})();
 </script>'''
 page('/timeline/', 'Timeline · cosmosmello', timeline, active='timeline')
 

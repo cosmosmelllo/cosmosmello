@@ -155,7 +155,7 @@ def progress(st, unofficial=''):
     """Five steps from plan to operation. Suspended and cancelled left the path, so they show only the dot."""
     steps = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating']
     if unofficial == 'yes':
-        return f'<p class="prog-off">{status_dot(st)} <span class="muted">· unofficial: built without a permit, according to the sources</span></p>'
+        return f'<p class="prog-off">{status_dot(st)} <span class="muted">· unofficial: opened illegally, according to the sources</span></p>'
     if st not in steps:
         return f'<p class="prog-off">{status_dot(st)}</p>'
     n = steps.index(st)

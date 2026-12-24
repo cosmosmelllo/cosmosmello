@@ -21,7 +21,7 @@ COUNTRIES = {'AR': 'Argentina', 'BR': 'Brazil', 'CA': 'Canada', 'CL': 'Chile', '
              'BS': 'The Bahamas', 'DO': 'Dominican Republic', 'SR': 'Suriname', 'SV': 'El Salvador', 'GY': 'Guyana', 'PA': 'Panama',
              # outside the Americas: funders, owners and partners
              'AU': 'Australia', 'CN': 'China', 'ES': 'Spain', 'FR': 'France', 'GB': 'United Kingdom', 'JP': 'Japan',
-             'KR': 'South Korea', 'MY': 'Malaysia', 'RU': 'Russia', 'TR': 'Turkey'}
+             'KR': 'South Korea', 'MY': 'Malaysia', 'NO': 'Norway', 'PT': 'Portugal', 'RU': 'Russia', 'TR': 'Turkey'}
 SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy',
            'Water': 'water', 'Public works': 'works'}
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.

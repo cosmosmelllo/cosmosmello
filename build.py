@@ -6,7 +6,7 @@ Usage:
 
 The build stops with a list of problems if any check fails.
 """
-import csv, html, os, re, shutil, sys, datetime
+import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
 import mapsvg
 
@@ -18,9 +18,10 @@ TODAY = datetime.date.today().isoformat()
 
 COUNTRIES = {'AR': 'Argentina', 'BR': 'Brazil', 'CA': 'Canada', 'CL': 'Chile', 'PY': 'Paraguay', 'US': 'United States',
              'BO': 'Bolivia', 'CO': 'Colombia', 'EC': 'Ecuador', 'MX': 'Mexico', 'PE': 'Peru', 'UY': 'Uruguay', 'VE': 'Venezuela',
-             'BS': 'The Bahamas', 'GY': 'Guyana', 'PA': 'Panama',
+             'BS': 'The Bahamas', 'DO': 'Dominican Republic', 'SR': 'Suriname', 'SV': 'El Salvador', 'GY': 'Guyana', 'PA': 'Panama',
              # outside the Americas: funders, owners and partners
-             'AU': 'Australia', 'CN': 'China', 'GB': 'United Kingdom'}
+             'AU': 'Australia', 'CN': 'China', 'ES': 'Spain', 'FR': 'France', 'GB': 'United Kingdom', 'JP': 'Japan',
+             'KR': 'South Korea', 'MY': 'Malaysia', 'RU': 'Russia', 'TR': 'Turkey'}
 SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy',
            'Water': 'water', 'Public works': 'works'}
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
@@ -142,13 +143,19 @@ def sector_label(sector):
     return e(' · '.join(([f'Infrastructure ({", ".join(infra)})'] if infra else []) + rest))
 
 
+def az(p):
+    return unicodedata.normalize('NFD', p['name']).encode('ascii', 'ignore').decode().lower()
+
+
 def status_dot(st):
     return f'<span class="status st-{st.lower().replace(" ", "-")}">{e(st)}</span>'
 
 
-def progress(st):
+def progress(st, unofficial=''):
     """Five steps from plan to operation. Suspended and cancelled left the path, so they show only the dot."""
     steps = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating']
+    if unofficial == 'yes':
+        return f'<p class="prog-off">{status_dot(st)} <span class="muted">· unofficial: built without a permit, according to the sources</span></p>'
     if st not in steps:
         return f'<p class="prog-off">{status_dot(st)}</p>'
     n = steps.index(st)
@@ -311,7 +318,7 @@ projects = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
 <p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
 {FILTERS}
-{project_rows(live)}
+{project_rows(sorted(live, key=az))}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
 </div></section>
 {FILTER_JS}'''
@@ -346,7 +353,7 @@ for p in live:
 <div class="pgrid">
 <div class="pmain">
 <div class="ptop"><div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))}</p></div></div>
-{progress(p["status"])}
+{progress(p["status"], p.get("unofficial", ""))}
 {map_html.replace('class="pmap"', 'class="pmap mob"').replace('mc300200', 'mm300200')}
 <section id="summary"><h2 class="h3">Summary</h2><p class="body">{e(p["summary"])}</p><p class="src">Sources: {src_links(p["sources"])}</p></section>
 <section id="money"><h2 class="h3">Money</h2>{money_html}</section>
@@ -371,18 +378,14 @@ timeline = f'''<section class="sec"><div class="wrap">
 <h2 class="h3" id="this-week">This week</h2>
 {event_list(this_week) if this_week else '<p class="muted">No new events approved this week.</p>'}
 <h2 class="h3" id="all-events">All events</h2>
-<div class="chiprow" role="group" aria-label="Filter events by project">
-<button type="button" class="chip on" data-project="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-project="{p["id"]}" aria-pressed="false">{e(p["name"])}</button>' for p in live)}
-</div>
+<div class="chiprow"><label class="chip select"><span class="vh">Project</span><select id="f-project"><option value="">All projects</option>{"".join(f'<option value="{p["id"]}">{e(p["name"])}</option>' for p in sorted(live, key=az))}</select></label></div>
 <div id="all">{event_list(events)}</div>
 <p class="muted" id="none" hidden>No events for this project yet.</p>
 </div></section>
 <script>
-(function(){{var bs=document.querySelectorAll('.chiprow button');bs.forEach(function(b){{b.addEventListener('click',function(){{
-var v=b.dataset.project,shown=0;bs.forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});
-document.querySelectorAll('#all .events li').forEach(function(li){{var a=li.querySelector('.etype a');
-var hide=!!v&&!(a&&a.getAttribute('href')==='/projects/'+v+'/');li.style.display=hide?'none':'';if(!hide)shown++;}});
-document.getElementById('none').hidden=shown>0;}});}});}})();
+(function(){{var s=document.getElementById('f-project');function run(){{var v=s.value,shown=0;s.parentNode.classList.toggle('on',!!v);
+document.querySelectorAll('#all .events li').forEach(function(li){{var a=li.querySelector('.etype a'),hide=!!v&&!(a&&a.getAttribute('href')==='/projects/'+v+'/');li.style.display=hide?'none':'';if(!hide)shown++;}});
+document.getElementById('none').hidden=shown>0;}}s.addEventListener('change',run);run();}})();
 </script>'''
 page('/timeline/', 'Timeline · cosmosmello', timeline, active='timeline')
 

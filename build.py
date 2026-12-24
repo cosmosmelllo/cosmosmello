@@ -31,7 +31,7 @@ REQUIRED = {
     'projects': ['id', 'name', 'countries', 'sector', 'status', 'summary', 'last_checked', 'sources', 'publish'],
     'timeline': ['id', 'date', 'project', 'type', 'what_happened', 'sources'],
     'policies': ['id', 'name', 'country', 'type', 'status', 'date', 'projects', 'sources'],
-    'agreements': ['id', 'date', 'name', 'countries', 'kind', 'promised', 'named', 'watch', 'sources', 'publish'],
+    'agreements': ['id', 'date', 'name', 'countries', 'kind', 'promised', 'named', 'sources', 'publish'],
     'actors': ['id', 'name', 'type', 'country'],
     'sources': ['id', 'title', 'publisher', 'date', 'url', 'type', 'language'],
 }
@@ -99,6 +99,8 @@ for r in D['agreements']:
     for p in ids(r['projects']):
         if p not in P:
             errors.append(f'agreements {r["id"]}: project "{p}" is not in Projects')
+    if r['projects'] and not (r['outcome'] and re.fullmatch(r'\d{4}-\d{2}-\d{2}', r['outcome_date'])):
+        errors.append(f'agreements {r["id"]}: a linked project needs an outcome and an outcome_date')
     if not re.fullmatch(r'\d{4}-\d{2}(-\d{2})?', r['date']):
         errors.append(f'agreements {r["id"]}: date "{r["date"]}" must be year-month-day or year-month')
 for r in D['sources']:
@@ -147,6 +149,17 @@ def fdate(d):
         return d
 
 
+def elapsed(a, b):
+    # plain words for the time between two dates, for example "10 years, 7 months"
+    x, y = (datetime.date.fromisoformat(d if len(d) == 10 else d + '-01') for d in (a, b))
+    m = (y.year - x.year) * 12 + y.month - x.month - (y.day < x.day)
+    if m < 1:
+        n = (y - x).days
+        return f'{n} day' + ('' if n == 1 else 's')
+    parts = [(m // 12, 'year'), (m % 12, 'month')]
+    return ', '.join(f'{n} {w}' + ('' if n == 1 else 's') for n, w in parts if n)
+
+
 def sector_label(sector):
     infra = [x.lower() for x in ids(sector) if x in GROUPS['Infrastructure']]
     rest = [x for x in ids(sector) if x not in GROUPS['Infrastructure']]
@@ -189,7 +202,7 @@ CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in th
 def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active=''):
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
-        for key, href, label in [('projects', '/projects/', 'Projects'), ('announcements', '/announcements/', 'Announcements'),
+        for key, href, label in [('projects', '/projects/', 'Projects'), ('timeline', '/timeline/', 'Timeline'),
                                  ('about', '/about/', 'About')])
     banner = '<div class="preview">Preview · not yet approved · drafts are shown</div>' if PREVIEW else ''
     full = f'''<!doctype html>
@@ -216,7 +229,7 @@ def page(path, title, body, desc='An open, sourced record of projects in the Ame
 <footer class="foot"><div class="wrap">
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
-<nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/announcements/">Announcements</a><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
+<nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
 </div>
 <div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data licence: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>
@@ -348,6 +361,9 @@ for p in live:
     facts = [('Countries', e(', '.join(country_names(p['countries'])))), ('Sector', sector_label(p['sector'])),
              ('Status', status_dot(p['status'])), ('Location', e(p['location']) or '<span class="muted">Not known yet</span>'),
              ('Last checked', e(fdate(p['last_checked'])))]
+    came = [r for r in D['agreements'] if p['id'] in ids(r['projects']) and (PREVIEW or r['publish'] == 'yes')]
+    if came:
+        facts.insert(-1, ('Came from', '<br>'.join(f'<a href="/timeline/#{r["id"]}">{e(r["name"])}</a>, {r["date"][:4]}' for r in came)))
     money_html = (f'<p class="figure">{e(money(p["value"], p["currency"]))}</p><p class="muted">{e(p["value_kind"])}'
                   + (f' · about {e(money(p["value_usd"], "USD"))}' if p['currency'] != 'USD' and p['value_usd'] else '') + '</p>') if p['value'] else '<p class="muted">No sourced figure yet.</p>'
     pol_html = ''.join(f'<li><b>{e(r["name"])}</b> · {e(COUNTRIES.get(r["country"], r["country"]))} · {e(r["status"])} since {e(fdate(r["date"]))}<br><span class="src">Source: {src_links(r["sources"])}</span></li>' for r in ppol) or '<li class="muted">None recorded yet.</li>'
@@ -379,34 +395,34 @@ for p in live:
 </div></div></section>'''
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects')
 
-# Announcements: a short timeline of partnerships that could lead to projects
+# Timeline: partnerships that could lead to projects, and the ones that did
 agreements = sorted([r for r in D['agreements'] if PREVIEW or r['publish'] == 'yes'], key=lambda r: r['date'], reverse=True)
 
 
-def announcement_list(rows):
+def promise_list(rows):
     out = ''
     for r in rows:
         built = [f'<a href="/projects/{p}/">{e(P[p]["name"])}</a>' for p in ids(r['projects']) if p in LIVE]
-        out += f'''<li class="{"has" if built else "none"}"><time datetime="{r["date"]}">{e(fdate(r["date"]))}</time>
+        if built:
+            result = f'<b>{e(r["outcome"])} {elapsed(r["date"], r["outcome_date"])} later.</b> Project: {", ".join(built)}'
+        else:
+            result = f'<b>{elapsed(r["date"], TODAY)}, no project yet.</b>'
+        out += f'''<li id="{r["id"]}" class="{"has" if built else "none"}"><time datetime="{r["date"]}">{e(fdate(r["date"]))}</time>
 <h2>{e(r["name"])}</h2>
 <p>{e(r["promised"])}</p>
-<p class="next"><b>Next:</b> {e(r["watch"])}</p>
-<p class="muted">{"Projects: " + ", ".join(built) if built else "No project yet"}</p>
+<p>{result}</p>
+{f'<p class="muted">Next: {e(r["watch"])}</p>' if r["watch"] else ""}
 <p class="src">Sources: {src_links(r["sources"])}</p></li>'''
-    return f'<ol class="annc">{out}</ol>' if rows else '<p class="muted">No announcements yet.</p>'
+    return f'<ol class="annc">{out}</ol>' if rows else '<p class="muted">No entries yet.</p>'
 
 
 body = f'''<section class="sec"><div class="wrap">
-<h1 class="ph">Announcements</h1>
-<p class="lead narrow">Partnerships that could lead to projects. When one does, the project is linked here.</p>
-{announcement_list(agreements)}
+<h1 class="ph">Timeline</h1>
+<p class="lead narrow">Partnerships that could lead to projects, and the ones that did.</p>
+<p class="akey"><span><i class="has"></i>Became a project</span><span><i></i>No project yet</span></p>
+{promise_list(agreements)}
 </div></section>'''
-page('/announcements/', 'Announcements · cosmosmello', body, active='announcements')
-
-# The old Timeline address forwards here, because published addresses never break
-os.makedirs(os.path.join(OUT, 'timeline'), exist_ok=True)
-with open(os.path.join(OUT, 'timeline', 'index.html'), 'w') as f:
-    f.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved · cosmosmello</title><meta http-equiv="refresh" content="0; url=/announcements/"><link rel="canonical" href="https://cosmosmello.com/announcements/"></head><body><p>This page moved to <a href="/announcements/">Announcements</a>. Each project keeps its own timeline.</p></body></html>')
+page('/timeline/', 'Timeline · cosmosmello', body, active='timeline')
 
 # About
 about = f'''<section class="sec"><div class="wrap">
@@ -419,6 +435,7 @@ about = f'''<section class="sec"><div class="wrap">
 <li><b>Sector.</b> It is infrastructure, mining or finance. Infrastructure means transport, energy, digital, water, and public works such as hospitals, schools and housing.</li>
 <li><b>Reach.</b> It matters beyond its own city or town, because it uses foreign money or a foreign company, or moves goods, energy or data across a border.</li>
 <li><b>Evidence.</b> It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control. Those need two independent sources.</li></ol>
+<h3>What goes on the Timeline</h3><p class="body">A partnership between at least two countries, or state companies from two countries, with a promise that could lead to something being built. It becomes a project when it meets the four rules above.</p>
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>
 <h3>Statuses</h3><dl class="facts wide"><dt><span class="status st-announced">Announced</span></dt><dd>A public plan; no license or money yet</dd><dt><span class="status st-in-licensing">In licensing</span></dt><dd>Permits requested, studies under way</dd><dt><span class="status st-licensed">Licensed</span></dt><dd>Main permit granted</dd><dt><span class="status st-under-construction">Under construction</span></dt><dd>Works started on site</dd><dt><span class="status st-operating">Operating</span></dt><dd>In regular use</dd><dt><span class="status st-suspended">Suspended</span></dt><dd>Stopped by a court, regulator or owner</dd><dt><span class="status st-cancelled">Cancelled</span></dt><dd>Officially abandoned</dd></dl>
 <h3>Money</h3><p class="body">Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.</p>

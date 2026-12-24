@@ -419,6 +419,7 @@ def promise_list(rows):
 body = f'''<section class="sec"><div class="wrap">
 <h1 class="ph">Timeline</h1>
 <p class="lead narrow">Partnerships that could lead to projects, and the ones that did.</p>
+<p class="muted">A first selection, not a complete list.</p>
 <p class="akey"><span><i class="has"></i>Became a project</span><span><i></i>No project yet</span></p>
 {promise_list(agreements)}
 </div></section>'''

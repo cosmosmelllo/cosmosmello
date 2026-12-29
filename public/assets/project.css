@@ -10,7 +10,7 @@ body.pp,.pp .brand,.pp .foot-base{font-family:var(--pp)}
 .pp-hero h1{margin:8px 0 0;font-size:clamp(44px,5.6vw,72px);line-height:1;letter-spacing:-.04em;font-weight:700}
 .pp-lead{margin:18px 0 0;max-width:28em;font-size:20px;line-height:1.42;color:var(--on)}
 .pp-map{display:block;width:100%;height:auto;border-radius:20px;background:#205161}
-.pp-near,.pp-host{stroke:#e8c46e;stroke-width:1;stroke-linejoin:round}.pp-near{fill:#37758a}.pp-host{fill:#8cc0d8}.pp-map circle{fill:#a84a28;stroke:#fff;stroke-width:3}
+.pp-near,.pp-host{stroke:#205161;stroke-width:1;stroke-linejoin:round}.pp-near{fill:#37758a}.pp-host{fill:#e8c46e}.pp-map circle{fill:#a84a28;stroke:#fff;stroke-width:3}
 .pp-where p{margin:10px 0 0;font-size:15px;color:var(--on)}.pp-where b{font-weight:600;color:#fff}
 .pp-body{padding-top:36px;padding-bottom:40px}
 .pp-body h2{margin:0 0 12px;font-family:var(--pp);font-size:20px;line-height:26px;font-weight:700}

@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../../tools'))
 import project_page
 
-VERSION, DATE = '0.7', '29 December 2026'
+VERSION, DATE = '0.8', '29 December 2026'
 FONT = base64.b64encode(open(os.path.join(HERE, 'schibsted-grotesk-latin-wght-normal.woff2'), 'rb').read()).decode()
 SUN = '<svg viewBox="0 0 40 24" width="44" height="26" class="sun"><clipPath id="s"><rect width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#s)"/><path d="M2 18H38" stroke="#fff" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'
 
@@ -25,7 +25,7 @@ ul,ol{list-style:none}
 .bar b{font-size:22px;letter-spacing:-.01em}.bar span{color:var(--on)}.bar .n{margin-left:auto}
 .in{position:absolute;inset:72px 0 0;padding:48px 96px 40px;display:flex;flex-direction:column}
 h1{font-size:68px;line-height:1;letter-spacing:-.04em;font-weight:700}
-.lead{margin-top:14px;font-size:22px;line-height:31px;color:var(--mute);max-width:1300px;text-wrap:balance}
+.lead{margin-top:14px;font-size:22px;line-height:31px;color:var(--mute);max-width:1300px;}
 h2{font-size:21px;line-height:28px;font-weight:700}
 h3{font-size:18px;line-height:25px;font-weight:700}
 .m{color:var(--mute)}.s{font-size:16px;line-height:23px}
@@ -86,17 +86,19 @@ def page(title, lead, body):
     PAGES.append((title, lead, body))
 
 
-page('Purpose and scope', 'An open, sourced repository of projects in the Americas that reach across borders, and the money behind them. Free to use and to cite.', '''
-<div class="panel"><h2>The question it answers</h2><p class="big" style="margin-top:8px">What is being built in the Americas, who pays for it, and who does it reach?</p></div>
+page('Purpose and scope', 'An open, sourced repository of projects that connect the Americas to the world, and the money behind them. Free to use and cite.', '''
+<div class="panel"><h2>The question it answers</h2><p class="big" style="margin-top:8px">What is being built, who pays for it, and which countries are behind it?</p></div>
 <div class="cols" style="grid-template-columns:1.55fr 1fr;gap:72px"><div><h2 style="margin-bottom:12px">Does a project belong?</h2>''' + table(
     ['Ask', 'If yes', 'If no'], [
-        ['Is it in the Americas, in infrastructure, mining or finance?', 'Next question', 'Out of scope'],
-        ['Does it reach beyond its own city or town?<br><span class="m s" style="font-weight:400">Foreign money, a foreign company, or goods, energy or data crossing a border</span>', 'Next question', 'Out of scope: purely domestic'],
-        ['Is it more than an announcement, and sourced?<br><span class="m s" style="font-weight:400">Unannounced works count too, with two independent sources</span>', '<b>Track it</b>: a row in the data and its own page', 'Hold: watch for a real step and sources']],
-    '50% 25% 25%') + '''</div>
+        ['Is it infrastructure, mining or finance?', 'Next question', 'Out of scope'],
+        ['Is a country of the Americas involved?<br><span class="m s" style="font-weight:400">It hosts, pays for, owns, operates or builds it, or has any part in its ownership or direction. The site can be anywhere in the world</span>', 'Next question', 'Out of scope'],
+        ['Does it cross a border?<br><span class="m s" style="font-weight:400">Foreign money, a foreign company, or goods, energy or data</span>', 'Next question', 'Out of scope'],
+        ['Is it more than an announcement, and sourced?<br><span class="m s" style="font-weight:400">Unannounced works count too, with two independent sources</span>', '<b>Track it</b>: it gets its own page', 'Hold and watch']],
+    '60% 21% 19%') + '''</div>
 <div style="display:grid;gap:24px;align-content:start"><div><h2>Who it is for</h2><p class="m">Researchers, journalists, students, policymakers and the communities affected.</p></div>
 <div><h2>What it is not</h2><p class="m">Not advocacy, not a news site and not investment advice. It describes what is happening, shows the sources, and leaves conclusions to the reader.</p></div>
-<div><h2>Size</h2><p class="m">Launched with three projects: Autazes Potash, the Bioceanic Route and Serra Verde Rare Earths. 39 projects in December 2026. Built to grow to hundreds.</p></div></div></div>''')
+<div><h2>The order we fill it in</h2><p class="m">By country, so Mikael can check everything himself: the United States, Brazil, then the others by size of economy. Next are Canada, Mexico, Argentina, Colombia, Chile and Peru.</p><p class="s m" style="margin-top:4px">International Monetary Fund, October 2026</p></div>
+<div><h2>Where it stands</h2><p class="m">A prototype with 39 projects. It becomes the real site when the new database is ready.</p></div></div></div></div>''')
 
 W = '<i class="w"></i>'
 OUT = [
@@ -104,20 +106,18 @@ OUT = [
     ('Projects', '/projects', [('Page intro', 'What counts as a project', 0), ('Filters', 'Sector, status, country', 0), ('Projects list', 'Name, countries, status', 1)]),
     ('Timeline', '/timeline', [('Page intro', 'What the page shows', 0), ('Key', 'Became a project, or not yet', 0), ('Partnerships', 'Promise, time passed', 0)]),
     ('About', '/about', [('Methodology', 'Rules, definitions', 0), ('About Mikael', 'Bio and photo', 0), ('Independence', 'Who funds this', 0), ('Contact', 'Email', 0)]),
-    ('Project page', '/projects/autazes-potash', [('Title and progress', 'Countries, status line', 1), ('Location map', 'Route or money', 0), ('Facts box', 'Sector, status, location', 1), ('Summary', 'Written profile', 0), ('Money', 'Who pays, how much', 1), ('Actors', 'Builders, owners, funders', 1), ('Timeline', 'This project’s events', 1), ('Policies', 'Laws that affect it', 1), ('Sources', 'Every claim’s source', 1)]),
-    ('Template', '/template', [('Title and map', 'What it is, where it is', 0), ('Status', 'Opening year; why it stopped', 0), ('Countries', 'And the role of each', 0), ('Build company', 'Who built it', 0), ('Owner and operator', 'Owned by, held through, operated by', 0), ('Authorities', 'Who can approve or stop it', 0), ('Money', 'By country or by funder', 0), ('Sources', 'Official, company, news, research', 0)]),
 ]
-cols = ''
-for name, url, secs in OUT:
-    new = name == 'Template'
-    cols += f'<div class="{"col new" if new else "col"}"><p class="big" style="font-size:27px">{name}</p><p class="s m">{url}</p><ul>' + ''.join(f'<li><h3>{a}{W if w else ""}</h3><p>{b}</p></li>' for a, b, w in secs) + '</ul></div>'
-page('Site outline', f'5 pages and 1 page for each project, 39 today. {W} marks what is refreshed every week, after you approve it.', f'''
+cols = ''.join(f'<div class="col"><p class="big" style="font-size:27px">{n} <span class="s m" style="letter-spacing:0;font-weight:400">{u}</span></p><ul>' + ''.join(f'<li><h3>{a}{W if w else ""}</h3><p>{b}</p></li>' for a, b, w in secs) + '</ul></div>' for n, u, secs in OUT)
+MAP = [('Title and map', 'Name, sector, status, short description, place, position or route'), ('Status', 'Stage, date confirmed, opening year; if stopped: who, when and why'), ('Countries', 'Each country and its role: host, owner, builder, funder, operator'), ('Build company', 'Name, role, country, private or state-owned, full legal name'),
+       ('Owner and operator', 'Owners, shares, who controls them, the company that holds the project, operator, concession'), ('Authorities', 'Each organization, public or private, and what it can approve, change or stop'), ('Money', 'Total cost; each funder, its country, amount, type and how much is paid'), ('Sources', 'Title, publisher, date and kind for every fact')]
+page('Site outline', f'4 pages, and one page for every project. {W} marks what is refreshed every week, after you approve it.', f'''
 <style>.w{{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sun);margin-left:8px;vertical-align:1px}}.lead .w{{margin:0 4px 0 0}}
-.col{{padding:18px 0 0}}.col ul{{margin-top:8px}}.col li{{border-top:1px solid var(--rule);padding:6px 0 7px}}.col h3{{font-size:17px;line-height:22px}}.col li p{{font-size:15px;line-height:20px;color:var(--mute)}}
-.new{{align-self:start;background:var(--river);color:#fff;border-radius:20px;padding:18px 20px 12px;margin-left:-8px}}.new .m,.new li p{{color:var(--on)!important}}.new li{{border-color:#4a8093}}
-.every{{display:grid;grid-template-columns:1fr 1.3fr 1.6fr;gap:40px;border-top:2px solid var(--river);padding-top:14px}}</style>
-<div class="cols" style="grid-template-columns:repeat(4,1fr) 1.06fr 1.32fr;gap:28px">{cols}</div>
-<div class="every"><div><h3>On every page, at the top</h3><p class="s m">Projects, Timeline, About, Template</p></div><div><h3>On every page, at the bottom</h3><p class="s m">“Have a source? Tell us.”, then links, contact and the data license</p></div><div><h3>Template</h3><p class="s m">The next project page design, shown blank. It replaces the project page once the data is ready. Site changes touch one named section at a time.</p></div></div>''')
+.col ul{{margin-top:8px}}.col li{{border-top:1px solid var(--rule);padding:6px 0 7px;display:grid;grid-template-columns:1fr;}}.col h3{{font-size:17px;line-height:22px}}.col li p{{font-size:15px;line-height:20px;color:var(--mute)}}</style>
+<div class="cols" style="grid-template-columns:repeat(4,1fr)">{cols}</div>
+<div class="panel" style="padding:26px 36px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:40px"><p class="big" style="font-size:32px">Project page</p><p class="s m">Shown blank at /template today. It replaces the older page of all 39 projects when the real data is ready.</p></div>
+<h2 style="margin:6px 0 14px">The map of the database: what to look for in each section</h2>
+<div class="cols" style="grid-template-columns:repeat(4,1fr);gap:18px 36px">{"".join(f'<div style="border-top:1px solid #4a8093;padding-top:8px"><h3>{a}</h3><p class="s m">{b}</p></div>' for a, b in MAP)}</div></div>
+<div class="cols" style="grid-template-columns:1fr 1.5fr 1fr;gap:40px"><p class="s m"><b style="color:var(--ink)">Top of every page:</b> Projects, Timeline, About, Template</p><p class="s m"><b style="color:var(--ink)">Bottom of every page:</b> “Have a source? Tell us.”, links, contact, data license</p><p class="s m">Site changes touch one named section at a time.</p></div>''')
 
 
 def fields(name, note, items, style=''):
@@ -128,7 +128,7 @@ proj = [(1, 'id', 'autazes-potash'), (1, 'name', 'Autazes Potash Project'), (1, 
         (1, 'summary', 'Two plain sentences'), (0, 'value', 'Amount as reported'), (0, 'currency', 'USD, BRL, CAD…'), (0, 'value_usd', 'On announcement date'), (0, 'value_kind', 'Loan, investment, grant'), (0, 'owners', 'Actor ids'), (0, 'builders', 'Actor ids'),
         (0, 'funders', 'Actor ids'), (0, 'location', 'Place, state, country'), (0, 'map', 'Positions for the map'), (0, 'announced', '2026-02-10'), (1, 'last_checked', 'Date of last review'), (1, 'sources', 'Source ids'), (1, 'publish', 'yes or no')]
 three = ''.join('<dl>' + ''.join(f'<dt class="{"r" if r else ""}">{a}</dt><dd>{b}</dd>' for r, a, b in proj[i:i + 7]) + '</dl>' for i in (0, 7, 14))
-page('Data model', 'Six tables. Every row has an id that never changes once published, and the tables point to each other by id.', f'''
+page('Data model', 'Today’s six tables, used by the prototype. The new database will be built from the project page on page 3. Every row has an id that never changes once published.', f'''
 <div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><div><h2>Projects</h2><p class="m">One row for each project. Every other table connects here.</p></div><p class="s m">Bold: always required</p></div><div class="cols" style="grid-template-columns:repeat(3,1fr)">{three}</div></div>
 <div class="cols" style="grid-template-columns:repeat(5,1fr);gap:36px">
 {fields('Actors', 'Projects name them', [(1, 'id', 'dfc'), (1, 'name', 'Official name'), (1, 'type', 'Company, bank…'), (1, 'country', 'Country code'), (0, 'website', 'Official site')])}
@@ -185,7 +185,7 @@ page('Where things live', '', '''<div class="panel"><h2 style="margin-bottom:18p
         ['Domain', 'cosmosmello.com', 'Mikael', 'At ' + todo('registrar to fill in') + ', renews every year'],
         ['Zenodo', 'Archived versions', 'Mikael', 'Created at the first release'],
         ['Password manager', 'Every login, never in documents', 'Mikael', 'Recovery contact: ' + todo('name to fill in')]], '19% 36% 10% 35%') +
-     '<p class="m"><b style="color:var(--ink)">To fix:</b> the site’s newest data is in GitHub. The Google Sheet has not been updated since 14 December 2026 and must catch up before it can feed the site.</p>')
+     '<p class="m"><b style="color:var(--ink)">For now:</b> the prototype’s data is in GitHub. The Google Sheet has not been updated since 14 December 2026, so don’t build from it.</p>')
 
 
 def folders(name, items):
@@ -220,11 +220,12 @@ page('Decisions and history', '', table(['Decision, all in December 2026', 'Why'
     ['Data in a Google Sheet, site on Vercel, master copy in GitHub', 'Easy to edit, free to run, every version kept'], ['Weekly research, published only after approval', 'Speed from automation, trust from your review'],
     ['Location map on each project page; corridors, compare, email and videos come later', 'The map helps now; the rest needs dozens of projects'], ['Data free under CC BY 4.0; no paywall, no ads', 'Citations are the point; ads cheapen research'],
     ['English is the reference; Portuguese, Spanish, How to cite and data downloads hidden for now', 'Simpler launch; they return when ready'], ['New Blueprint version only when the structure or the look changes', 'Weekly data updates leave both alone'],
-    ['Scope: any project in the Americas with foreign money, a foreign company or a border crossing', 'One country is enough; purely domestic projects stay out'], ['Cards are projects, pills are buttons, color means status', 'People see at once where to click'],
-    ['One standard project page; shown blank as Template before the data moves in', 'People can react to the design before 39 pages change']], '60% 40%', 'dec') + '''<style>.dec th,.dec td{font-size:16px;line-height:22px;padding-top:6px;padding-bottom:6px}.dec tbody th{font-weight:600}.hist{display:grid;grid-template-columns:repeat(7,1fr);gap:20px}.hist p{font-size:15px;line-height:20px}</style>
+    ['Scope: any project, anywhere, that involves a country of the Americas and crosses a border', 'Replaces “projects in the Americas”; purely domestic projects stay out'],
+    ['Fill the site country by country: United States, Brazil, then by size of economy', 'One person checks everything, so it grows at a pace that can be trusted'], ['Cards are projects, pills are buttons, color means status', 'People see at once where to click'],
+    ['The Template becomes the page of every project, and the database is built from it', 'Show what matters first, then look for exactly that data']], '60% 40%', 'dec') + '''<style>.dec th,.dec td{font-size:16px;line-height:22px;padding-top:5px;padding-bottom:5px}.dec tbody th{font-weight:600}.hist{display:grid;grid-template-columns:repeat(8,1fr);gap:18px}.hist p{font-size:15px;line-height:20px}</style>
 <div class="panel"><h2 style="margin-bottom:12px">Version history</h2><ol class="hist">''' + ''.join(f'<li><p class="big" style="font-size:28px;line-height:32px">{v}</p><p class="m" style="margin-bottom:6px">{d} December</p><p>{t}</p></li>' for v, d, t in [
     ('0.1', 13, 'First Blueprint: 5 pages, 1 template, 3 projects'), ('0.2', 14, 'Location maps; How to cite, Data and other languages hidden'), ('0.3', 23, 'Project cards; new scope; status colors'), ('0.4', 24, '39 projects; Home shows 3; Timeline menu'),
-    ('0.5', 24, 'Timeline shows partnerships and what came of them'), ('0.6', 28, 'Template page; “Have a source?” on every page'), ('0.7', 29, 'New look, matching the Template; data and folder lists corrected')]) + '''</ol></div>
+    ('0.5', 24, 'Timeline shows partnerships and what came of them'), ('0.6', 28, 'Template page; “Have a source?” on every page'), ('0.7', 29, 'New look, matching the Template; facts corrected'), ('0.8', 29, 'New scope and headline; Template is the project page')]) + '''</ol></div>
 <p><b>To update it:</b> <span class="m">change the site and the Blueprint in the same step, give it a new version number, and save a copy in Drive and in GitHub.</span></p>''')
 
 
@@ -234,7 +235,7 @@ def build():
     css = '''.cover{background:var(--river);color:#fff;padding:72px 96px}.cover h1{font-size:116px;line-height:.98;margin:18px 0 26px}.eye{font-size:22px;font-weight:600}.cover .map svg{display:block;width:100%;height:auto;border-radius:24px;background:var(--deep)}
 .pp-near,.pp-host{fill:#37758a;stroke:#205161;stroke-width:1}.toc{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:0 40px;position:absolute;left:96px;right:96px;bottom:64px}.toc li{border-top:1px solid #4a8093;padding:15px 0;font-size:20px}.toc b{color:var(--gold);display:inline-block;width:44px}'''
     out = [f'''<section class="page cover"><div style="display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700">{SUN}cosmosmello</div>
-<div style="display:grid;grid-template-columns:1.12fr 1fr;gap:72px;align-items:center;margin-top:52px"><div><p class="eye">What is being built in the Americas</p><h1>Cosmosmello Blueprint</h1><p style="font-size:25px;line-height:35px;color:var(--on);max-width:600px">How the website is built, fed and run. For anyone who joins the project, and for the record.</p><p style="margin-top:22px;font-size:18px;color:var(--on)">Version {VERSION}, {DATE}. Mikael Mello, Los Angeles and Manaus.</p></div><div class="map">{project_page._map({})}</div></div><ol class="toc">{toc}</ol></section>''']
+<div style="display:grid;grid-template-columns:1.12fr 1fr;gap:72px;align-items:center;margin-top:52px"><div><p class="eye">The projects that connect the Americas to the world</p><h1>Cosmosmello Blueprint</h1><p style="font-size:25px;line-height:35px;color:var(--on);max-width:600px">How the website is built, fed and run. For anyone who joins the project, and for the record.</p><p style="margin-top:22px;font-size:18px;color:var(--on)">Version {VERSION}, {DATE}. Mikael Mello, Los Angeles and Manaus.</p></div><div class="map">{project_page._map({})}</div></div><ol class="toc">{toc}</ol></section>''']
     for i, (t, lead, body) in enumerate(PAGES, 2):
         out.append(f'<section class="page"><div class="bar">{SUN}<b>cosmosmello</b><span>Blueprint {VERSION}</span><span class="n">{i} of {total}</span></div><div class="in"><h1>{t}</h1>{f"<p class=lead>{lead}</p>" if lead else ""}<div class="fill">{body}</div></div></section>')
     html = f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Cosmosmello Blueprint v{VERSION}</title><style>{CSS}{css}</style><body>{"".join(out)}</body></html>'

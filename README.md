@@ -1,6 +1,6 @@
 # cosmosmello
 
-An open tracker of integration in the Americas: the projects and money that link its countries.
+An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.
 
 - Live site: https://cosmosmello.com
 - Data license: Creative Commons Attribution 4.0 (CC BY 4.0)

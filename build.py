@@ -211,7 +211,7 @@ def tell_band(about='', gaps=()):
     return f'''<aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="{e(href)}">Send a source</a></div></aside>'''
 
 
-def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active='', project=False, about='', gaps=()):
+def page(path, title, body, desc='An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.', active='', project=False, about='', gaps=()):
     """project=True: the standard project page design, with its own font and header color.
     about, gaps: the project's name and what is missing in it, written into the source email."""
     nav = ''.join(
@@ -340,7 +340,7 @@ browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a 
 
 home = f'''
 <section class="hero compact"><div class="wrap hero-in">
-<div class="hero-text"><h1>What is being built in the Americas, and who it reaches.</h1>
+<div class="hero-text"><h1>The projects that connect the Americas to the world.</h1>
 <p class="lead">A repository of projects that reach across borders, and the money behind them.</p></div>
 <figure class="hero-fig">{HERO}</figure></div></section>
 <section class="sec tint" id="projects"><div class="wrap">
@@ -352,12 +352,12 @@ home = f'''
 <p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
 <a class="btn" href="/about/">About</a>
 </div></section>'''
-page('/', 'cosmosmello: what is being built in the Americas', home)
+page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
 
 # Projects
 projects = f'''<section class="sec"><div class="wrap">
 <p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
-<p class="lead narrow">Projects in the Americas that involve foreign money, a foreign company or a border crossing. Each one is past the announcement stage and sourced.</p>
+<p class="lead narrow">Projects that involve a country of the Americas and cross a border, through money, companies or trade. Each one is past the announcement stage and sourced.</p>
 {FILTERS}
 {project_rows(sorted(live, key=az))}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
@@ -451,9 +451,9 @@ about = f'''<section class="sec"><div class="wrap">
 <div>
 <section id="methodology"><h2>Methodology</h2>
 <h3>What is included</h3><p class="body">A project is tracked when it meets all four rules:</p>
-<ol class="rules"><li><b>Place.</b> It is in at least one country of the Americas.</li>
+<ol class="rules"><li><b>The Americas.</b> At least one country of the Americas hosts, pays for, owns, operates or builds it, or has any part in its ownership or direction. The site can be anywhere in the world.</li>
 <li><b>Sector.</b> It is infrastructure, mining or finance. Infrastructure means transport, energy, digital, water, and public works such as hospitals, schools and housing.</li>
-<li><b>Reach.</b> It matters beyond its own city or town, because it uses foreign money or a foreign company, or moves goods, energy or data across a border.</li>
+<li><b>Border.</b> It crosses a border: it uses foreign money or a foreign company, or moves goods, energy or data across a border.</li>
 <li><b>Evidence.</b> It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control. Those need two independent sources.</li></ol>
 <h3>What goes on the Timeline</h3><p class="body">A partnership between at least two countries, or state companies from two countries, with a promise that could lead to something being built. It becomes a project when it meets the four rules above.</p>
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>

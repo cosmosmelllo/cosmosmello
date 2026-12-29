@@ -10,3 +10,4 @@ Read the Blueprint (blueprint/) before changing anything.
 - Run `python3 build.py` before every publish; it must pass.
 - Nothing goes live without Mikael's approval of a preview.
 - If the site's structure changes (pages or sections added, removed or renamed), update the Blueprint in the same step and give it a new version number.
+- The Blueprint is written in blueprint/source/make.py. Edit the words there, run it, and save the new PDF in GitHub and in Drive › 00 Blueprint.

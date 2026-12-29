@@ -14,12 +14,11 @@ Record: name, sector, status, summary, place, host (country code, or a list when
   sources [html], record, checked
 """
 import math
-from urllib.parse import quote
 import mapsvg
 
 STEPS = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating']
 NOT_FOUND = '<span class="pp-mute">Not found</span>'
-CONTACT = 'mikaelmello.p@gmail.com'
+SOURCE_TYPES = ['Official', 'Company', 'News', 'Research']  # who is speaking
 W, H = 520, 330
 NAMES = {}  # country code -> name, filled in by build.py
 
@@ -154,11 +153,16 @@ def _two(pair):
     return f'{pair[0]}<br><span class="pp-small">{pair[1]}</span>' if pair else NOT_FOUND
 
 
-def _tell(d, what):
-    """An invitation to send a source for something we could not find."""
-    name = d.get('name', 'a project')
-    subject = quote(f'Source for {name}: {what}')
-    return f'<a class="pp-tell" href="mailto:{CONTACT}?subject={subject}">Have a source? Tell us</a>'
+def missing(d):
+    """What a record still lacks, in words, for the source email at the bottom of its page."""
+    if not d:
+        return []
+    gaps = [word for key, word in (('builder', 'build company'), ('owners', 'owners'), ('operator', 'operator'),
+                                   ('authorities', 'authorities'), ('total', 'total cost')) if not d.get(key)]
+    known = sum(x[1] for x in d.get('funders', []))
+    if not known or (d.get('total') or 0) > known:
+        gaps.append('funders')
+    return gaps
 
 
 def _million(a):
@@ -178,7 +182,7 @@ def _money(d):
     note = f'<p class="pp-note">{d["money_note"]}</p>' if d.get('money_note') else ''
     label, kind = d.get('total_label', 'US$0' if not d else 'Not found'), d.get('total_kind', 'Total cost of the project')
     if not d:  # blank: equal parts in the funder colors
-        lost = ('0%', 'Not found', 'US$0', _tell(d, 'funders'), 25, 'nf')
+        lost = ('0%', 'Not found', 'US$0', '', 25, 'nf')
         by_country = [('0%', 'Country', 'US$0', 'Funder name', 25, str(i)) for i in range(3)] + [lost]
         by_funder = [('0%', 'Funder name', 'US$0, type', 'US$0 paid so far', 25, str(i)) for i in range(3)] + [lost]
     else:
@@ -193,14 +197,14 @@ def _money(d):
                       for i, (c, g) in enumerate(ranked)]
         left = (total or 0) - sum(f[1] for f in funders)
         if left > 0:
-            lost = (pct(left), 'Not found', _million(left), _tell(d, 'funders'), left, 'nf')
+            lost = (pct(left), 'Not found', _million(left), '', left, 'nf')
             by_funder.append(lost)
             by_country.append(lost)
     if by_funder:
         views = _view('country', by_country) + _view('funder', by_funder)
         toggle = '<div class="pp-toggle" role="group" aria-label="Show the money by" hidden><button type="button" data-show="country">Country</button><button type="button" data-show="funder">Funder</button></div>'
     else:
-        views, toggle = f'<p class="pp-ask">{_tell(d, "cost and funders")}</p>', ''
+        views, toggle = '', ''
     return f'''<section class="pp-money"><h2>Money</h2><p class="pp-total{" pp-none" if label == "Not found" else ""}">{label}</p><p class="pp-kind">{kind}</p>
 {toggle}{views}{note}</section>'''
 
@@ -259,7 +263,7 @@ def render(d):
         build = f'<p class="pp-big">{val("builder", "Company")}</p>{_facts(have.items())}'
     else:
         text = d.get('builder_none') or 'The sources we checked don’t name the company building it.'
-        build = f'<p class="pp-big pp-mute">Not found</p><p class="pp-mute pp-ask">{text}<br>{_tell(d, "build company")}</p>'
+        build = f'<p class="pp-big pp-mute">Not found</p><p class="pp-mute pp-ask">{text}</p>'
     sample = [(('Owner name', 'Type, country'), ('organization name', ''), '0%')] * 2
     owners = ''.join('<li><b>{}</b><div><p>{}</p><span>{}{}</span></div></li>'.format(sh or '–', a[0], a[1], f'<br>Controlled by {b[0]}' if b else '')
                      for a, b, sh in (sample if blank else d.get('owners', []))) or f'<li><p>{NOT_FOUND}</p></li>'
@@ -272,8 +276,8 @@ def render(d):
     ends = 'Concession until year, if there is one' if blank else d.get('concession')
     run = f'<p>{val("operator", "Organization name")}</p>' + (f'<span>Runs the project day to day{"<br>" + ends if ends else ""}</span>' if blank or d.get('operator') else '')
     sample = [('Organization name', 'Public', 'What it can approve, change or stop'), ('Organization name', 'Private', 'What it can approve, change or stop')]
-    auth = ''.join(f'<tr><th scope="row">{_two((n, k))}</th><td>{p}</td></tr>' for n, k, p in (sample if blank else d.get('authorities', []))) or f'<tr><th scope="row">{NOT_FOUND}</th><td>{_tell(d, "authorities")}</td></tr>'
-    sources = ''.join(f'<li>{s}</li>' for s in (['Title of the source. Publisher, date. <span class="pp-tag">Type</span>'] * 2 if blank else d.get('sources', []))) or f'<li>{NOT_FOUND}</li>'
+    auth = ''.join(f'<tr><th scope="row">{_two((n, k))}</th><td>{p}</td></tr>' for n, k, p in (sample if blank else d.get('authorities', []))) or f'<tr><th scope="row">{NOT_FOUND}</th><td></td></tr>'
+    sources = ''.join(f'<li>{s}</li>' for s in ([f'Title of the source. Publisher, date. <span class="pp-tag">{t}</span>' for t in SOURCE_TYPES] if blank else d.get('sources', []))) or f'<li>{NOT_FOUND}</li>'
     note = 'Shares on date' if blank else d.get('owners_note', '')
     where = 'Exact or approximate position.' if blank else 'Approximate route.' if d.get('route') else 'Approximate position.' if d.get('at') else ''
     return f'''<section class="pp-hero"><div class="wrap">

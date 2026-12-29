@@ -9,6 +9,7 @@ The build stops with a list of problems if any check fails.
 import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
 import mapsvg, project_page
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'public')
@@ -199,8 +200,20 @@ HERO = '''<svg viewBox="0 0 380 300" role="img" aria-label="A mustard sun rising
 CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com'
 
 
-def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active='', project=False):
-    """project=True: the standard project page design, with its own font and header color."""
+CONTACT = 'mikaelmello.p@gmail.com'
+
+
+def tell_band(about='', gaps=()):
+    """The invitation to send a source, on every page."""
+    subject = f'Source for {about}' if about else 'Source for cosmosmello'
+    lines = ([f'Project: {about}'] if about else []) + ([f'Still missing: {", ".join(gaps)}'] if gaps else []) + ['What I found:', '', 'Link to the source:', '']
+    href = f'mailto:{CONTACT}?subject={quote(subject)}&body={quote(chr(13) + chr(10)).join(quote(x) for x in lines)}'
+    return f'''<aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="{e(href)}">Send a source</a></div></aside>'''
+
+
+def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active='', project=False, about='', gaps=()):
+    """project=True: the standard project page design, with its own font and header color.
+    about, gaps: the project's name and what is missing in it, written into the source email."""
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
         for key, href, label in [('projects', '/projects/', 'Projects'), ('timeline', '/timeline/', 'Timeline'),
@@ -230,6 +243,7 @@ def page(path, title, body, desc='An open, sourced record of projects in the Ame
 <main id="main">
 {body}
 </main>
+{tell_band(about, gaps)}
 <footer class="foot"><div class="wrap">
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
@@ -397,7 +411,8 @@ for p in live:
 <div class="factsbox"><p class="eyebrow river">Facts</p><dl class="facts">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>
 </aside>
 </div></div></section>'''
-    page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects')
+    page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects', about=p['name'],
+         gaps=[word for key, word in (('builders', 'build company'), ('owners', 'owners'), ('value', 'total cost'), ('funders', 'funders')) if not p[key]])
 
 # Timeline: partnerships that could lead to projects, and the ones that did
 agreements = sorted([r for r in D['agreements'] if PREVIEW or r['publish'] == 'yes'], key=lambda r: r['date'], reverse=True)

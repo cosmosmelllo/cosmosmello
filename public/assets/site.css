@@ -231,3 +231,11 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 /* four tabs: on phones the menu sits on its own line under the name */
 @media (max-width:520px){.head{flex-wrap:wrap;gap:0;padding-top:10px;padding-bottom:4px}.head .brand{flex:0 0 100%}.masthead nav{margin:0 0 0 -7px}}
 @media (max-width:374px){.masthead nav{margin-left:-5px}}
+
+/* source band: on every page, just above the footer */
+.tell{background:#e3edf0;margin-top:56px}.tell+.foot{margin-top:0;border-top:0}
+.tell .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;padding-top:36px;padding-bottom:36px}
+.tell h2{margin:0;font-size:26px;line-height:32px;color:var(--ink)}.tell p{margin:6px 0 0;max-width:560px;font-size:17px;line-height:26px;color:var(--ink)}
+.tell a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:24px;background:#2a6478;color:#fff;font-weight:600;font-size:16px;text-decoration:none}
+.tell a:hover{background:#205161}.tell a:focus-visible{outline:2px solid #2a6478;outline-offset:3px}
+@media (max-width:520px){.tell .wrap{padding-top:28px;padding-bottom:28px}.tell a{width:100%;justify-content:center}}

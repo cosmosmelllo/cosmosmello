@@ -79,8 +79,8 @@ def _two(pair):
 def _money(d):
     total = d.get('total')
     funders = d.get('funders', [])
-    if total is None:  # blank: equal, empty parts
-        parts = [('0%', 'Funder name', 'US$0, type', 'US$0 paid so far', 25, 'e')] * 3 + [('0%', 'Not found', 'US$0', 'Funder not traced', 25, 'nf')]
+    if total is None:  # blank: equal parts in the funder colors
+        parts = [('0%', 'Funder name', 'US$0, type', 'US$0 paid so far', 25, str(i)) for i in range(3)] + [('0%', 'Not found', 'US$0', 'Funder not traced', 25, 'nf')]
     else:
         pct = lambda a: '100%' if a == total else f'{a / total * 100:.1f}%'
         parts = [(pct(a), n, f'US${a:,.0f} million {k}', paid, a / total * 100, str(i % 4)) for i, (n, a, k, paid) in enumerate(funders)]
@@ -100,7 +100,7 @@ def render(d):
     now = STEPS.index(st) if st in STEPS else -1
     steps = ''.join(f'<li class="{"done" if i <= now else ""}{" now" if i == now else ""}"{" aria-current=" + chr(34) + "step" + chr(34) if i == now else ""}>{s}</li>' for i, s in enumerate(STEPS))
     slug = f' st-{st.lower().replace(" ", "-")}' if st else ''
-    countries = ''.join(f'<li><p>{n}</p><span>{r}</span></li>' for n, r in d.get('countries', [('Country', 'Host'), ('Country', 'Owner, operator'), ('Country', 'Builder, funder')]))
+    countries = ''.join(f'<li><p>{n}</p><span>{r}</span></li>' for n, r in d.get('countries', [('Country', 'Role')] * 3))
     missing = f'<p class="pp-small pp-gap">{d["missing_roles"]}: not found</p>' if d.get('missing_roles') else ''
     facts = d.get('builder_facts', {'Role': 'Role in the construction', 'Country': 'Country', 'Type': 'Private or state-owned', 'Legal name': 'Full legal name'})
     builder = d.get('builder', 'Company')

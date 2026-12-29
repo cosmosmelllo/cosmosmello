@@ -456,6 +456,7 @@ page('/about/', 'About · cosmosmello', about, active='about')
 
 # ---------------------------------------------------------------- template
 # The standard project page with no record: every field shows its blank value.
+project_page.NAMES.update(COUNTRIES)
 page('/template/', 'Template · cosmosmello', project_page.render({}), desc='The standard cosmosmello project page, with blank values.', active='template', project=True)
 
 # ---------------------------------------------------------------- link check

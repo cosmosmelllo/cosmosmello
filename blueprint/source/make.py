@@ -86,7 +86,7 @@ def page(title, lead, body):
     PAGES.append((title, lead, body))
 
 
-page('Purpose and scope', 'An open, sourced repository of projects that connect the Americas to the world, and the money behind them. Free to use and cite.', '''
+page('Purpose and scope', 'An open, sourced repository of projects that connect the Americas to the world, and the money behind them. Free to use.', '''
 <div class="panel"><h2>The question it answers</h2><p class="big" style="margin-top:8px">What is being built, who pays for it, and which countries are behind it?</p></div>
 <div class="cols" style="grid-template-columns:1.55fr 1fr;gap:72px"><div><h2 style="margin-bottom:12px">Does a project belong?</h2>''' + table(
     ['Ask', 'If yes', 'If no'], [

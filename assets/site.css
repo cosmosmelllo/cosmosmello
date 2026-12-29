@@ -228,3 +228,6 @@ img.portrait{display:block;width:220px;height:auto;object-fit:cover}
 .annc time{font-family:var(--mono);font-size:13px;color:var(--ink-muted)}
 .annc h2{font-size:25px;line-height:31px;font-weight:500;margin:4px 0 6px}
 .annc p{margin:0 0 6px}
+/* four tabs: on phones the menu sits on its own line under the name */
+@media (max-width:520px){.head{flex-wrap:wrap;gap:0;padding-top:10px;padding-bottom:4px}.head .brand{flex:0 0 100%}.masthead nav{margin:0 0 0 -7px}}
+@media (max-width:374px){.masthead nav{margin-left:-5px}}

@@ -8,7 +8,7 @@ The build stops with a list of problems if any check fails.
 """
 import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
-import mapsvg
+import mapsvg, project_page
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'public')
@@ -199,11 +199,15 @@ HERO = '''<svg viewBox="0 0 380 300" role="img" aria-label="A mustard sun rising
 CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com'
 
 
-def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active=''):
+def page(path, title, body, desc='An open, sourced record of projects in the Americas that reach across borders, and the money behind them.', active='', project=False):
+    """project=True: the standard project page design, with its own font and header color."""
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
         for key, href, label in [('projects', '/projects/', 'Projects'), ('timeline', '/timeline/', 'Timeline'),
-                                 ('about', '/about/', 'About')])
+                                 ('about', '/about/', 'About'), ('template', '/template/', 'Template')])
+    fonts = '&family=Schibsted+Grotesk:wght@400;500;600;700' if project else ''
+    extra = '\n<link rel="stylesheet" href="/assets/project.css">' if project else ''
+    robots = '\n<meta name="robots" content="noindex">' if active == 'template' else ''
     banner = '<div class="preview">Preview · not yet approved · drafts are shown</div>' if PREVIEW else ''
     full = f'''<!doctype html>
 <html lang="en">
@@ -214,10 +218,10 @@ def page(path, title, body, desc='An open, sourced record of projects in the Ame
 <meta name="description" content="{e(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500{fonts}&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">{extra}{robots}
 </head>
-<body>
+<body{" class=" + chr(34) + "pp" + chr(34) if project else ""}>
 {banner}
 <header class="masthead"><div class="wrap head">
 <a class="brand" href="/">{SUN_MARK.format(c='h', c2='#ffffff')}<span>cosmosmello</span></a>
@@ -267,7 +271,7 @@ def event_list(evs, show_project=True):
 if os.path.exists(OUT):
     shutil.rmtree(OUT)
 os.makedirs(os.path.join(OUT, 'assets'))
-for name in ('site.css', 'mikael-mello.jpg'):
+for name in ('site.css', 'project.css', 'mikael-mello.jpg'):
     shutil.copy(os.path.join(ROOT, 'assets', name), os.path.join(OUT, 'assets', name))
 
 latest_date = max([r['last_checked'] for r in live] or [TODAY])
@@ -449,6 +453,10 @@ about = f'''<section class="sec"><div class="wrap">
 <section id="contact"><h2>Contact</h2><p class="body">Corrections, sources and questions: <a href="mailto:mikaelmello.p@gmail.com">mikaelmello.p@gmail.com</a>. Every report of an error gets an answer.</p></section>
 </div></div></div></section>'''
 page('/about/', 'About · cosmosmello', about, active='about')
+
+# ---------------------------------------------------------------- template
+# The standard project page with no record: every field shows its blank value.
+page('/template/', 'Template · cosmosmello', project_page.render({}), desc='The standard cosmosmello project page, with blank values.', active='template', project=True)
 
 # ---------------------------------------------------------------- link check
 bad = []

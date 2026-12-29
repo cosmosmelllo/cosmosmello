@@ -26,7 +26,7 @@
 </div></section>
 <div class="wrap pp-body">
 <ol class="pp-steps" aria-label="Status"><li class="">Announced</li><li class="">In licensing</li><li class="">Licensed</li><li class="">Under construction</li><li class="">Operating</li></ol>
-<p class="pp-small">Confirmed on date</p>
+<p class="pp-small pp-dates"><b>Expected to open in year</b><span>Confirmed on date</span></p>
 <section class="pp-sec"><h2>Countries</h2><ul class="pp-countries"><li><p>Country</p><span>Role</span></li><li><p>Country</p><span>Role</span></li><li><p>Country</p><span>Role</span></li></ul></section>
 <section class="pp-sec pp-build"><h2>Build company</h2><p class="pp-big">Company</p><dl class="pp-facts"><dt>Role</dt><dd>Role in the construction</dd><dt>Country</dt><dd>Country</dd><dt>Type</dt><dd>Private or state-owned</dd><dt>Legal name</dt><dd>Full legal name</dd></dl></section>
 <section class="pp-sec"><h2>Owner and operator</h2><div class="pp-chain">
@@ -34,10 +34,23 @@
 <p class="pp-small pp-gap">Shares on date</p></section>
 <section class="pp-sec"><h2>Authorities</h2><table class="pp-table pp-auth"><thead><tr><th scope="col">Organization</th><th scope="col">Power over the project</th></tr></thead><tbody><tr><th scope="row">Organization name<br><span class="pp-small">Public</span></th><td>What it can approve, change or stop</td></tr><tr><th scope="row">Organization name<br><span class="pp-small">Private</span></th><td>What it can approve, change or stop</td></tr></tbody></table></section>
 <section class="pp-money"><h2>Money</h2><p class="pp-total">US$0</p><p class="pp-kind">Total cost of the project</p>
-<div class="pp-bar" aria-hidden="true"><i class="pp-c0" style="flex-grow:25.0"></i><i class="pp-c1" style="flex-grow:25.0"></i><i class="pp-c2" style="flex-grow:25.0"></i><i class="pp-cnf" style="flex-grow:25.0"></i></div><ul><li><i class="pp-c0" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Funder name</p><p class="pp-amt">US$0, type<br>US$0 paid so far</p></li><li><i class="pp-c1" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Funder name</p><p class="pp-amt">US$0, type<br>US$0 paid so far</p></li><li><i class="pp-c2" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Funder name</p><p class="pp-amt">US$0, type<br>US$0 paid so far</p></li><li><i class="pp-cnf" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Not found</p><p class="pp-amt">US$0<br>Funder not traced</p></li></ul></section>
+<div class="pp-toggle" role="group" aria-label="Show the money by" hidden><button type="button" data-show="country">Country</button><button type="button" data-show="funder">Funder</button></div><div class="pp-view" data-view="country"><div class="pp-bar" aria-hidden="true"><i class="pp-c0" style="flex-grow:25.0"></i><i class="pp-c1" style="flex-grow:25.0"></i><i class="pp-c2" style="flex-grow:25.0"></i><i class="pp-cnf" style="flex-grow:25.0"></i></div><ul><li><i class="pp-c0" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Country</p><p class="pp-amt">US$0<br>Funder name</p></li><li><i class="pp-c1" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Country</p><p class="pp-amt">US$0<br>Funder name</p></li><li><i class="pp-c2" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Country</p><p class="pp-amt">US$0<br>Funder name</p></li><li><i class="pp-cnf" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Not found</p><p class="pp-amt">US$0<br><a class="pp-tell" href="mailto:mikaelmello.p@gmail.com?subject=Source%20for%20a%20project%3A%20funders">Have a source? Tell us</a></p></li></ul></div><div class="pp-view" data-view="funder"><div class="pp-bar" aria-hidden="true"><i class="pp-c0" style="flex-grow:25.0"></i><i class="pp-c1" style="flex-grow:25.0"></i><i class="pp-c2" style="flex-grow:25.0"></i><i class="pp-cnf" style="flex-grow:25.0"></i></div><ul><li><i class="pp-c0" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Funder name</p><p class="pp-amt">US$0, type<br>US$0 paid so far</p></li><li><i class="pp-c1" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Funder name</p><p class="pp-amt">US$0, type<br>US$0 paid so far</p></li><li><i class="pp-c2" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Funder name</p><p class="pp-amt">US$0, type<br>US$0 paid so far</p></li><li><i class="pp-cnf" aria-hidden="true"></i><p class="pp-pct">0%</p><p class="pp-who">Not found</p><p class="pp-amt">US$0<br><a class="pp-tell" href="mailto:mikaelmello.p@gmail.com?subject=Source%20for%20a%20project%3A%20funders">Have a source? Tell us</a></p></li></ul></div></section>
 <section class="pp-sec"><h2>Sources</h2><ol class="pp-sources"><li>Title of the source. Publisher, date. <span class="pp-tag">Type</span></li><li>Title of the source. Publisher, date. <span class="pp-tag">Type</span></li></ol></section>
 <p class="pp-small pp-record">Record number. Last checked date.</p>
 </div>
+<script>
+document.querySelectorAll('.pp-money').forEach(function (m) {
+  var t = m.querySelector('.pp-toggle');
+  if (!t) return;
+  function show(v) {
+    m.querySelectorAll('.pp-view').forEach(function (e) { e.hidden = e.dataset.view !== v; });
+    t.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.show === v); });
+  }
+  t.hidden = false;
+  t.addEventListener('click', function (e) { if (e.target.dataset.show) show(e.target.dataset.show); });
+  show('country');
+});
+</script>
 </main>
 <footer class="foot"><div class="wrap">
 <div class="foot-top">

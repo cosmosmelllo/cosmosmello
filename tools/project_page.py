@@ -6,7 +6,7 @@ Values are trusted HTML prepared by build.py (already escaped, with source links
 Record: name, sector, status, summary, place, host (country code, or a list when it is in several), at (lat, lon),
   route [[(lat, lon), ...], ...] one list for each line, confirmed,
   countries [(name, roles)], missing_roles, builder, builder_facts {label: value},
-  operator, concession, company, owners [((name, kind), (controller, kind), share)], owners_note,
+  owners [((name, kind), (controller, kind) or None, share)], company (None: the owners hold it directly), operator, concession, owners_note,
   authorities [(name, public or private, power)], total_label, total_kind, total (number, millions of US dollars),
   funders [(name, amount in millions, kind, paid)], money_note, sources [html], record, checked
 """
@@ -178,12 +178,15 @@ def render(d):
     facts = d.get('builder_facts', {'Role': 'Role in the construction', 'Country': 'Country', 'Type': 'Private or state-owned', 'Legal name': 'Full legal name'})
     builder = d.get('builder', 'Company')
     build = f'<p class="pp-big">{builder}</p>{_facts(facts.items())}' if builder else '<p class="pp-big pp-mute">Not found</p><p class="pp-mute">The sources we checked don’t name the company that built it.</p>'
-    run = [('Operated by', d.get('operator', 'Organization name'))]
-    if d.get('concession', 'Year it ends, if there is one'):
-        run.append(('Concession', d.get('concession', 'Year it ends, if there is one')))
-    run.append(('Project company', d.get('company', 'Company name')))
-    blank_owner = (('Owner name', 'Type, country'), ('Controlling organization', 'Type, country'), '0%')
-    owners = ''.join(f'<tr><th scope="row">{_two(a)}</th><td>{_two(b)}</td><td class="r">{s}</td></tr>' for a, b, s in d.get('owners', [blank_owner, blank_owner]))
+    blank_owner = (('Owner name', 'Type, country'), ('organization name', 'Type, country'), '0%')
+    owners = ''.join('<li><b>{}</b><div><p>{}</p><span>{}{}</span></div></li>'.format(sh, a[0], a[1], f'<br>Controlled by {b[0]}' if b else '')
+                     for a, b, sh in d.get('owners', [blank_owner, blank_owner]))
+    company = d.get('company', 'Company name')
+    held = (f'<p>{company}</p><span>A company created to hold this project</span>' if company
+            else '<p class="pp-none">No separate company</p><span>The owners hold the project directly</span>')
+    ends = d.get('concession', 'Concession until year, if there is one')
+    who = d.get('operator', 'Organization name')
+    run = f'<p>{who}</p><span>Runs the project day to day{"<br>" + ends if ends else ""}</span>' if who else f'<p>{NOT_FOUND}</p>'
     blank_auth = [('Organization name', 'Public', 'What it can approve, change or stop'), ('Organization name', 'Private', 'What it can approve, change or stop')]
     auth = ''.join(f'<tr><th scope="row">{_two((n, k))}</th><td>{p}</td></tr>' for n, k, p in d.get('authorities', blank_auth))
     sources = ''.join(f'<li>{s}</li>' for s in d.get('sources', ['Title of the source. Publisher, date. <span class="pp-tag">Type</span>'] * 2))
@@ -196,10 +199,10 @@ def render(d):
 <ol class="pp-steps{slug}" aria-label="Status">{steps}</ol>
 <p class="pp-small">Confirmed on {d.get('confirmed', 'date')}</p>
 <section class="pp-sec"><h2>Countries</h2><ul class="pp-countries">{countries}</ul>{missing}</section>
-<div class="pp-row"><section class="pp-build"><h2>Build company</h2>{build}</section>
-<section class="pp-own"><h2>Owner and operator</h2>{_facts(run)}
-<table class="pp-table pp-owners"><thead><tr><th scope="col">Owned by</th><th scope="col">Who controls it</th><th scope="col" class="r">Share</th></tr></thead><tbody>{owners}</tbody></table>
-<p class="pp-small">{d.get('owners_note', 'Shares on date')}</p></section></div>
+<section class="pp-sec pp-build"><h2>Build company</h2>{build}</section>
+<section class="pp-sec"><h2>Owner and operator</h2><div class="pp-chain">
+<div><h3>Owned by</h3><ul>{owners}</ul></div><div><h3>Held through</h3>{held}</div><div><h3>Operated by</h3>{run}</div></div>
+<p class="pp-small pp-gap">{d.get('owners_note', 'Shares on date')}</p></section>
 <section class="pp-sec"><h2>Authorities</h2><table class="pp-table pp-auth"><thead><tr><th scope="col">Organization</th><th scope="col">Power over the project</th></tr></thead><tbody>{auth}</tbody></table></section>
 {_money(d)}
 <section class="pp-sec"><h2>Sources</h2><ol class="pp-sources">{sources}</ol></section>

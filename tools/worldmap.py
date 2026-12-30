@@ -11,7 +11,7 @@ W, H = 1200, 560
 CAPITAL = {'CN': (39.9, 116.4), 'AU': (-35.3, 149.1), 'GB': (51.5, -0.1), 'JP': (35.7, 139.7), 'ES': (40.4, -3.7), 'PT': (38.7, -9.1), 'NO': (59.9, 10.7), 'RU': (55.8, 37.6),
            'FR': (48.9, 2.4), 'MY': (3.1, 101.7), 'KR': (37.6, 127.0), 'TR': (39.9, 32.9), 'US': (38.9, -77.0), 'CA': (45.4, -75.7), 'BR': (-15.8, -47.9), 'MX': (19.4, -99.1),
            'AR': (-34.6, -58.4), 'CL': (-33.4, -70.7), 'PE': (-12.0, -77.0), 'CO': (4.7, -74.1), 'PY': (-25.3, -57.6), 'BO': (-16.5, -68.1), 'UY': (-34.9, -56.2), 'EC': (-0.2, -78.5),
-           'PA': (9.0, -79.5), 'BS': (25.1, -77.3), 'DO': (18.5, -69.9), 'SR': (5.8, -55.2), 'SV': (13.7, -89.2), 'GY': (6.8, -58.2)}
+           'PA': (9.0, -79.5), 'BS': (25.1, -77.3), 'DO': (18.5, -69.9), 'SR': (5.8, -55.2), 'SV': (13.7, -89.2), 'GY': (6.8, -58.2), 'GG': (49.5, -2.5)}
 ISO = {**mapsvg.ISO, 'CN': '156', 'AU': '036', 'GB': '826', 'JP': '392', 'ES': '724', 'PT': '620', 'NO': '578', 'RU': '643', 'FR': '250', 'MY': '458', 'KR': '410', 'TR': '792'}
 
 
@@ -71,21 +71,48 @@ def draw(items):
 
 
 
-def shape(code, pin=None):
-    """One country as a small picture, with an optional pin at (lat, lon). Empty when it is too small for the map data."""
-    rings = mapsvg._load(world=True).get(ISO.get(code), [])
-    if not rings:
-        return ''
-    if code == 'US':  # the contiguous states
-        rings = [r for r in rings if -130 < sum(p[0] for p in r) / len(r) < -60]
-    big = max(rings, key=len)
-    k = math.cos(math.radians((min(p[1] for p in big) + max(p[1] for p in big)) / 2))
-    xs, ys = [p[0] * k for r in rings for p in r], [-p[1] for r in rings for p in r]
-    s = min(184 / (max(xs) - min(xs)), 124 / (max(ys) - min(ys)))
-    at = lambda lon, lat: (round(100 + (lon * k - (min(xs) + max(xs)) / 2) * s, 1), round(70 + (-lat - (min(ys) + max(ys)) / 2) * s, 1))
-    d = ''.join('M' + ' '.join('%g %g' % at(*p) for p in r) + 'Z' for r in rings)
-    pin = [pin] if isinstance(pin, tuple) else pin or []
-    return f'<svg viewBox="0 0 200 140" aria-hidden="true"><path d="{d}"/>' + ''.join('<circle cx="%g" cy="%g" r="7"/>' % at(lon, lat) for lat, lon in pin) + '</svg>'
+def story(hosts, partners, at):
+    """One project: the country it is in, the other countries we can draw, and a line from each of them to the site."""
+    land = mapsvg._load(world=True)
+    drawn = [c for c in hosts + partners if ISO.get(c) in land]
+    main = [r for c in drawn for r in land[ISO[c]] if len(r) > 12 and -130 < sum(p[0] for p in r) / len(r)]
+    lons, lats = [p[0] for r in main for p in r], [p[1] for r in main for p in r]
+    lon0, lat0 = math.radians((min(lons) + max(lons)) / 2), math.radians((min(lats) + max(lats)) / 2)
+
+    def proj(lon, lat):  # Lambert azimuthal equal-area
+        l, p = math.radians(lon) - lon0, math.radians(lat)
+        c = 1 + math.sin(lat0) * math.sin(p) + math.cos(lat0) * math.cos(p) * math.cos(l)
+        k = math.sqrt(2 / max(.05, c))
+        return k * math.cos(p) * math.sin(l), -k * (math.cos(lat0) * math.sin(p) - math.sin(lat0) * math.cos(p) * math.cos(l)), c > .35
+    pts = [proj(*p) for r in main for p in r]
+    x0, x1, y0, y1 = min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)
+    w, h = 600, 560
+    s = min((w - 60) / (x1 - x0), (h - 60) / (y1 - y0))
+
+    def put(lon, lat):
+        x, y, near = proj(lon, lat)
+        return round(w / 2 + (x - (x0 + x1) / 2) * s, 1), round(h / 2 + (y - (y0 + y1) / 2) * s, 1), near
+
+    def path(rings):
+        out = ''
+        for r in rings:
+            q = [put(*p) for p in r]
+            if all(n for _, _, n in q) and any(-60 < x < w + 60 and -60 < y < h + 60 for x, y, _ in q):
+                out += 'M' + ' '.join(f'{x:g} {y:g}' for x, y, _ in q) + 'Z'
+        return out
+    rest = path([r for c, rs in land.items() if c != '010' and c not in [ISO[d] for d in drawn] for r in rs])
+    own = ''.join(f'<path class="{"host" if c in hosts else f"n{drawn.index(c) - len(hosts)}"}" d="{path(land[ISO[c]])}"/>' for c in drawn)
+    x, y, _ = put(at[1], at[0])
+    lines = ''
+    for c in drawn:
+        if c not in hosts:
+            a, b, _ = put(CAPITAL[c][1], CAPITAL[c][0])
+            lines += f'<path class="line" pathLength="1" d="M{a:g} {b:g}Q{(a + x) / 2 + 25:.1f} {(b + y) / 2 - 25:.1f} {x:g} {y:g}"/><circle class="end" cx="{a:g}" cy="{b:g}" r="6"/>'
+    for i, c in enumerate(partners):  # too small to draw: its line comes in from its direction
+        if c not in drawn and c in CAPITAL:
+            a, b, _ = put(CAPITAL[c][1], CAPITAL[c][0])
+            lines += f'<path class="line from{i}" d="M{a:g} {b:g}Q{(a + x) / 2 + 40:.1f} {y - 110:.1f} {x:g} {y:g}"/>'
+    return f'<svg viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="rest" d="{rest}"/>{own}{lines}<circle class="site" cx="{x:g}" cy="{y:g}" r="12"/></svg>'
 
 
 SCRIPT = '''<script>

@@ -8,7 +8,7 @@ The build stops with a list of problems if any check fails.
 """
 import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', x) for x in ('', 'database')]
-import mapsvg, project_page, read_sheet, worldmap
+import mapsvg, project_page, read_sheet, scenes, worldmap
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +21,7 @@ COUNTRIES = {'AR': 'Argentina', 'BR': 'Brazil', 'CA': 'Canada', 'CL': 'Chile', '
              'BO': 'Bolivia', 'CO': 'Colombia', 'EC': 'Ecuador', 'MX': 'Mexico', 'PE': 'Peru', 'UY': 'Uruguay', 'VE': 'Venezuela',
              'BS': 'The Bahamas', 'DO': 'Dominican Republic', 'SR': 'Suriname', 'SV': 'El Salvador', 'GY': 'Guyana', 'PA': 'Panama',
              # outside the Americas: funders, owners and partners
-             'AU': 'Australia', 'CN': 'China', 'ES': 'Spain', 'FR': 'France', 'GB': 'United Kingdom', 'JP': 'Japan',
+             'AU': 'Australia', 'GG': 'Guernsey', 'CN': 'China', 'ES': 'Spain', 'FR': 'France', 'GB': 'United Kingdom', 'JP': 'Japan',
              'KR': 'South Korea', 'BM': 'Bermuda', 'CH': 'Switzerland', 'MY': 'Malaysia', 'NO': 'Norway', 'PT': 'Portugal', 'RU': 'Russia', 'TR': 'Turkey'}
 SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy',
            'Water': 'water', 'Public works': 'works'}
@@ -338,7 +338,7 @@ latest_date = max([r['last_checked'] for r in live] or [TODAY])
 all_countries = sorted({c for p in live for c in ids(p['countries'])}, key=lambda c: COUNTRIES[c])
 opts = lambda vals, label: f'<option value="">{label}</option>' + ''.join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in vals)
 FILTERS = f'''<div class="chiprow" role="group" aria-label="Filter projects">
-<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false">{g}</button>' for g, v in GROUPS.items())}
+<button type="button" class="chip on" data-group="All" data-sectors="" aria-pressed="true">All</button>{"".join(f'<button type="button" class="chip" data-group="{g}" data-sectors="{", ".join(v)}" aria-pressed="false">{g}</button>' for g, v in GROUPS.items() if any(x in v for p in live for x in ids(p["sector"])))}
 <span class="divider" aria-hidden="true"></span>
 <label class="chip select"><span class="vh">Status</span><select id="f-status">{opts([(s, s) for s in STATUSES], "Any status")}</select></label>
 <label class="chip select"><span class="vh">Country</span><select id="f-country">{opts([(c, COUNTRIES[c]) for c in all_countries], "Any country")}</select></label>
@@ -358,7 +358,8 @@ document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventList
 var row=b.closest('.chiprow');mark(row,b);pick=list(b.dataset.sectors);
 if(row!==sub){{sub.hidden=b.dataset.group!=='Infrastructure';mark(sub,sub.querySelector('button'));}}run();}});}});
 st.addEventListener('change',run);co.addEventListener('change',run);
-function open(){{var h=location.hash.slice(1);document.querySelectorAll('.chiprow button[data-group]').forEach(function(b){{if(b.dataset.group.toLowerCase()===h)b.click();}});}}
+function open(){{var h=location.hash.slice(1);document.querySelectorAll('.chiprow button[data-group]').forEach(function(b){{if(b.dataset.group.toLowerCase()===h)b.click();}});
+sub.querySelectorAll('button').forEach(function(b){{if(b.dataset.sectors.toLowerCase().replace(' ','-')===h){{document.querySelector('[data-group=Infrastructure]').click();b.click();}}}});}}
 window.addEventListener('hashchange',open);open();}})();
 </script>'''
 
@@ -422,21 +423,6 @@ for p in live:
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', project_page.render(d), desc=p['summary'][:155], active='projects', about=p['name'], gaps=project_page.missing(d))
 
 # Home
-def home_cards(rows):
-    out = ''
-    for p in rows:
-        r = record(p)
-        out += f'''<li class="card">{project_page._map({k: r.get(k) for k in ("name", "host", "at", "route")})}<h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{e(p.get("tagline") or "")}</p></li>'''
-    return f'<ul class="cards">{out}</ul>'
-
-
-# Home shows the 3 projects with the newest events; the rest live on the Projects page
-newest = {}
-for ev in events:
-    newest[ev['project']] = max(newest.get(ev['project'], ''), ev['date'])
-featured = sorted(live, key=lambda p: newest.get(p['id'], ''), reverse=True)[:3]
-browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS if any(x in GROUPS[g] for p in live for x in ids(p['sector'])))
-
 # The moving map: every project with the countries involved in it, spread so that neighbors don't follow each other
 order = sorted(live, key=lambda p: p['id'])
 order = [order[i * 8 % len(order)] for i in range(len(order))] if len(order) % 2 else order
@@ -447,20 +433,19 @@ for p in order:
     items.append({'id': p['id'], 'at': points[0] if points else lines[0][len(lines[0]) // 2], 'hosts': host, 'partners': [c for c in ids(p['countries']) if c not in host]})
     caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{e(p.get("tagline") or route(p))}</p></li>'
 
-# One project in pictures: where it is, and the countries that built, own and paid for it
+# One project in one picture: each country, and what it brings
 xr = record(P[D['home'][0]['project']])
-of = lambda role: [n for n, r in xr['countries'] if role in r.lower().split(', ')]
-shape = lambda names: ''.join(worldmap.shape({v: k for k, v in COUNTRIES.items()}.get(n, '')) for n in names)
-listed = lambda names: ' and '.join(names) if len(names) < 3 else ', '.join(names[:-1]) + ' and ' + names[-1]
-tile = lambda q, names, pin=None: f'<li><h3>{q}</h3>{worldmap.shape(xr["host"][0], pin) if pin else shape(names)}<p>{listed(names) or "Not found yet"}</p></li>'
-pays = {}
-for x in xr['funders']:
-    if x[1]:
-        pays[x[4]] = pays.get(x[4], 0) + x[1]
-pays = sorted(pays.items(), key=lambda x: -x[1])
-if xr.get('total', 0) > sum(a for _, a in pays):
-    pays.append(('Not found yet', xr['total'] - sum(a for _, a in pays)))
-parts = ''.join(f'<li class="{"nf" if n == "Not found yet" else f"p{i}"}" style="flex-grow:{a / xr["total"]:.3f};--w:{a / xr["total"] * 100:.0f}%"><i></i><p>{n}</p></li>' for i, (n, a) in enumerate(pays))
+CODE = {v: k for k, v in COUNTRIES.items()}
+PART = {'host': 'the place', 'builder': 'the builders', 'owner': 'the owner', 'funder': 'some of the money'}
+brings = []
+for n, r in xr['countries']:
+    words = [PART[x] for x in r.lower().split(', ') if x in PART]
+    if words:
+        brings.append((n, ' and '.join([', '.join(words[:-1])] * (len(words) > 1) + words[-1:]).capitalize()))
+drawn = [CODE.get(n, '') for n, _ in brings if CODE.get(n) not in xr['host']]
+number = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][len(brings)]
+story = ''.join(f'<li><i class="{"host" if CODE.get(n) in xr["host"] else f"n{drawn.index(CODE.get(n, ''))}"}"></i><h3>{n}</h3><p>{w}</p></li>' for n, w in brings)
+kinds = ''.join(f'<li><a href="/projects/#{k.lower().replace(" ", "-")}">{scenes.SCENES[k]}<span>{t}</span></a></li>' for k, t in scenes.NAMES.items() if any(k in ids(p['sector']) for p in live))
 
 home = f'''
 <section class="hero world" id="map"><div class="wrap">
@@ -468,14 +453,12 @@ home = f'''
 <p class="lead">Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.</p></div>
 <div class="wm-side">{worldmap.draw(items)}
 <div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div></div></section>
-<section class="sec" id="example"><div class="wrap"><h2>Who is behind a project?</h2>
-<p class="pic-lead">Take one: <a href="/projects/{xr["record"]}/">{xr["name"]}</a></p>
-<ul class="pic">{tile("Where is it?", of("host"), xr["at"])}{tile("Where are its builders from?", of("builder"))}{tile("Where is its owner from?", of("owner"))}</ul>
-<div class="pic-money"><h3>Where did the money come from?</h3><ul>{parts}</ul></div>
-<a class="btn" href="/projects/{xr["record"]}/">See the whole story</a></div></section>
-<section class="sec tint" id="projects"><div class="wrap"><h2>Recently updated</h2>
-{home_cards(featured)}
-<div class="browse">{browse}</div></div></section>
+<section class="sec" id="example"><div class="wrap"><h2>One {scenes.ONE[xr["sector"].split(",")[0]]}, {number} countries</h2><p class="story-name">{xr["name"]}</p>
+<div class="story"><div class="story-map">{worldmap.story(xr["host"], drawn, xr["at"] if isinstance(xr["at"], tuple) else xr["at"][0])}</div>
+<div class="story-text"><ul>{story}</ul><a class="btn" href="/projects/{xr["record"]}/">See this project</a></div></div></div></section>
+<section class="sec tint" id="projects"><div class="wrap"><h2>What are they building?</h2>
+<ul class="kinds">{kinds}</ul>
+<a class="btn" href="/projects/">See all projects</a></div></section>
 <section class="sec plain" id="about"><div class="wrap"><p>Every fact has a source. When we can’t find something, we say so.</p><a class="btn" href="/about/">How it works</a></div></section>
 {worldmap.SCRIPT}'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)

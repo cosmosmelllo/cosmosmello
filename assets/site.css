@@ -124,12 +124,12 @@ img.portrait{display:block;width:100%;max-width:300px;height:auto;border-radius:
 
 /* Home: a thread for each country in each project, down into the cards */
 .threads .ts{margin:8px 0 22px;min-height:28px;font-size:20px;line-height:28px;color:var(--ink-muted)}.pick .ts{color:var(--ink)}.threads svg{display:block;width:100%;height:auto;overflow:visible}.threads .tn{display:none}
-.threads path{fill:none;stroke-width:2.6;stroke-linecap:butt;opacity:.82;transition:opacity .35s ease}.threads .k-transport{stroke:#0089ab}.threads .k-energy{stroke:#5a4596}.threads .k-mining{stroke:#d9632b}.threads rect.k-transport{fill:#0089ab;stroke:none}.threads rect.k-energy{fill:#5a4596;stroke:none}.threads rect.k-mining{fill:#d9632b;stroke:none}
-.threads text{font:600 15.5px var(--pp);letter-spacing:-.01em;fill:var(--ink)}.tw text{text-anchor:middle}.threads .bar{fill:var(--ink)}.threads .hit{fill:transparent}.tc{cursor:pointer;outline:none;transition:opacity .35s ease}.tc:focus-visible .hit{stroke:var(--ink);stroke-width:2}
-.pick path,.pick .tc{opacity:.12}.pick .tc{opacity:.45}.pick path.lit,.pick .tc.lit{opacity:1}.pick path.lit{stroke-width:3.4}
-.wait path{stroke-dasharray:1;stroke-dashoffset:1}.go path{stroke-dasharray:1;animation:thread 1.7s var(--d) cubic-bezier(.45,0,.3,1) both}@keyframes thread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.threads path{fill:none;stroke-width:1.5;stroke-linecap:round;opacity:.38;transition:opacity .5s ease,stroke-width .5s ease}.threads .k-transport{stroke:#0089ab}.threads .k-energy{stroke:#5a4596}.threads .k-mining{stroke:#d9632b}.threads rect.k-transport{fill:#0089ab;stroke:none}.threads rect.k-energy{fill:#5a4596;stroke:none}.threads rect.k-mining{fill:#d9632b;stroke:none}
+.threads text{font:600 15.5px var(--pp);letter-spacing:-.01em;fill:var(--ink)}.tw text{text-anchor:middle}.threads .bar{fill:#b9c2bd}.threads .lit .bar{fill:var(--ink)}.threads .hit{fill:transparent}.tc{cursor:pointer;outline:none;transition:opacity .35s ease}.tc:focus-visible .hit{stroke:var(--ink);stroke-width:2}
+.pick path{opacity:.13}.pick .tc{opacity:.5}.pick path.lit,.pick .tc.lit{opacity:1}.pick path.lit{stroke-width:2.2}
+.wait path{stroke-dasharray:1;stroke-dashoffset:1}.go path{stroke-dasharray:1;animation:thread 2.8s calc(var(--d)*1.4) cubic-bezier(.4,0,.2,1) both}@keyframes thread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .threads+.posters{margin-top:0}
-@media (max-width:760px){.threads .tw{display:none}.threads .tn{display:block;margin-bottom:26px}.threads .ts{font-size:18px;min-height:56px;margin-bottom:12px}.threads path{stroke-width:2}.pick path.lit{stroke-width:2.8}}
+@media (max-width:760px){.threads .tw{display:none}.threads .tn{display:block;margin-bottom:26px}.threads .ts{font-size:18px;min-height:56px;margin-bottom:12px}.threads path{stroke-width:1.4}.pick path.lit{stroke-width:2}}
 /* Home: three kinds of projects, explained */
 .posters{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:26px 0 0}
 .posters a{display:flex;flex-direction:column;justify-content:space-between;height:100%;border-radius:20px;overflow:hidden;text-decoration:none}.posters svg{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}.posters a:hover svg{transform:scale(1.03)}

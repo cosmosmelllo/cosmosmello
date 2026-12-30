@@ -445,7 +445,12 @@ for n, r in xr['countries']:
 drawn = [CODE.get(n, '') for n, _ in brings if CODE.get(n) not in xr['host']]
 number = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][len(brings)]
 story = ''.join(f'<li><i class="{"host" if CODE.get(n) in xr["host"] else f"n{drawn.index(CODE.get(n, ''))}"}"></i><h3>{n}</h3><p>{w}</p></li>' for n, w in brings)
-kinds = ''.join(f'<li><a href="/projects/#{k.lower().replace(" ", "-")}">{scenes.SCENES[k]}<span>{t}</span></a></li>' for k, t in scenes.NAMES.items() if any(k in ids(p['sector']) for p in live))
+kinds = ''.join(f'<a class="chip" href="/projects/#{k.lower().replace(" ", "-")}">{t}</a>' for k, t in scenes.KINDS.items() if any(k in ids(p['sector']) for p in live))
+posters = ''
+for i, (size, where, back, ink, draw) in scenes.POSTERS.items():
+    if i in LIVE:
+        art = draw(places(P[i])[0][0]) if draw is scenes._humboldt else draw()
+        posters += f'<li class="{size} {where}"><a href="/projects/{i}/" style="background:{back};color:{ink}">{art}<span><b>{e(P[i]["tagline"])}</b><small>{e(P[i]["name"])}</small></span></a></li>'
 
 home = f'''
 <section class="hero world" id="map"><div class="wrap">
@@ -453,12 +458,12 @@ home = f'''
 <p class="lead">Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.</p></div>
 <div class="wm-side">{worldmap.draw(items)}
 <div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div></div></section>
-<section class="sec" id="example"><div class="wrap"><h2>One {scenes.ONE[xr["sector"].split(",")[0]]}, {number} countries</h2><p class="story-name">{xr["name"]}</p>
-<div class="story"><div class="story-map">{worldmap.story(xr["host"], drawn, xr["at"] if isinstance(xr["at"], tuple) else xr["at"][0])}</div>
-<div class="story-text"><ul>{story}</ul><a class="btn" href="/projects/{xr["record"]}/">See this project</a></div></div></div></section>
-<section class="sec tint" id="projects"><div class="wrap"><h2>What are they building?</h2>
-<ul class="kinds">{kinds}</ul>
-<a class="btn" href="/projects/">See all projects</a></div></section>
+<section class="sec earth" id="example"><div class="wrap"><h2>One {scenes.ONE[xr["sector"].split(",")[0]]}, {number} countries</h2><p class="story-name">{xr["name"]}</p>
+<div class="story-map">{worldmap.story(xr["host"], drawn, xr["at"] if isinstance(xr["at"], tuple) else xr["at"][0])}</div>
+<div class="story"><ul>{story}</ul><a class="btn" href="/projects/{xr["record"]}/">See this project</a></div></div></section>
+<section class="sec" id="projects"><div class="wrap"><h2>What are they building?</h2>
+<ul class="posters">{posters}</ul>
+<div class="browse"><a class="btn" href="/projects/">See all projects</a>{kinds}</div></div></section>
 <section class="sec plain" id="about"><div class="wrap"><p>Every fact has a source. When we can’t find something, we say so.</p><a class="btn" href="/about/">How it works</a></div></section>
 {worldmap.SCRIPT}'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)

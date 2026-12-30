@@ -97,7 +97,7 @@ def story(hosts, partners, at):
         out = ''
         for r in rings:
             q = [put(*p) for p in r]
-            if all(n for _, _, n in q) and any(-60 < x < w + 60 and -60 < y < h + 60 for x, y, _ in q):
+            if all(n for _, _, n in q) and any(-160 < x < w + 160 and -160 < y < h + 160 for x, y, _ in q):
                 out += 'M' + ' '.join(f'{x:g} {y:g}' for x, y, _ in q) + 'Z'
         return out
     rest = path([r for c, rs in land.items() if c != '010' and c not in [ISO[d] for d in drawn] for r in rs])
@@ -111,8 +111,8 @@ def story(hosts, partners, at):
     for i, c in enumerate(partners):  # too small to draw: its line comes in from its direction
         if c not in drawn and c in CAPITAL:
             a, b, _ = put(CAPITAL[c][1], CAPITAL[c][0])
-            lines += f'<path class="line from{i}" d="M{a:g} {b:g}Q{(a + x) / 2 + 40:.1f} {y - 110:.1f} {x:g} {y:g}"/>'
-    return f'<svg viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="rest" d="{rest}"/>{own}{lines}<circle class="site" cx="{x:g}" cy="{y:g}" r="12"/></svg>'
+            lines += f'<path class="line from{i}" d="M{a:g} {b:g}Q{(a + x) / 2 + 40:.1f} {y - 110:.1f} {x:g} {y:g}"/><circle class="n{i}" cx="{a:g}" cy="{b:g}" r="8"/>'
+    return f'<svg viewBox="-90 -50 760 690" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="rest" d="{rest}"/>{own}{lines}<circle class="site" cx="{x:g}" cy="{y:g}" r="12"/></svg>'
 
 
 SCRIPT = '''<script>

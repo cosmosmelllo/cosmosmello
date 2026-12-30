@@ -73,10 +73,10 @@ def draw(items):
 SCRIPT = '''<script>
 (function(){var box=document.querySelector('.world'),svg=box.querySelector('svg'),caps=[].slice.call(box.querySelectorAll('.wm-cap li')),ones=[].slice.call(svg.querySelectorAll('.wm-one')),
 own=[].slice.call(svg.querySelectorAll('.wm-own path')),play=box.querySelector('[data-play]'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,on=!still,seen=false,now=-1,timer;
-function show(i){now=(i+ones.length)%ones.length;ones.forEach(function(g,k){g.classList.toggle('on',k===now)});caps.forEach(function(c,k){c.hidden=k!==now});
+function show(i){now=(i+ones.length)%ones.length;ones.forEach(function(g,k){g.classList.toggle('on',k===now)});caps.forEach(function(c,k){c.classList.toggle('on',k===now)});
 var h=ones[now].dataset.host.split(' '),f=ones[now].dataset.from.split(' ');own.forEach(function(p){var c=p.dataset.c;p.setAttribute('class',h.indexOf(c)>-1?'host':f.indexOf(c)>-1?'from':'')});}
 function next(){var i=now;do{i=(i+1)%ones.length}while(!ones[i].dataset.from&&i!==now);show(i)}  // projects with no other country are shown only when clicked
-function run(){clearInterval(timer);if(on&&seen)timer=setInterval(function(){if(!document.hidden)next()},4500);play.textContent=on?'Pause':'Play';}
+function run(){clearInterval(timer);if(on&&seen)timer=setInterval(function(){if(!document.hidden)next()},9000);play.textContent=on?'Pause':'Play';}
 box.classList.add('live');box.querySelector('.wm-buttons').hidden=false;show(0);
 play.addEventListener('click',function(){on=!on;if(on)next();run()});
 box.querySelector('[data-next]').addEventListener('click',function(){next();run()});

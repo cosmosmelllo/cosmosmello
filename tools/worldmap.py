@@ -70,6 +70,24 @@ def draw(items):
     return f'''<svg class="wm" viewBox="0 0 {W} {H}" role="img" aria-label="World map with {len(items)} projects and lines from the countries involved in each one"><path class="wm-land" d="{land}"/><g class="wm-own">{own}</g><g class="wm-dots">{dots}</g>{groups}</svg>'''
 
 
+
+def shape(code, pin=None):
+    """One country as a small picture, with an optional pin at (lat, lon). Empty when it is too small for the map data."""
+    rings = mapsvg._load(world=True).get(ISO.get(code), [])
+    if not rings:
+        return ''
+    if code == 'US':  # the contiguous states
+        rings = [r for r in rings if -130 < sum(p[0] for p in r) / len(r) < -60]
+    big = max(rings, key=len)
+    k = math.cos(math.radians((min(p[1] for p in big) + max(p[1] for p in big)) / 2))
+    xs, ys = [p[0] * k for r in rings for p in r], [-p[1] for r in rings for p in r]
+    s = min(184 / (max(xs) - min(xs)), 124 / (max(ys) - min(ys)))
+    at = lambda lon, lat: (round(100 + (lon * k - (min(xs) + max(xs)) / 2) * s, 1), round(70 + (-lat - (min(ys) + max(ys)) / 2) * s, 1))
+    d = ''.join('M' + ' '.join('%g %g' % at(*p) for p in r) + 'Z' for r in rings)
+    pin = [pin] if isinstance(pin, tuple) else pin or []
+    return f'<svg viewBox="0 0 200 140" aria-hidden="true"><path d="{d}"/>' + ''.join('<circle cx="%g" cy="%g" r="7"/>' % at(lon, lat) for lat, lon in pin) + '</svg>'
+
+
 SCRIPT = '''<script>
 (function(){var box=document.querySelector('.world'),svg=box.querySelector('svg'),caps=[].slice.call(box.querySelectorAll('.wm-cap li')),ones=[].slice.call(svg.querySelectorAll('.wm-one')),
 own=[].slice.call(svg.querySelectorAll('.wm-own path')),play=box.querySelector('[data-play]'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,on=!still,seen=false,now=-1,timer;

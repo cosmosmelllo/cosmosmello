@@ -37,7 +37,7 @@ REQUIRED = {
     'agreements': ['id', 'date', 'name', 'countries', 'kind', 'promised', 'named', 'sources', 'publish'],
     'actors': ['id', 'name', 'type', 'country'],
     'funding': ['project', 'funders', 'amount', 'kind', 'paid', 'sources'],
-    'home': ['project', 'reading', 'sources'],
+    'home': ['project'],
     'sources': ['id', 'title', 'publisher', 'date', 'url', 'type', 'language'],
 }
 
@@ -422,15 +422,11 @@ for p in live:
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', project_page.render(d), desc=p['summary'][:155], active='projects', about=p['name'], gaps=project_page.missing(d))
 
 # Home
-def cards(rows):
+def home_cards(rows):
     out = ''
     for p in rows:
-        fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
-        out += f'''<li class="card"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
-<p class="ctag">{e(p.get("tagline") or "")}</p>
-<p class="cmeta">{e(route(p))}</p>
-{fig}
-<p class="cfoot">{status_dot(p["status"])}</p></li>'''
+        r = record(p)
+        out += f'''<li class="card">{project_page._map({k: r.get(k) for k in ("name", "host", "at", "route")})}<h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{e(p.get("tagline") or "")}</p></li>'''
     return f'<ul class="cards">{out}</ul>'
 
 
@@ -439,7 +435,7 @@ newest = {}
 for ev in events:
     newest[ev['project']] = max(newest.get(ev['project'], ''), ev['date'])
 featured = sorted(live, key=lambda p: newest.get(p['id'], ''), reverse=True)[:3]
-browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS)
+browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS if any(x in GROUPS[g] for p in live for x in ids(p['sector'])))
 
 # The moving map: every project with the countries involved in it, spread so that neighbors don't follow each other
 order = sorted(live, key=lambda p: p['id'])
@@ -449,19 +445,22 @@ for p in order:
     points, lines = places(p)
     host = hosts(p)
     items.append({'id': p['id'], 'at': points[0] if points else lines[0][len(lines[0]) // 2], 'hosts': host, 'partners': [c for c in ids(p['countries']) if c not in host]})
-    who = '. '.join(f'<b>{n}</b>: {r[0].lower() + r[1:]}' for n, r in record(p)['countries'])
-    caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{who}.</p></li>'
+    caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{e(p.get("tagline") or route(p))}</p></li>'
 
-# The worked example
-ex = D['home'][0]
-xp, xr = P[ex['project']], record(P[ex['project']])
+# One project in pictures: where it is, and the countries that built, own and paid for it
+xr = record(P[D['home'][0]['project']])
+of = lambda role: [n for n, r in xr['countries'] if role in r.lower().split(', ')]
+shape = lambda names: ''.join(worldmap.shape({v: k for k, v in COUNTRIES.items()}.get(n, '')) for n in names)
 listed = lambda names: ' and '.join(names) if len(names) < 3 else ', '.join(names[:-1]) + ' and ' + names[-1]
-paid = [x for x in xr['funders'] if x[1]]
-answers = [('Who builds it?', listed([e(A[x]['name']) for x in ids(xp['builders'])]), ''),
-           ('Who owns it?', listed([e(A[x]['name']) for x in ids(xp['owners'])]), ''),
-           ('Who pays?', listed([x[0] for x in paid]), ', '.join(f'{x[3]}: {money(x[1], xp["currency"])} {x[2]}' for x in paid) + (f', out of {money(xp["value"], xp["currency"])}' if xp['value'] else '')),
-           ('Who has power over it?', listed([x[0] for x in xr.get('authorities', [])]), '')]
-qa = ''.join(f'<div><dt>{q}</dt><dd>{a or "<span class=muted>Not found yet</span>"}{f"<small>{n}</small>" if n else ""}</dd></div>' for q, a, n in answers)
+tile = lambda q, names, pin=None: f'<li><h3>{q}</h3>{worldmap.shape(xr["host"][0], pin) if pin else shape(names)}<p>{listed(names) or "Not found yet"}</p></li>'
+pays = {}
+for x in xr['funders']:
+    if x[1]:
+        pays[x[4]] = pays.get(x[4], 0) + x[1]
+pays = sorted(pays.items(), key=lambda x: -x[1])
+if xr.get('total', 0) > sum(a for _, a in pays):
+    pays.append(('Not found yet', xr['total'] - sum(a for _, a in pays)))
+parts = ''.join(f'<li class="{"nf" if n == "Not found yet" else f"p{i}"}" style="flex-grow:{a / xr["total"]:.3f};--w:{a / xr["total"] * 100:.0f}%"><i></i><p>{n}</p></li>' for i, (n, a) in enumerate(pays))
 
 home = f'''
 <section class="hero world" id="map"><div class="wrap">
@@ -469,19 +468,15 @@ home = f'''
 <p class="lead">Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.</p></div>
 <div class="wm-side">{worldmap.draw(items)}
 <div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div></div></section>
-<section class="sec" id="example"><div class="wrap"><h2>What one project can tell you</h2>
-<div class="ex"><div class="ex-map">{project_page._map({"name": xr["name"], "host": xr["host"], "at": xr["at"], "route": xr["route"]})}<h3>{xr["name"]}</h3><p>{e(xp["tagline"])}. {xr["place"]}.</p></div>
-<dl class="ex-qa">{qa}</dl></div>
-<div class="ex-read"><p class="ex-label">One way to read it</p><p class="ex-text">{e(ex["reading"])}</p><p class="src">Source: {src_links(ex["sources"])}</p><a class="btn" href="/projects/{xp["id"]}/">See the full project</a></div></div></section>
-<section class="sec tint" id="projects"><div class="wrap">
-<div class="sechead"><h2>Recently updated</h2><span class="muted">Last checked {e(fdate(latest_date))}</span></div>
-{cards(featured)}
-<div class="browse">{browse}</div>
-</div></section>
-<section class="sec" id="about"><div class="wrap"><h2>Why you can check it yourself</h2>
-<ol class="trust"><li><h3>Every fact has a source</h3><p>With its date and a link, at the bottom of each project.</p></li><li><h3>A person checks it</h3><p>Country by country, starting with the United States.</p></li><li><h3>Gaps are shown</h3><p>When we can’t find something, the page says “Not found”.</p></li></ol>
-<a class="btn" href="/about/">How it works</a>
-</div></section>
+<section class="sec" id="example"><div class="wrap"><h2>Who is behind a project?</h2>
+<p class="pic-lead">Take one: <a href="/projects/{xr["record"]}/">{xr["name"]}</a></p>
+<ul class="pic">{tile("Where is it?", of("host"), xr["at"])}{tile("Where are its builders from?", of("builder"))}{tile("Where is its owner from?", of("owner"))}</ul>
+<div class="pic-money"><h3>Where did the money come from?</h3><ul>{parts}</ul></div>
+<a class="btn" href="/projects/{xr["record"]}/">See the whole story</a></div></section>
+<section class="sec tint" id="projects"><div class="wrap"><h2>Recently updated</h2>
+{home_cards(featured)}
+<div class="browse">{browse}</div></div></section>
+<section class="sec plain" id="about"><div class="wrap"><p>Every fact has a source. When we can’t find something, we say so.</p><a class="btn" href="/about/">How it works</a></div></section>
 {worldmap.SCRIPT}'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
 

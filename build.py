@@ -27,6 +27,8 @@ SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Di
            'Water': 'water', 'Public works': 'works'}
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
 GROUPS = {'Infrastructure': ['Transport', 'Energy', 'Digital', 'Water', 'Public works'], 'Mining': ['Mining'], 'Finance': ['Finance']}
+SHOW_TIMELINE = False  # the Timeline page waits, with its data kept in agreements.csv; True brings back the page and its links
+PROTOTYPE = True  # the line at the top of every page; False removes it when the checked data is in
 STATUSES = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating', 'Suspended', 'Cancelled']
 REQUIRED = {
     'projects': ['id', 'name', 'countries', 'sector', 'status', 'summary', 'last_checked', 'sources', 'publish'],
@@ -209,10 +211,8 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
     """about, gaps: the project's name and what is missing in it, written into the source email."""
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
-        for key, href, label in [('projects', '/projects/', 'Projects'), ('timeline', '/timeline/', 'Timeline'),
-                                 ('about', '/about/', 'About'), ('template', '/template/', 'Template')])
-    robots = '\n<meta name="robots" content="noindex">' if active == 'template' else ''
-    banner = '<div class="preview">Preview · not yet approved · drafts are shown</div>' if PREVIEW else ''
+        for key, href, label in [('projects', '/projects/', 'Projects')] + [('timeline', '/timeline/', 'Timeline')] * SHOW_TIMELINE + [('about', '/about/', 'About')])
+    banner = '<div class="preview">Preview · not yet approved · drafts are shown</div>' if PREVIEW else '<div class="preview">Prototype: data still being checked.</div>' if PROTOTYPE else ''
     full = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -222,7 +222,7 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 <meta name="description" content="{e(desc)}">
 <link rel="preload" href="/assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/project.css">{robots}
+<link rel="stylesheet" href="/assets/project.css">
 </head>
 <body{' class="home"' if path == '/' else ''}>
 {banner}
@@ -237,7 +237,7 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 <footer class="foot"><div class="wrap">
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
-<nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
+<nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a>{"<a href='/timeline/'>Timeline</a>" if SHOW_TIMELINE else ""}<a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
 </div>
 <div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data license: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>
@@ -396,7 +396,7 @@ for p in live:
     def actor_list(field):
         return ''.join(f'<p>{e(A[x]["name"])}</p>' for x in ids(p.get(field, ''))) or '<p class="pp-mute">Not found</p>'
     assert hosts(p), f'{p["id"]}: no host country for the map'
-    came = [r for r in D['agreements'] if p['id'] in ids(r['projects']) and (PREVIEW or r['publish'] == 'yes')]
+    came = [r for r in D['agreements'] if p['id'] in ids(r['projects']) and (PREVIEW or r['publish'] == 'yes') and SHOW_TIMELINE]
     came_html = f'<p>Came from {", ".join(f"<a href=\'/timeline/#{r["id"]}\'>{e(r["name"])}</a>, {r["date"][:4]}" for r in came)}.</p>' if came else ''
     usd = f'<p class="pp-kind">About {e(money(p["value_usd"], "USD"))}</p>' if p['currency'] != 'USD' and p['value_usd'] else ''
     figure = e(money(p['value'], p['currency'])) if p['value'] else 'Not found'
@@ -452,9 +452,11 @@ body = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>Ti
 <p class="akey"><span><i class="has"></i>Became a project</span><span><i></i>No project yet</span></p>
 {promise_list(agreements)}
 </div></section>'''
-page('/timeline/', 'Timeline · cosmosmello', body, active='timeline')
+if SHOW_TIMELINE:
+    page('/timeline/', 'Timeline · cosmosmello', body, active='timeline')
 
 # About
+TIMELINE_RULE = '''<h3>What goes on the Timeline</h3><p class="body">A partnership between at least two countries, or state companies from two countries, with a promise that could lead to something being built. It becomes a project when it meets the four rules above.</p>''' if SHOW_TIMELINE else ''
 about = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>About</h1>
 <p class="lead">How projects are chosen, how facts are checked, and who is behind the work.</p></div></div></section>
 <section class="sec"><div class="wrap">
@@ -466,7 +468,7 @@ about = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>A
 <li><b>Sector.</b> It is infrastructure, mining or finance. Infrastructure means transport, energy, digital, water, and public works such as hospitals, schools and housing.</li>
 <li><b>Border.</b> It crosses a border: it uses foreign money or a foreign company, or moves goods, energy or data across a border.</li>
 <li><b>Evidence.</b> It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control. Those need two independent sources.</li></ol>
-<h3>What goes on the Timeline</h3><p class="body">A partnership between at least two countries, or state companies from two countries, with a promise that could lead to something being built. It becomes a project when it meets the four rules above.</p>
+{TIMELINE_RULE}
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>
 <h3>Statuses</h3><dl class="facts"><dt><span class="status st-announced">Announced</span></dt><dd>A public plan; no license or money yet</dd><dt><span class="status st-in-licensing">In licensing</span></dt><dd>Permits requested, studies under way</dd><dt><span class="status st-licensed">Licensed</span></dt><dd>Main permit granted</dd><dt><span class="status st-under-construction">Under construction</span></dt><dd>Works started on site</dd><dt><span class="status st-operating">Operating</span></dt><dd>In regular use</dd><dt><span class="status st-suspended">Suspended</span></dt><dd>Stopped by a court, regulator or owner</dd><dt><span class="status st-cancelled">Cancelled</span></dt><dd>Officially abandoned</dd></dl>
 <h3>Money</h3><p class="body">Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.</p>
@@ -480,9 +482,12 @@ about = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>A
 </div></div></div></section>'''
 page('/about/', 'About · cosmosmello', about, active='about')
 
-# ---------------------------------------------------------------- template
-# The standard project page with no record: every field shows its blank value.
-page('/template/', 'Template · cosmosmello', project_page.render({}), desc='The standard cosmosmello project page, with blank values.', active='template')
+# ---------------------------------------------------------------- old addresses
+# Pages that were public once send their visitors to Projects.
+for old in ['template'] + ['timeline'] * (not SHOW_TIMELINE):
+    os.makedirs(os.path.join(OUT, old))
+    with open(os.path.join(OUT, old, 'index.html'), 'w') as f:
+        f.write('<!doctype html><html lang="en"><meta charset="utf-8"><title>cosmosmello</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/projects/"><p><a href="/projects/">Projects</a></p></html>')
 
 # ---------------------------------------------------------------- link check
 bad = []

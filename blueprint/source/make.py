@@ -1,4 +1,4 @@
-"""Builds the Blueprint as a PDF, in the look of the site's Template page.
+"""Builds the Blueprint as a PDF, in the look of the site.
 
 Edit the words here, then run:  python3 blueprint/source/make.py
 It writes blueprint/Cosmosmello Blueprint v<VERSION>.pdf (needs Google Chrome).
@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../../tools'))
 import project_page
 
-VERSION, DATE = '0.8', '29 December 2026'
+VERSION, DATE = '0.9', '30 December 2026'
 FONT = base64.b64encode(open(os.path.join(HERE, 'schibsted-grotesk-latin-wght-normal.woff2'), 'rb').read()).decode()
 SUN = '<svg viewBox="0 0 40 24" width="44" height="26" class="sun"><clipPath id="s"><rect width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#s)"/><path d="M2 18H38" stroke="#fff" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'
 
@@ -103,21 +103,20 @@ page('Purpose and scope', 'An open, sourced repository of projects that connect 
 W = '<i class="w"></i>'
 OUT = [
     ('Home', '/', [('Intro', 'Headline and sun graphic', 0), ('Recently updated', '3 newest projects', 1), ('About line', 'Button to About', 0)]),
-    ('Projects', '/projects', [('Page intro', 'What counts as a project', 0), ('Filters', 'Sector, status, country', 0), ('Projects list', 'Name, countries, status', 1)]),
-    ('Timeline', '/timeline', [('Page intro', 'What the page shows', 0), ('Key', 'Became a project, or not yet', 0), ('Partnerships', 'Promise, time passed', 0)]),
+    ('Projects', '/projects', [('Page intro', 'What counts as a project, and a map of them all', 0), ('Filters', 'Sector, status, country', 0), ('Projects list', 'Name, countries, status', 1)]),
     ('About', '/about', [('Methodology', 'Rules, definitions', 0), ('About Mikael', 'Bio and photo', 0), ('Independence', 'Who funds this', 0), ('Contact', 'Email', 0)]),
 ]
 cols = ''.join(f'<div class="col"><p class="big" style="font-size:27px">{n} <span class="s m" style="letter-spacing:0;font-weight:400">{u}</span></p><ul>' + ''.join(f'<li><h3>{a}{W if w else ""}</h3><p>{b}</p></li>' for a, b, w in secs) + '</ul></div>' for n, u, secs in OUT)
 MAP = [('Title and map', 'Name, sector, status, short description, place, position or route'), ('Status', 'Stage, date confirmed, opening year; if stopped: who, when and why'), ('Countries', 'Each country and its role: host, owner, builder, funder, operator'), ('Build company', 'Name, role, country, private or state-owned, full legal name'),
        ('Owner and operator', 'Owners, shares, who controls them, the company that holds the project, operator, concession'), ('Authorities', 'Each organization, public or private, and what it can approve, change or stop'), ('Money', 'Total cost; each funder, its country, amount, type and how much is paid'), ('Sources', 'Title, publisher, date and kind for every fact')]
-page('Site outline', f'4 pages, and one page for every project. {W} marks what is refreshed every week, after you approve it.', f'''
+page('Site outline', f'3 pages, and one page for every project. {W} marks what is refreshed every week, after you approve it.', f'''
 <style>.w{{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sun);margin-left:8px;vertical-align:1px}}.lead .w{{margin:0 4px 0 0}}
 .col ul{{margin-top:8px}}.col li{{border-top:1px solid var(--rule);padding:6px 0 7px;display:grid;grid-template-columns:1fr;}}.col h3{{font-size:17px;line-height:22px}}.col li p{{font-size:15px;line-height:20px;color:var(--mute)}}</style>
-<div class="cols" style="grid-template-columns:repeat(4,1fr)">{cols}</div>
-<div class="panel" style="padding:26px 36px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:40px"><p class="big" style="font-size:32px">Project page</p><p class="s m">Shown blank at /template today. It replaces the older page of all 39 projects when the real data is ready.</p></div>
+<div class="cols" style="grid-template-columns:repeat(3,1fr)">{cols}</div>
+<div class="panel" style="padding:26px 36px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:40px"><p class="big" style="font-size:32px">Project page</p><p class="s m">The design is ready. It replaces the page of all 39 projects when the real data is in.</p></div>
 <h2 style="margin:6px 0 14px">The map of the database: what to look for in each section</h2>
 <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:18px 36px">{"".join(f'<div style="border-top:1px solid #4a8093;padding-top:8px"><h3>{a}</h3><p class="s m">{b}</p></div>' for a, b in MAP)}</div></div>
-<div class="cols" style="grid-template-columns:1fr 1.5fr 1fr;gap:40px"><p class="s m"><b style="color:var(--ink)">Top of every page:</b> Projects, Timeline, About, Template</p><p class="s m"><b style="color:var(--ink)">Bottom of every page:</b> “Have a source? Tell us.”, links, contact, data license</p><p class="s m">Site changes touch one named section at a time.</p></div>''')
+<div class="cols" style="grid-template-columns:1fr 1.5fr 1fr;gap:40px"><p class="s m"><b style="color:var(--ink)">Top of every page:</b> “Prototype: data still being checked.”, Projects, About</p><p class="s m"><b style="color:var(--ink)">Bottom of every page:</b> “Have a source? Tell us.”, links, contact, data license</p><p class="s m">Waiting: the Timeline page. Its data is kept.</p></div>''')
 
 
 def fields(name, note, items, style=''):
@@ -135,14 +134,14 @@ page('Data model', 'Today’s six tables, used by the prototype. The new databas
 {fields('Sources', 'Proof for every fact', [(1, 'id', 's-0001'), (1, 'title', 'Document title'), (1, 'publisher', 'Who published it'), (1, 'date', 'Publication date'), (1, 'url', 'Link'), (0, 'archive_url', 'Saved copy'), (1, 'type', 'Official, news…'), (1, 'language', 'en, pt, es')])}
 {fields('Timeline', 'Events of one project', [(1, 'id', 'e-0001'), (1, 'date', 'Of the event'), (1, 'project', 'Project id'), (1, 'type', 'Loan, license…'), (1, 'what_happened', '1–2 lines'), (1, 'sources', 'Source ids'), (0, 'approved_on', 'By you')])}
 {fields('Policies', 'Laws that affect projects', [(1, 'id', 'p-0001'), (1, 'name', 'Official name'), (1, 'country', 'Country code'), (1, 'type', 'Law, treaty, rule'), (1, 'status', 'In force…'), (1, 'date', 'Latest change'), (1, 'projects', 'Project ids'), (1, 'sources', 'Source ids')])}
-{fields('Agreements', 'Feeds the Timeline page', [(1, 'id, date, name', 'The basics'), (1, 'countries, kind', 'Who and what'), (1, 'promised', 'What they said'), (1, 'named', 'Projects cited'), (0, 'watch', 'What is next'), (0, 'projects', 'Project ids'), (0, 'outcome', 'And its date'), (1, 'sources, publish', 'Ids; yes or no')])}
+{fields('Agreements', 'For the Timeline page, later', [(1, 'id, date, name', 'The basics'), (1, 'countries, kind', 'Who and what'), (1, 'promised', 'What they said'), (1, 'named', 'Projects cited'), (0, 'watch', 'What is next'), (0, 'projects', 'Project ids'), (0, 'outcome', 'And its date'), (1, 'sources, publish', 'Ids; yes or no')])}
 </div>''')
 
 st = [('Announced', 'A public plan; no license or money yet', '#8a918b'), ('In licensing', 'Permits requested, studies under way', '#e3c06a'), ('Licensed', 'Main permit granted', '#c9961a'), ('Under construction', 'Works started on site', '#c65a33'), ('Operating', 'In regular use', '#2f7d53')]
 page('Definitions', '', '''
 <div><h2 style="margin-bottom:14px">Status: where a project stands</h2><ol class="steps">''' + ''.join(f'<li style="--c:{c}"><h3>{a}</h3><p class="s m">{b}</p></li>' for a, b, c in st) + '''</ol>
 <div class="cols" style="grid-template-columns:1fr 1fr 3fr;gap:8px;margin-top:22px"><div style="border-top:7px solid #7a68b8;padding:12px 16px 0 0"><h3>Suspended</h3><p class="s m">Stopped by a court, regulator or owner</p></div><div style="border-top:7px solid #45484a;padding:12px 16px 0 0"><h3>Cancelled</h3><p class="s m">Officially abandoned</p></div>
-<p class="m" style="padding:14px 0 0 24px">These two can happen at any stage. A status changes only with a source: a permit, a court decision, a company filing or evidence of works on site. The date of the change goes in the Timeline.</p></div></div>
+<p class="m" style="padding:14px 0 0 24px">These two can happen at any stage. A status changes only with a source: a permit, a court decision, a company filing or evidence of works on site. The date of the change goes in the Timeline table.</p></div></div>
 <div><h2 style="margin-bottom:12px">Sectors</h2><div class="cols" style="grid-template-columns:5fr 1fr 1fr;gap:24px"><div style="background:#e3edf0;border-radius:16px;padding:14px 22px 16px"><p class="s m">Infrastructure</p><div class="cols" style="grid-template-columns:repeat(5,1fr);gap:16px">''' + ''.join(f'<div><h3>{a}</h3><p class="s m">{b}</p></div>' for a, b in [('Transport', 'Roads, rail, bridges, ports'), ('Energy', 'Power plants, lines, pipelines'), ('Digital', 'Cables, data centers'), ('Water', 'Supply, sewage, irrigation'), ('Public works', 'Hospitals, schools, housing')]) + '''</div></div><div style="padding-top:37px"><h3>Mining</h3><p class="s m">Mines and processing</p></div><div style="padding-top:37px"><h3>Finance</h3><p class="s m">Loans, investments</p></div></div>
 <p class="s m" style="margin-top:10px">The data holds only the subgroup, such as Transport; the site adds Infrastructure. A project can carry two sectors. The status colors above mean status and nothing else.</p></div>
 <div class="panel"><h2 style="margin-bottom:10px">Money</h2><div class="cols" style="grid-template-columns:repeat(4,1fr);gap:36px">''' + ''.join(f'<div><h3>{a}</h3><p class="s m">{b}</p></div>' for a, b in [('Original currency first', 'Exactly as the source reports it'), ('US dollars beside it', 'At the rate on the announcement date, not adjusted for inflation'), ('Say what kind', 'Loan, investment, grant or guarantee; committed or paid out'), ('No figure without a source', 'Unknown stays blank, never estimated')]) + '''</div></div>
@@ -222,10 +221,11 @@ page('Decisions and history', '', table(['Decision, all in December 2026', 'Why'
     ['English is the reference; Portuguese, Spanish, How to cite and data downloads hidden for now', 'Simpler launch; they return when ready'], ['New Blueprint version only when the structure or the look changes', 'Weekly data updates leave both alone'],
     ['Scope: any project, anywhere, that involves a country of the Americas and crosses a border', 'Replaces “projects in the Americas”; purely domestic projects stay out'],
     ['Fill the site country by country: United States, Brazil, then by size of economy', 'One person checks everything, so it grows at a pace that can be trusted'], ['Cards are projects, pills are buttons, color means status', 'People see at once where to click'],
-    ['The Template becomes the page of every project, and the database is built from it', 'Show what matters first, then look for exactly that data']], '60% 40%', 'dec') + '''<style>.dec th,.dec td{font-size:16px;line-height:22px;padding-top:5px;padding-bottom:5px}.dec tbody th{font-weight:600}.hist{display:grid;grid-template-columns:repeat(8,1fr);gap:18px}.hist p{font-size:15px;line-height:20px}</style>
+    ['The standard project page (the Template) is the page of every project; the database is built from it', 'Show what matters first, then look for exactly that data'],
+    ['No Timeline page yet, no Template page; a “Prototype” line on every page', 'Fewer pages until the checked data is in']], '60% 40%', 'dec') + '''<style>.dec th,.dec td{font-size:16px;line-height:22px;padding-top:4px;padding-bottom:4px}.dec tbody th{font-weight:600}.hist{display:grid;grid-template-columns:repeat(9,1fr);gap:14px}.hist p{font-size:14px;line-height:20px}</style>
 <div class="panel"><h2 style="margin-bottom:12px">Version history</h2><ol class="hist">''' + ''.join(f'<li><p class="big" style="font-size:28px;line-height:32px">{v}</p><p class="m" style="margin-bottom:6px">{d} December</p><p>{t}</p></li>' for v, d, t in [
     ('0.1', 13, 'First Blueprint: 5 pages, 1 template, 3 projects'), ('0.2', 14, 'Location maps; How to cite, Data and other languages hidden'), ('0.3', 23, 'Project cards; new scope; status colors'), ('0.4', 24, '39 projects; Home shows 3; Timeline menu'),
-    ('0.5', 24, 'Timeline shows partnerships and what came of them'), ('0.6', 28, 'Template page; “Have a source?” on every page'), ('0.7', 29, 'New look, matching the Template; facts corrected'), ('0.8', 29, 'New scope and headline; Template is the project page')]) + '''</ol></div>
+    ('0.5', 24, 'Timeline shows partnerships and what came of them'), ('0.6', 28, 'Template page; “Have a source?” on every page'), ('0.7', 29, 'New look, matching the Template; facts corrected'), ('0.8', 29, 'New scope and headline; Template is the project page'), ('0.9', 30, 'New look on the whole site; Timeline and Template pages removed')]) + '''</ol></div>
 <p><b>To update it:</b> <span class="m">change the site and the Blueprint in the same step, give it a new version number, and save a copy in Drive and in GitHub.</span></p>''')
 
 

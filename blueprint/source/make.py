@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../../tools'))
 import project_page
 
-VERSION, DATE = '0.10', '30 December 2026'
+VERSION, DATE = '0.11', '30 December 2026'
 FONT = base64.b64encode(open(os.path.join(HERE, 'schibsted-grotesk-latin-wght-normal.woff2'), 'rb').read()).decode()
 SUN = '<svg viewBox="0 0 40 24" width="44" height="26" class="sun"><clipPath id="s"><rect width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#s)"/><path d="M2 18H38" stroke="#fff" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'
 
@@ -102,7 +102,7 @@ page('Purpose and scope', 'An open, sourced repository of projects that connect 
 
 W = '<i class="w"></i>'
 OUT = [
-    ('Home', '/', [('Header', 'Headline and moving map', 1), ('One project', 'Four answers and one way to read them', 0), ('Recently updated', '3 newest projects', 1), ('Why check', 'Sources, review, gaps', 0)]),
+    ('Home', '/', [('Header', 'Headline and moving map', 1), ('What are they building?', '6 real projects, each with its own drawing and colors', 0), ('Kinds of projects', 'Buttons to the Projects list', 0), ('Every fact has a source', 'One line, and how it works', 0)]),
     ('Projects', '/projects', [('Page intro', 'What counts as a project, and a map of them all', 0), ('Filters', 'Sector, status, country', 0), ('Projects list', 'Name, countries, status', 1)]),
     ('About', '/about', [('Methodology', 'Rules, definitions', 0), ('About Mikael', 'Bio and photo', 0), ('Independence', 'Who funds this', 0), ('Contact', 'Email', 0)]),
 ]

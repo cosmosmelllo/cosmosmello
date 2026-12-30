@@ -8,7 +8,7 @@ The build stops with a list of problems if any check fails.
 """
 import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', x) for x in ('', 'database')]
-import mapsvg, project_page, read_sheet, scenes, threads, worldmap
+import mapsvg, project_page, read_sheet, scenes, shapes, worldmap
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -434,12 +434,12 @@ for p in order:
     items.append({'id': p['id'], 'at': points[0] if points else lines[0][len(lines[0]) // 2], 'hosts': host, 'partners': [c for c in ids(p['countries']) if c not in host]})
     caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{e(p.get("tagline") or route(p))}</p></li>'
 
-# Three kinds of projects, explained
-cards = ''.join(f'<li data-k="{kind}"><a href="/projects/#{kind}" style="background:{back};color:{ink}"><span><b>{title}</b><small>{text}</small></span>{draw()}</a></li>' for kind, title, text, back, ink, draw in scenes.CARDS)
-
-KINDS = [('Transport', 'Ports, roads, railways'), ('Energy', 'Energy'), ('Mining', 'Mines')]
+# The countries in the most projects, and three kinds of projects, explained
+KINDS = [('Transport', 'transport'), ('Energy', 'energy'), ('Mining', 'mining')]
 shown = [p for p in live if ids(p['sector'])[0] in dict(KINDS)]
-picture = threads.draw([(n, ids(p['sector'])[0]) for p in shown for n, _ in record(p)['countries']], KINDS)
+links = [(n, ids(p['sector'])[0]) for p in shown for n, _ in record(p)['countries']]
+picture = shapes.draw(links, KINDS, {n: c for c, n in COUNTRIES.items()})
+cards = ''.join(f'<li data-k="{kind}"><a href="/projects/#{kind}" style="background:{back};color:{ink}"><span><b>{title}</b><small>{text}</small>{shapes.bars(links, kind.capitalize())}</span>{draw()}</a></li>' for kind, title, text, back, ink, draw in scenes.CARDS)
 
 home = f'''
 <section class="hero world" id="map"><div class="wrap">
@@ -452,7 +452,7 @@ home = f'''
 <ul class="posters">{cards}</ul>
 <div class="browse"><a class="btn" href="/projects/">See all projects</a>{'<span class="muted">Example data for now. It changes as real projects are added.</span>' if PROTOTYPE else ''}</div></div></section>
 <section class="sec plain" id="about"><div class="wrap"><div><h2>Every fact has a source.</h2><p>When we can’t find one, we say so. If you have it, tell us.</p></div><div class="browse"><a class="btn" href="{source_link()}">Send a source</a><a class="btn line" href="/about/">How it works</a></div></div></section>
-{worldmap.SCRIPT}{threads.SCRIPT}'''
+{worldmap.SCRIPT}'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
 
 # Timeline: partnerships that could lead to projects, and the ones that did

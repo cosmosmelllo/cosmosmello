@@ -10,7 +10,7 @@ Record: name, sector, status, summary, place, host (country code, or a list when
   countries [(name, roles)], missing_roles, builder, builder_facts {Role, Country, Type, Legal name},
   owners [((name, kind), (controller, kind) or None, share)], owners_note, company (False: held directly),
   operator, concession, authorities [(name, public or private, power)], total_label, total_kind,
-  total (number, millions of US dollars), funders [(name, amount in millions, kind, paid, country)], money_note,
+  total (number), funders [(name, amount or None, kind, paid, country)], fmt (writes an amount as words), money_note,
   sources [html], record, checked
 """
 import math
@@ -162,7 +162,7 @@ def missing(d):
         return []
     gaps = [word for key, word in (('builder', 'build company'), ('owners', 'owners'), ('operator', 'operator'),
                                    ('authorities', 'authorities'), ('total', 'total cost')) if not d.get(key)]
-    known = sum(x[1] for x in d.get('funders', []))
+    known = sum(x[1] or 0 for x in d.get('funders', []))
     if not known or (d.get('total') or 0) > known:
         gaps.append('funders')
     return gaps
@@ -175,7 +175,7 @@ def _million(a):
 def _view(kind, parts, hidden=False):
     """One way of reading the money: a bar and its list. parts: (percent, name, line, line, width, color)."""
     bar = ''.join(f'<i class="pp-c{c}" style="flex-grow:{w:.1f}"></i>' for *_, w, c in parts)
-    cols = ''.join(f'<li><i class="pp-c{c}" aria-hidden="true"></i><p class="pp-pct">{p}</p><p class="pp-who">{n}</p><p class="pp-amt">{"<br>".join(x for x in (a, b) if x)}</p></li>'
+    cols = ''.join(f'<li><i class="pp-c{c}" aria-hidden="true"></i>{f'<p class="pp-pct">{p}</p>' if p else ""}<p class="pp-who">{n}</p><p class="pp-amt">{"<br>".join(x for x in (a, b) if x)}</p></li>'
                    for p, n, a, b, _, c in parts)
     return f'<div class="pp-view" data-view="{kind}"><div class="pp-bar" aria-hidden="true">{bar}</div><ul>{cols}</ul></div>'
 
@@ -189,25 +189,27 @@ def _money(d):
         by_country = [('0%', 'Country', 'US$0', 'Funder name', 25, str(i)) for i in range(3)] + [lost]
         by_funder = [('0%', 'Funder name', 'US$0, type', 'US$0 paid so far', 25, str(i)) for i in range(3)] + [lost]
     else:
+        fmt = d.get('fmt', _million)
+        known, unknown = [x for x in funders if x[1]], [x for x in funders if not x[1]]
+
         def pct(a):
             return '' if not total else '100%' if a == total else f'{a / total * 100:.1f}%'
-        by_funder = [(pct(a), n, f'{_million(a)} {k}', paid, a, str(i % 6)) for i, (n, a, k, paid, _) in enumerate(funders)]
+        by_funder = [(pct(a), n, f'{fmt(a)} {k}', paid, a, str(i % 6)) for i, (n, a, k, paid, _) in enumerate(known)]
         groups = {}
-        for n, a, _, _, c in funders:
+        for n, a, _, _, c in known:
             groups.setdefault(c, []).append((n, a))
         ranked = sorted(groups.items(), key=lambda g: -sum(a for _, a in g[1]))
-        by_country = [(pct(sum(a for _, a in g)), c, _million(sum(a for _, a in g)), ', '.join(n for n, _ in g), sum(a for _, a in g), str(i % 6))
+        by_country = [(pct(sum(a for _, a in g)), c, fmt(sum(a for _, a in g)), ', '.join(n for n, _ in g), sum(a for _, a in g), str(i % 6))
                       for i, (c, g) in enumerate(ranked)]
-        left = (total or 0) - sum(f[1] for f in funders)
-        if left > 0:
-            lost = (pct(left), 'Not found', _million(left), '', left, 'nf')
-            by_funder.append(lost)
-            by_country.append(lost)
-    if by_funder:
-        views = _view('country', by_country) + _view('funder', by_funder)
-        toggle = '<div class="pp-toggle" role="group" aria-label="Show the money by" hidden><button type="button" data-show="country">Country</button><button type="button" data-show="funder">Funder</button></div>'
-    else:
-        views, toggle = '', ''
+        left = (total or 0) - sum(x[1] for x in known)
+        if left > 0 or not total:  # what we could not trace, naming the funders whose amount is unknown
+            amount = fmt(left) if left > 0 else 'Amount not found'
+            also = {i: f'Includes {", ".join(dict.fromkeys(x[i] for x in unknown))}, amount not found' if unknown else '' for i in (0, 4)}
+            width = left if left > 0 else sum(x[1] for x in known) or 1
+            by_funder.append((pct(left) if left > 0 else '', 'Funder not found', amount, also[0], width, 'nf'))
+            by_country.append((pct(left) if left > 0 else '', 'Country not found', amount, also[4], width, 'nf'))
+    views = _view('country', by_country) + _view('funder', by_funder)
+    toggle = '<div class="pp-toggle" role="group" aria-label="Show the money by" hidden><button type="button" data-show="country">Country</button><button type="button" data-show="funder">Funder</button></div>'
     return f'''<section class="pp-money"><h2>Money</h2><p class="pp-total{" pp-none" if label == "Not found" else ""}">{label}</p><p class="pp-kind">{kind}</p>
 {toggle}{views}{note}</section>'''
 
@@ -263,12 +265,12 @@ def render(d):
     facts = {'Role': 'Role in the construction', 'Country': 'Country', 'Type': 'Private or state-owned', 'Legal name': 'Full legal name'}
     if blank or d.get('builder'):
         have = facts if blank else {k: d.get('builder_facts', {}).get(k) for k in facts}
-        build = f'<p class="pp-big">{val("builder", "Company")}</p>{_facts(have.items())}'
+        build = f'<p class="pp-big{" pp-many" if "<span>" in str(d.get("builder")) else ""}">{val("builder", "Company")}</p>{_facts(have.items())}'
     else:
         text = d.get('builder_none') or 'The sources we checked don’t name the company building it.'
         build = f'<p class="pp-big pp-mute">Not found</p><p class="pp-mute pp-ask">{text}</p>'
     sample = [(('Owner name', 'Type, country'), ('organization name', ''), '0%')] * 2
-    owners = ''.join('<li><b>{}</b><div><p>{}</p><span>{}{}</span></div></li>'.format(sh or '–', a[0], a[1], f'<br>Controlled by {b[0]}' if b else '')
+    owners = ''.join('<li>{}<div><p>{}</p><span>{}{}</span></div></li>'.format(f'<b>{sh}</b>' if sh else '<span class="pp-share">Share not found</span>', a[0], a[1], f'<br>Controlled by {b[0]}' if b else '')
                      for a, b, sh in (sample if blank else d.get('owners', []))) or f'<li><p>{NOT_FOUND}</p></li>'
     if d.get('company') is False:
         held = '<p class="pp-none">No separate company</p><span>The owners hold the project directly</span>'

@@ -8,7 +8,7 @@ An open, sourced repository of the projects that connect the Americas to the wor
 
 ## How it works
 
-1. The data lives in a Google Sheet with six tabs: Projects, Timeline, Policies, Agreements, Actors, Sources.
+1. The data lives in a Google Sheet with seven tabs: Projects, Funding, Timeline, Policies, Agreements, Actors, Sources.
 2. Approved rows are exported to `data/*.csv`.
 3. `python3 build.py` checks the data and builds the site into `public/`. It stops if a required field is empty, an id is unknown, or a link is broken.
 4. Vercel serves `public/`.

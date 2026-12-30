@@ -22,7 +22,7 @@ COUNTRIES = {'AR': 'Argentina', 'BR': 'Brazil', 'CA': 'Canada', 'CL': 'Chile', '
              'BS': 'The Bahamas', 'DO': 'Dominican Republic', 'SR': 'Suriname', 'SV': 'El Salvador', 'GY': 'Guyana', 'PA': 'Panama',
              # outside the Americas: funders, owners and partners
              'AU': 'Australia', 'CN': 'China', 'ES': 'Spain', 'FR': 'France', 'GB': 'United Kingdom', 'JP': 'Japan',
-             'KR': 'South Korea', 'MY': 'Malaysia', 'NO': 'Norway', 'PT': 'Portugal', 'RU': 'Russia', 'TR': 'Turkey'}
+             'KR': 'South Korea', 'BM': 'Bermuda', 'CH': 'Switzerland', 'MY': 'Malaysia', 'NO': 'Norway', 'PT': 'Portugal', 'RU': 'Russia', 'TR': 'Turkey'}
 SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Digital': 'violet', 'Finance': 'canopy',
            'Water': 'water', 'Public works': 'works'}
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
@@ -36,6 +36,7 @@ REQUIRED = {
     'policies': ['id', 'name', 'country', 'type', 'status', 'date', 'projects', 'sources'],
     'agreements': ['id', 'date', 'name', 'countries', 'kind', 'promised', 'named', 'sources', 'publish'],
     'actors': ['id', 'name', 'type', 'country'],
+    'funding': ['project', 'funders', 'amount', 'kind', 'paid', 'sources'],
     'sources': ['id', 'title', 'publisher', 'date', 'url', 'type', 'language'],
 }
 
@@ -60,7 +61,7 @@ for tab, req in REQUIRED.items():
         for f in req:
             if not row.get(f):
                 errors.append(f'{tab} row {i} ({row.get("id") or "no id"}): "{f}" is empty')
-        if row.get('id') in seen:
+        if 'id' in row and row['id'] in seen:
             errors.append(f'{tab} row {i}: id "{row["id"]}" is used twice')
         seen.add(row.get('id'))
 P = {r['id']: r for r in D['projects']}
@@ -106,6 +107,11 @@ for r in D['agreements']:
         errors.append(f'agreements {r["id"]}: a linked project needs an outcome and an outcome_date')
     if not re.fullmatch(r'\d{4}-\d{2}(-\d{2})?', r['date']):
         errors.append(f'agreements {r["id"]}: date "{r["date"]}" must be year-month-day or year-month')
+for r in D['funding']:
+    if r['project'] not in P or any(x not in A for x in ids(r['funders'])) or any(x not in S for x in ids(r['sources'])):
+        errors.append(f'funding {r["project"]}: unknown project, funder or source')
+    elif P[r['project']]['value'] and sum(float(x['amount']) for x in D['funding'] if x['project'] == r['project']) > float(P[r['project']]['value']):
+        errors.append(f'funding {r["project"]}: the funders add up to more than the project costs')
 for r in D['sources']:
     if not r['url'].startswith('https://'):
         errors.append(f'sources {r["id"]}: url must start with https://')
@@ -137,7 +143,7 @@ def money(amount, currency):
     v = float(amount)
     sym = {'USD': 'US$', 'BRL': 'R$', 'CAD': 'C$'}.get(currency, currency + ' ')
     if v >= 1e9:
-        return f'{sym}{v / 1e9:.1f} billion'.replace('.0 ', ' ')
+        return f'{sym}{v / 1e9:.3f}'.rstrip('0').rstrip('.') + ' billion'
     if v >= 1e6:
         return f'{sym}{v / 1e6:.0f} million'
     return f'{sym}{v:,.0f}'
@@ -385,44 +391,45 @@ projects = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h
 {FILTER_JS}'''
 page('/projects/', 'Projects · cosmosmello', projects, active='projects')
 
-# Project pages
-for p in live:
-    pevents = [ev for ev in events if ev['project'] == p['id']]
-    ppol = [r for r in policies if p['id'] in ids(r['projects'])]
-    used = []
-    for s in ids(p['sources']) + [s for ev in pevents for s in ids(ev['sources'])] + [s for r in ppol for s in ids(r['sources'])]:
-        if s not in used:
-            used.append(s)
-    def actor_list(field):
-        return ''.join(f'<p>{e(A[x]["name"])}</p>' for x in ids(p.get(field, ''))) or '<p class="pp-mute">Not found</p>'
-    assert hosts(p), f'{p["id"]}: no host country for the map'
-    came = [r for r in D['agreements'] if p['id'] in ids(r['projects']) and (PREVIEW or r['publish'] == 'yes') and SHOW_TIMELINE]
-    came_html = f'<p>Came from {", ".join(f"<a href=\'/timeline/#{r["id"]}\'>{e(r["name"])}</a>, {r["date"][:4]}" for r in came)}.</p>' if came else ''
-    usd = f'<p class="pp-kind">About {e(money(p["value_usd"], "USD"))}</p>' if p['currency'] != 'USD' and p['value_usd'] else ''
-    figure = e(money(p['value'], p['currency'])) if p['value'] else 'Not found'
-    kind = e(p['value_kind']) if p['value'] else 'No sourced figure yet'
+# Project pages: every one is the standard page in tools/project_page.py, section by section
+def named(codes):
+    """Country names from codes; banks owned by many countries say International."""
+    return ' and '.join(COUNTRIES.get(c, c) for c in ids(codes))
+
+
+def record(p):
+    """Turns a project's rows into the record that the standard page shows. What the data lacks stays out, and shows as Not found."""
+    who = lambda field: [A[x] for x in ids(p.get(field, ''))]
+    owners, builders, funders = who('owners'), who('builders'), who('funders')
     points, lines = places(p)
-    where = project_page._map({'name': e(p['name']), 'host': hosts(p), 'at': points, 'route': lines})
-    pol_html = ''.join(f'<li><b>{e(r["name"])}</b>, {e(COUNTRIES.get(r["country"], r["country"]))}. {e(r["status"])} since {e(fdate(r["date"]))}<p class="src">Source: {src_links(r["sources"])}</p></li>' for r in ppol) or '<li class="pp-mute">None recorded yet.</li>'
-    src_html = ''.join(f'<li id="{s}"><a href="{e(S[s]["url"])}" rel="noopener">{e(S[s]["title"])}</a>. {e(S[s]["publisher"])}, {e(fdate(S[s]["date"]))}. <span class="tag">{e(S[s]["type"])}</span>{" <a href=\"" + e(S[s]["archive_url"]) + "\">Saved copy</a>" if S[s]["archive_url"] else ""}</li>' for s in used)
-    body = f'''<section class="pp-hero"><div class="wrap">
-<div class="pp-text"><p class="pp-eyebrow">{subsector(p)}, {e(p["status"].lower())}</p><h1>{e(p["name"])}</h1>
-<p class="pp-lead">{e(p.get("tagline") or "")}</p></div>
-<div class="pp-where">{where}<p><b>{e(p["location"])}.</b> Approximate {"route" if lines else "position"}.</p></div>
-</div></section>
-<div class="wrap pp-body">
-{progress(p["status"], p.get("unofficial", ""))}
-<p class="pp-small">Last checked {e(fdate(p["last_checked"]))}</p>
-<section class="pp-sec" id="summary"><h2>Summary</h2><p class="pp-sum">{e(p["summary"])}</p>{came_html}<p class="src">Sources: {src_links(p["sources"])}</p></section>
-<section class="pp-sec"><h2>Countries</h2><ul class="pp-countries">{"".join(f"<li><p>{e(c)}</p></li>" for c in country_names(p["countries"]))}</ul></section>
-<section class="pp-sec" id="actors"><h2>Actors</h2><div class="pp-three"><div><h3>Owners</h3>{actor_list("owners")}</div><div><h3>Builders</h3>{actor_list("builders")}</div><div><h3>Funders</h3>{actor_list("funders")}</div></div></section>
-<section class="pp-money" id="money"><h2>Money</h2><p class="pp-total{"" if p["value"] else " pp-none"}">{figure}</p><p class="pp-kind">{kind}</p>{usd}</section>
-<section class="pp-sec" id="timeline"><h2>Timeline</h2>{event_list(pevents, show_project=False)}</section>
-<section class="pp-sec" id="policies"><h2>Policies</h2><ul class="pp-list">{pol_html}</ul></section>
-<section class="pp-sec" id="sources"><h2>Sources</h2><ol class="pp-sources">{src_html}</ol></section>
-</div>'''
-    page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects', about=p['name'],
-         gaps=[word for key, word in (('builders', 'build company'), ('owners', 'owners'), ('value', 'total cost'), ('funders', 'funders')) if not p[key]])
+    host = hosts(p)
+    in_country = lambda c, group: any(c in ids(x['country']) for x in group)
+    roles = lambda c: ', '.join(w for w, yes in (('host', c in host), ('owner', in_country(c, owners)), ('builder', in_country(c, builders)), ('funder', in_country(c, funders))) if yes)
+    rows = [r for r in D['funding'] if r['project'] == p['id']]
+    counted = {x for r in rows for x in ids(r['funders'])}
+    money_rows = [(', '.join(e(A[x]['name']) for x in ids(r['funders'])), float(r['amount']), e(r['kind']), e(r['paid']),
+                   e(' and '.join(dict.fromkeys(named(A[x]['country']) for x in ids(r['funders']))))) for r in rows]
+    money_rows += [(e(x['name']), None, '', '', e(named(x['country']))) for x in funders if x['id'] not in counted]
+    used = list(dict.fromkeys(ids(p['sources']) + [x for r in rows for x in ids(r['sources'])]))
+    d = dict(name=e(p['name']), sector=subsector(p), status=p['status'], summary=e(p['summary']), place=e(p['location']), host=host, at=points, route=lines,
+             confirmed=e(fdate(p['last_checked'])), checked=e(fdate(p['last_checked'])), record=p['id'],
+             countries=[(e(COUNTRIES[c]), (roles(c) or 'role not found').capitalize()) for c in ids(p['countries'])],
+             owners=[((e(x['name']), e(f'{x["type"]}, {named(x["country"])}')), None, None) for x in owners],
+             funders=money_rows, fmt=lambda a: money(a, p['currency']),
+             sources=[f'<a href="{e(S[x]["url"])}" rel="noopener">{e(S[x]["title"])}</a>. {e(S[x]["publisher"])}, {e(fdate(S[x]["date"]))}. <span class="pp-tag">{e(S[x]["type"])}</span>' for x in used])
+    if builders:
+        d['builder'] = '<br>'.join(e(x['name']) for x in builders) if len(builders) == 1 else ''.join(f'<span>{e(x["name"])}</span>' for x in builders)
+        d['builder_facts'] = {'Country': e(', '.join(dict.fromkeys(named(x['country']) for x in builders))), 'Type': e(', '.join(dict.fromkeys(x['type'] for x in builders)))}
+    if p['value']:
+        d['total'], d['total_label'], d['total_kind'] = float(p['value']), e(money(p['value'], p['currency'])), e(p['value_kind'])
+        if p['currency'] != 'USD' and p['value_usd']:
+            d['total_kind'] += f'<br>About {e(money(p["value_usd"], "USD"))}'
+    return d
+
+
+for p in live:
+    d = record(p)
+    page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', project_page.render(d), desc=p['summary'][:155], active='projects', about=p['name'], gaps=project_page.missing(d))
 
 # Timeline: partnerships that could lead to projects, and the ones that did
 agreements = sorted([r for r in D['agreements'] if PREVIEW or r['publish'] == 'yes'], key=lambda r: r['date'], reverse=True)

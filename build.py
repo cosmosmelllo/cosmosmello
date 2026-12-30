@@ -434,13 +434,8 @@ for p in order:
     items.append({'id': p['id'], 'at': points[0] if points else lines[0][len(lines[0]) // 2], 'hosts': host, 'partners': [c for c in ids(p['countries']) if c not in host]})
     caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{e(p.get("tagline") or route(p))}</p></li>'
 
-# Six real projects as posters, and the kinds of projects
-kinds = ''.join(f'<a class="chip" href="/projects/#{k.lower().replace(" ", "-")}">{t}</a>' for k, t in scenes.KINDS.items() if any(k in ids(p['sector']) for p in live))
-posters = ''
-for i, (size, where, back, ink, draw) in scenes.POSTERS.items():
-    if i in LIVE:
-        art = draw(places(P[i])[0][0]) if draw is scenes._humboldt else draw()
-        posters += f'<li class="{size} {where}"><a href="/projects/{i}/" style="background:{back};color:{ink}">{art}<span><b>{e(P[i]["tagline"])}</b><small>{e(P[i]["name"])}</small></span></a></li>'
+# Three kinds of projects, explained
+cards = ''.join(f'<li><a href="/projects/#{kind}" style="background:{back};color:{ink}"><span><b>{title}</b><small>{text}</small></span>{draw()}</a></li>' for kind, title, text, back, ink, draw in scenes.CARDS)
 
 home = f'''
 <section class="hero world" id="map"><div class="wrap">
@@ -449,8 +444,8 @@ home = f'''
 <div class="wm-side">{worldmap.draw(items)}
 <div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div></div></section>
 <section class="sec" id="projects"><div class="wrap"><h2>What are they building?</h2>
-<ul class="posters">{posters}</ul>
-<div class="browse"><a class="btn" href="/projects/">See all projects</a>{kinds}</div></div></section>
+<ul class="posters">{cards}</ul>
+<div class="browse"><a class="btn" href="/projects/">See all projects</a></div></div></section>
 <section class="sec plain" id="about"><div class="wrap"><div><h2>Every fact has a source.</h2><p>When we can’t find one, we say so. If you have it, tell us.</p></div><div class="browse"><a class="btn" href="{source_link()}">Send a source</a><a class="btn line" href="/about/">How it works</a></div></div></section>
 {worldmap.SCRIPT}'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)

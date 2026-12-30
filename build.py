@@ -7,8 +7,8 @@ Usage:
 The build stops with a list of problems if any check fails.
 """
 import csv, html, os, re, shutil, sys, datetime, unicodedata
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
-import mapsvg, project_page, worldmap
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', x) for x in ('', 'database')]
+import mapsvg, project_page, read_sheet, worldmap
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -121,6 +121,27 @@ for r in D['sources']:
         errors.append(f'sources {r["id"]}: url must start with https://')
     if not r.get('archive_url'):
         warnings.append(f'sources {r["id"]}: no archived copy yet')
+# Researched projects come from the new database and replace the prototype's rows
+DB = read_sheet.load_csv(os.path.join(ROOT, 'data', 'database'))
+DB['codes'] = {v: k for k, v in COUNTRIES.items()}
+DBP = {r['id']: r for r in DB['Projects']}
+for r in DB['Projects']:
+    if r['id'] not in P:
+        errors.append(f'database {r["id"]}: also needs a row in projects.csv')
+        continue
+    P[r['id']].update(name=r['name'], summary=r.get('summary', ''), status=r['status'], location=r['place'], last_checked=r['last_checked'], currency=r.get('currency', ''),
+                      value=str(r.get('total_cost', '')), value_usd='', value_kind=r.get('cost_describes', '').split('. ')[0])
+org, src = {r['id'] for r in DB['Organizations']}, {r['id'] for r in DB['Sources'] if r.get('date') and r.get('url', '').startswith('https://')}
+for t in ('Projects', 'Organizations', 'Roles', 'Money'):
+    for r in DB[t]:
+        name = f'database {t} {r.get("id") or r["project"]}'
+        errors += [f'{name}: {k} "{v}" is not in Sources, or has no date or link' for k, v in r.items() if (k == 'source' or k.endswith('_source')) and v not in src]
+        errors += [f'{name}: organization "{x}" is unknown' for k in ('organization', 'funder', 'controlled_by', 'stopped_by') for x in ids(r.get(k, '')) if x not in org]
+        if 'project' in r and (r['project'] not in DBP or not r.get('source')):
+            errors.append(f'{name}: unknown project, or no source')
+for r in DB['Projects']:
+    if r.get('total_cost') and sum(m.get('amount', 0) for m in DB['Money'] if m['project'] == r['id']) > r['total_cost']:
+        errors.append(f'database {r["id"]}: the funders add up to more than the total')
 if errors:
     print('BUILD STOPPED. Fix these rows, then publish again:\n- ' + '\n- '.join(errors))
     sys.exit(1)
@@ -366,6 +387,8 @@ def named(codes):
 
 def record(p):
     """Turns a project's rows into the record that the standard page shows. What the data lacks stays out, and shows as Not found."""
+    if p['id'] in DBP:
+        return read_sheet.record(DB, DBP[p['id']])
     who = lambda field: [A[x] for x in ids(p.get(field, ''))]
     owners, builders, funders = who('owners'), who('builders'), who('funders')
     points, lines = places(p)

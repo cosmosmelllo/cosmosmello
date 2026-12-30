@@ -31,23 +31,10 @@
 <p class="pp-small pp-gap"></p></section>
 <section class="pp-sec"><h2>Authorities</h2><table class="pp-table pp-auth"><thead><tr><th scope="col">Organization</th><th scope="col">Power over the project</th></tr></thead><tbody><tr><th scope="row"><span class="pp-mute">Not found</span></th><td></td></tr></tbody></table></section>
 <section class="pp-money"><h2>Money</h2><p class="pp-total">US$2 billion</p><p class="pp-kind">Both contracts together, approximate</p>
-<div class="pp-toggle" role="group" aria-label="Show the money by" hidden><button type="button" data-show="country">Country</button><button type="button" data-show="funder">Funder</button></div><div class="pp-view" data-view="country"><div class="pp-bar" aria-hidden="true"><i class="pp-cnf" style="flex-grow:2000000000.0"></i></div><ul><li><i class="pp-cnf" aria-hidden="true"></i><p class="pp-pct">100%</p><p class="pp-who">Country not found</p><p class="pp-amt">US$2 billion<br>Includes China, Russia, amount not found</p></li></ul></div><div class="pp-view" data-view="funder"><div class="pp-bar" aria-hidden="true"><i class="pp-cnf" style="flex-grow:2000000000.0"></i></div><ul><li><i class="pp-cnf" aria-hidden="true"></i><p class="pp-pct">100%</p><p class="pp-who">Funder not found</p><p class="pp-amt">US$2 billion<br>Includes CBC consortium, Uranium One Group, amount not found</p></li></ul></div></section>
+<div class="pp-bar" aria-hidden="true"><i class="pp-cnf" style="flex-grow:2000000000.0"></i></div><ul><li><div class="pp-who"><i class="pp-cnf" aria-hidden="true"></i><h3>Not confirmed</h3><strong>US$2 billion</strong></div><p>Includes money from CBC consortium and Uranium One Group, amount not found</p></li></ul></section>
 <section class="pp-sec"><h2>Sources</h2><ol class="pp-sources"><li><a href="https://www.industrialinfo.com/iirenergy/industry-news/article/court-halts-chinese-and-russian-lithium-projects-in-bolivia--342637" rel="noopener">Court Halts Chinese and Russian Lithium Projects in Bolivia</a>. Industrial Info Resources, 5 Jun 2025. <span class="pp-tag">News</span></li><li><a href="https://discoveryalert.com/education/bolivia-mining-indigenous-consultation-fpic/" rel="noopener">Bolivia Mining and Indigenous Consultation: What Investors Face</a>. Discovery Alert, 30 Nov 2026. <span class="pp-tag">News</span></li><li><a href="https://discoveryalert.com/analysis/bolivia-lithium-state-ownership-supply-october-2026/" rel="noopener">Why Bolivia’s Lithium State Ownership Hasn’t Produced Supply</a>. Discovery Alert, 21 Oct 2026. <span class="pp-tag">News</span></li></ol></section>
 <p class="pp-small pp-record">Record uyuni-lithium. Last checked 23 Dec 2026.</p>
 </div>
-<script>
-document.querySelectorAll('.pp-money').forEach(function (m) {
-  var t = m.querySelector('.pp-toggle');
-  if (!t) return;
-  function show(v) {
-    m.querySelectorAll('.pp-view').forEach(function (e) { e.hidden = e.dataset.view !== v; });
-    t.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.show === v); });
-  }
-  t.hidden = false;
-  t.addEventListener('click', function (e) { if (e.target.dataset.show) show(e.target.dataset.show); });
-  show('country');
-});
-</script>
 </main>
 <aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="mailto:mikaelmello.p@gmail.com?subject=Source%20for%20Uyuni%20Lithium%20Plants&amp;body=Project%3A%20Uyuni%20Lithium%20Plants%0D%0AStill%20missing%3A%20operator%2C%20authorities%2C%20funders%0D%0AWhat%20I%20found%3A%0D%0A%0D%0ALink%20to%20the%20source%3A%0D%0A">Send a source</a></div></aside>
 <footer class="foot"><div class="wrap">

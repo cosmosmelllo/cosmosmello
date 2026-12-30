@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../../tools'))
 import project_page
 
-VERSION, DATE = '0.9', '30 December 2026'
+VERSION, DATE = '0.10', '30 December 2026'
 FONT = base64.b64encode(open(os.path.join(HERE, 'schibsted-grotesk-latin-wght-normal.woff2'), 'rb').read()).decode()
 SUN = '<svg viewBox="0 0 40 24" width="44" height="26" class="sun"><clipPath id="s"><rect width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#s)"/><path d="M2 18H38" stroke="#fff" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'
 
@@ -107,8 +107,8 @@ OUT = [
     ('About', '/about', [('Methodology', 'Rules, definitions', 0), ('About Mikael', 'Bio and photo', 0), ('Independence', 'Who funds this', 0), ('Contact', 'Email', 0)]),
 ]
 cols = ''.join(f'<div class="col"><p class="big" style="font-size:27px">{n} <span class="s m" style="letter-spacing:0;font-weight:400">{u}</span></p><ul>' + ''.join(f'<li><h3>{a}{W if w else ""}</h3><p>{b}</p></li>' for a, b, w in secs) + '</ul></div>' for n, u, secs in OUT)
-MAP = [('Title and map', 'Name, sector, status, short description, place, position or route'), ('Status', 'Stage, date confirmed, opening year; if stopped: who, when and why'), ('Countries', 'Each country and its role: host, owner, builder, funder, operator'), ('Build company', 'Name, role, country, private or state-owned, full legal name'),
-       ('Owner and operator', 'Owners, shares, who controls them, the company that holds the project, operator, concession'), ('Authorities', 'Each organization, public or private, and what it can approve, change or stop'), ('Money', 'Total cost; each funder, its country, amount, type and how much is paid'), ('Sources', 'Title, publisher, date and kind for every fact')]
+MAP = [('Title and map', 'Name, sector, status, short description, place, position or route'), ('Status', 'Stage, date confirmed, opening year; if stopped: who, when and why'), ('Countries', 'Each country and its role: host, owner, builder, funder, operator'), ('Build company', 'Each company and its job; behind a button, country, type and legal name'),
+       ('Owner and operator', 'Owners, shares, who controls them, the company that holds the project, operator, concession'), ('Authorities', 'Each organization, public or private, and what it can approve, change or stop'), ('Money', 'Total; each funder, its country and amount; behind a button, the type, date and amount of each payment'), ('Sources', 'Title, publisher, date and kind for every fact')]
 page('Site outline', f'3 pages, and one page for every project. {W} marks what is refreshed every week, after you approve it.', f'''
 <style>.w{{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sun);margin-left:8px;vertical-align:1px}}.lead .w{{margin:0 4px 0 0}}
 .col ul{{margin-top:8px}}.col li{{border-top:1px solid var(--rule);padding:6px 0 7px;display:grid;grid-template-columns:1fr;}}.col h3{{font-size:17px;line-height:22px}}.col li p{{font-size:15px;line-height:20px;color:var(--mute)}}</style>
@@ -127,7 +127,7 @@ proj = [(1, 'id', 'autazes-potash'), (1, 'name', 'Autazes Potash Project'), (1, 
         (1, 'summary', 'Two plain sentences'), (0, 'value', 'Amount as reported'), (0, 'currency', 'USD, BRL, CAD…'), (0, 'value_usd', 'On announcement date'), (0, 'value_kind', 'Loan, investment, grant'), (0, 'owners', 'Actor ids'), (0, 'builders', 'Actor ids'),
         (0, 'funders', 'Actor ids'), (0, 'location', 'Place, state, country'), (0, 'map', 'Positions for the map'), (0, 'announced', '2026-02-10'), (1, 'last_checked', 'Date of last review'), (1, 'sources', 'Source ids'), (1, 'publish', 'yes or no')]
 three = ''.join('<dl>' + ''.join(f'<dt class="{"r" if r else ""}">{a}</dt><dd>{b}</dd>' for r, a, b in proj[i:i + 7]) + '</dl>' for i in (0, 7, 14))
-page('Data model', 'Today’s seven tables, used by the prototype. The new database will be built from the project page on page 3. Every row has an id that never changes once published.', f'''
+page('Data model', 'Today’s seven tables, used by the prototype. Serra Verde already comes from the new database; the other 38 projects will follow. Every row has an id that never changes once published.', f'''
 <div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><div><h2>Projects</h2><p class="m">One row for each project. Every other table connects here.</p></div><p class="s m">Bold: always required</p></div><div class="cols" style="grid-template-columns:repeat(3,1fr)">{three}</div></div>
 <div class="cols" style="grid-template-columns:.86fr 1fr .95fr 1.1fr 1fr 1.16fr;gap:24px">
 {fields('Actors', 'Projects name them', [(1, 'id', 'dfc'), (1, 'name', 'Official name'), (1, 'type', 'Its kind'), (1, 'country', 'Country code'), (0, 'website', 'Official site')])}

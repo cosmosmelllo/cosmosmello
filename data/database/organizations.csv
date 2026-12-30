@@ -1,0 +1,27 @@
+id,name,legal_name,kind,ownership,registered_in,controlled_by,controlling_country,control_confirmed,website,source
+usa-rare-earth,USA Rare Earth,"USA Rare Earth, Inc.",Company,Private,United States,,,,https://www.usare.com,s-0001
+middlebury-merger-sub,Middlebury Merger Sub,Middlebury Merger Sub Ltd.,Company,Private,British Virgin Islands,merger-sub-ii,,,,s-0009
+serra-verde-pesquisa,Serra Verde,Serra Verde Pesquisa e Mineração Ltda.,Company,Private,Brazil,serra-verde-mining-llc,,,https://svpm.com.br,s-0043
+dfc,US International Development Finance Corporation (DFC),U.S. International Development Finance Corporation,Development bank,State-owned,United States,,,,https://www.dfc.gov,s-0001
+semad-goias,SEMAD Goiás (state environment agency),Secretaria de Meio Ambiente e Desenvolvimento Sustentável do Estado de Goiás,Regulator,State-owned,Brazil,,,,,s-0051
+anm,National Mining Agency (ANM),Agência Nacional de Mineração,Regulator,State-owned,Brazil,,,,https://www.gov.br/anm,s-0040
+cimce,National Council for Critical and Strategic Minerals (CIMCE),Conselho Nacional para Industrialização de Minerais Críticos e Estratégicos,Government,State-owned,Brazil,,,,,s-0004
+cnen,National Nuclear Energy Commission (CNEN),Comissão Nacional de Energia Nuclear,Government,State-owned,Brazil,,,,https://www.gov.br/cnen,s-0053
+mme,Ministry of Mines and Energy (MME),Ministério de Minas e Energia,Government,State-owned,Brazil,,,,https://www.gov.br/mme,s-0040
+rd-mineracao,R&D Mineração,R&D Mineração e Construção Ltda.,Company,Private,Brazil,,,,https://www.redmineracao.com.br,s-0064
+alfa-engenharia,Alfa Engenharia,Alfa Engenharia e Montagens Industriais Ltda.,Company,Private,Brazil,,,,https://www.alfaengenharia.ind.br,s-0019
+vidy,Grupo Vidy,,Company,Private,Brazil,,,,https://vidy.com.br,s-0015
+us-siie,US SIIE,"US SIIE, LLC",Company,Mixed,United States,,,,,s-0032
+denham-capital,Denham Capital,Serra Verde Rare Earths Ltd.,Investor or fund,Private,British Virgin Islands,,United States,yes,https://www.denhamcapital.com,s-0028
+orion-mine-finance,Orion Mine Finance,OMF Fund III (F) Ltd.,Investor or fund,Private,Cayman Islands,,United States,yes,,s-0028
+energy-minerals-group,The Energy & Minerals Group,"EMG Fund V SVRE Holdings, LLC",Investor or fund,Private,United States,,,,https://emgtx.com,s-0031
+vision-blue,Vision Blue Resources,VB (Rare Earths) Limited,Investor or fund,Private,Guernsey,,,,https://www.vision-blue.com,s-0023
+emg-and-vision-blue,"Energy & Minerals Group (US) and Vision Blue (Guernsey), together",,Investor or fund,Private,International,,,,,s-0002
+merger-sub-ii,Merger Sub II,Merger Sub II LLC,Company,Private,United States,usa-rare-earth,,,,s-0032
+parex-engenharia,Parex Engenharia,Parex Engenharia S.A.,Company,Private,Brazil,,,,https://www.parex.com.br,s-0049
+ansn,National Nuclear Safety Authority (ANSN),Autoridade Nacional de Segurança Nuclear,Regulator,State-owned,Brazil,,,,https://www.gov.br/ansn,s-0053
+ibama,Federal environment agency (IBAMA),Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis,Regulator,State-owned,Brazil,,,,https://www.gov.br/ibama,s-0051
+us-department-of-war,US Department of War (Department of Defense),United States Department of War,Government,State-owned,United States,,,,https://www.war.gov,s-0001
+svre-uk,SVRE UK,SVRE UK Limited,Company,Private,United Kingdom,middlebury-merger-sub,,,,s-0046
+serra-verde-mining-llc,Serra Verde Mining,Serra Verde Mining LLC,Company,Private,United States,svre-uk,,,,s-0043
+sv-management-switzerland,SV Management Switzerland,SV Management Switzerland AG,Company,Private,Switzerland,svre-uk,,,,s-0047

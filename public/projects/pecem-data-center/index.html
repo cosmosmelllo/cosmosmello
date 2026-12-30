@@ -31,23 +31,10 @@
 <p class="pp-small pp-gap"></p></section>
 <section class="pp-sec"><h2>Authorities</h2><table class="pp-table pp-auth"><thead><tr><th scope="col">Organization</th><th scope="col">Power over the project</th></tr></thead><tbody><tr><th scope="row"><span class="pp-mute">Not found</span></th><td></td></tr></tbody></table></section>
 <section class="pp-money"><h2>Money</h2><p class="pp-total">R$50 billion</p><p class="pp-kind">Initial investment announced; the total is reported at over R$200 billion</p>
-<div class="pp-toggle" role="group" aria-label="Show the money by" hidden><button type="button" data-show="country">Country</button><button type="button" data-show="funder">Funder</button></div><div class="pp-view" data-view="country"><div class="pp-bar" aria-hidden="true"><i class="pp-cnf" style="flex-grow:50000000000.0"></i></div><ul><li><i class="pp-cnf" aria-hidden="true"></i><p class="pp-pct">100%</p><p class="pp-who">Country not found</p><p class="pp-amt">R$50 billion</p></li></ul></div><div class="pp-view" data-view="funder"><div class="pp-bar" aria-hidden="true"><i class="pp-cnf" style="flex-grow:50000000000.0"></i></div><ul><li><i class="pp-cnf" aria-hidden="true"></i><p class="pp-pct">100%</p><p class="pp-who">Funder not found</p><p class="pp-amt">R$50 billion</p></li></ul></div></section>
+<div class="pp-bar" aria-hidden="true"><i class="pp-cnf" style="flex-grow:50000000000.0"></i></div><ul><li><div class="pp-who"><i class="pp-cnf" aria-hidden="true"></i><h3>Not confirmed</h3><strong>R$50 billion</strong></div><p>Funder and country not found</p></li></ul></section>
 <section class="pp-sec"><h2>Sources</h2><ol class="pp-sources"><li><a href="https://www.abrazpe.org.br/index.php/2026/05/20/omnia-firma-acordo-de-us-2-bi-para-data-center-do-tiktok-no-ce/" rel="noopener">Omnia firma acordo de US$ 2 bi para data center do TikTok no CE</a>. Abrazpe, 20 May 2026. <span class="pp-tag">News</span></li><li><a href="https://mistobrasil.com/2026/06/08/data-center-do-tiktok-no-ceara-sera-concluido-em-2027/" rel="noopener">Data center do TikTok no Ceará será concluído em 2027</a>. Misto Brasil, 8 Jun 2026. <span class="pp-tag">News</span></li><li><a href="https://tekimobile.com/noticia/data-center-tiktok-ceara-pecem" rel="noopener">Data center do TikTok no Ceará: o que é verdade sobre os R$ 200 bi</a>. Tekimobile, 22 Nov 2026. <span class="pp-tag">News</span></li></ol></section>
 <p class="pp-small pp-record">Record pecem-data-center. Last checked 23 Dec 2026.</p>
 </div>
-<script>
-document.querySelectorAll('.pp-money').forEach(function (m) {
-  var t = m.querySelector('.pp-toggle');
-  if (!t) return;
-  function show(v) {
-    m.querySelectorAll('.pp-view').forEach(function (e) { e.hidden = e.dataset.view !== v; });
-    t.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.show === v); });
-  }
-  t.hidden = false;
-  t.addEventListener('click', function (e) { if (e.target.dataset.show) show(e.target.dataset.show); });
-  show('country');
-});
-</script>
 </main>
 <aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="mailto:mikaelmello.p@gmail.com?subject=Source%20for%20Pec%C3%A9m%20Data%20Center&amp;body=Project%3A%20Pec%C3%A9m%20Data%20Center%0D%0AStill%20missing%3A%20operator%2C%20authorities%2C%20funders%0D%0AWhat%20I%20found%3A%0D%0A%0D%0ALink%20to%20the%20source%3A%0D%0A">Send a source</a></div></aside>
 <footer class="foot"><div class="wrap">

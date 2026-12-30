@@ -1,0 +1,11 @@
+project,funder,amount,type,paid_so_far,paid_date,source,payment,dates,payments,now,approved
+serra-verde,dfc,325000000,Loan,325000000,2026-03-05,s-0008,Loan,,,still owed,
+serra-verde,"energy-minerals-group, vision-blue",150000000,Investment,150000000,2022-12-29,s-0002,Shares,,,sold in 2026,
+serra-verde,"energy-minerals-group, vision-blue",120000000,Investment,120000000,2024-10-23,s-0002,Shares,,,sold in 2026,
+serra-verde,orion-mine-finance,30000000,Investment,30000000,2021-10-21,s-0002,Preferred shares,,,repaid,
+serra-verde,orion-mine-finance,20000000,Investment,20000000,2021-10-25,s-0002,Royalty,,,continues,
+serra-verde,orion-mine-finance,20000000,Investment,20000000,2023-09-29,s-0002,Royalty,,,continues,
+serra-verde,orion-mine-finance,40000000,Loan,40000000,,s-0002,Loan,Sep 2023,,repaid,
+serra-verde,orion-mine-finance,40000000,Loan,40000000,,s-0002,Loan,Feb 2024,,repaid,
+serra-verde,denham-capital,27500000,Investment,27500000,2024-09-19,s-0002,Shares,May to Sep 2024,5,sold in 2026,
+serra-verde,denham-capital,,Investment,,,s-0027,,,,,

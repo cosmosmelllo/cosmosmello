@@ -102,7 +102,7 @@ page('Purpose and scope', 'An open, sourced repository of projects that connect 
 
 W = '<i class="w"></i>'
 OUT = [
-    ('Home', '/', [('Header', 'Headline, moving map, four totals', 1), ('One project', 'Four answers and one way to read them', 0), ('Recently updated', '3 newest projects', 1), ('Why check', 'Sources, review, gaps', 0)]),
+    ('Home', '/', [('Header', 'Headline and moving map', 1), ('One project', 'Four answers and one way to read them', 0), ('Recently updated', '3 newest projects', 1), ('Why check', 'Sources, review, gaps', 0)]),
     ('Projects', '/projects', [('Page intro', 'What counts as a project, and a map of them all', 0), ('Filters', 'Sector, status, country', 0), ('Projects list', 'Name, countries, status', 1)]),
     ('About', '/about', [('Methodology', 'Rules, definitions', 0), ('About Mikael', 'Bio and photo', 0), ('Independence', 'Who funds this', 0), ('Contact', 'Email', 0)]),
 ]

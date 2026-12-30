@@ -379,7 +379,7 @@ def record(p):
     money_rows += [(e(x['name']), None, '', '', e(named(x['country']))) for x in funders if x['id'] not in counted]
     used = list(dict.fromkeys(ids(p['sources']) + [x for r in rows for x in ids(r['sources'])]))
     d = dict(name=e(p['name']), sector=subsector(p), status=p['status'], summary=e(p['summary']), place=e(p['location']), host=host, at=points, route=lines,
-             confirmed=e(fdate(p['last_checked'])), checked=e(fdate(p['last_checked'])), record=p['id'], source_ids=used,
+             confirmed=e(fdate(p['last_checked'])), checked=e(fdate(p['last_checked'])), record=p['id'],
              countries=[(e(COUNTRIES[c]), (roles(c) or 'role not found').capitalize()) for c in ids(p['countries'])],
              owners=[((e(x['name']), e(f'{x["type"]}, {named(x["country"])}')), None, None) for x in owners],
              funders=money_rows, fmt=lambda a: money(a, p['currency']),
@@ -428,8 +428,6 @@ for p in order:
     items.append({'id': p['id'], 'at': points[0] if points else lines[0][len(lines[0]) // 2], 'hosts': host, 'partners': [c for c in ids(p['countries']) if c not in host]})
     who = '. '.join(f'<b>{n}</b>: {r[0].lower() + r[1:]}' for n, r in record(p)['countries'])
     caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{who}.</p></li>'
-used_sources = {x for p in live for x in record(p)['source_ids']}
-stats = [(len(live), 'projects'), (len({c for p in live for c in ids(p['countries'])}), 'countries'), (sum(p['status'] == 'Under construction' for p in live), 'being built'), (len(used_sources), 'sources')]
 
 # The worked example
 ex = D['home'][0]
@@ -447,8 +445,7 @@ home = f'''
 <div class="hero-text"><h1>The projects that connect the Americas to the world.</h1>
 <p class="lead">Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.</p></div>
 <div class="wm-side">{worldmap.draw(items)}
-<div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div>
-<dl class="stats">{"".join(f"<div><dt>{t}</dt><dd>{n}</dd></div>" for n, t in stats)}</dl></div></section>
+<div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div></div></section>
 <section class="sec" id="example"><div class="wrap"><h2>What one project can tell you</h2>
 <div class="ex"><div class="ex-map">{project_page._map({"name": xr["name"], "host": xr["host"], "at": xr["at"], "route": xr["route"]})}<h3>{xr["name"]}</h3><p>{e(xp["tagline"])}. {xr["place"]}.</p></div>
 <dl class="ex-qa">{qa}</dl></div>

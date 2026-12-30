@@ -135,10 +135,10 @@ def money(amount, currency):
     v = float(amount)
     sym = {'USD': 'US$', 'BRL': 'R$', 'CAD': 'C$'}.get(currency, currency + ' ')
     if v >= 1e9:
-        return f'{sym} {v / 1e9:.1f} billion'.replace('.0 ', ' ')
+        return f'{sym}{v / 1e9:.1f} billion'.replace('.0 ', ' ')
     if v >= 1e6:
-        return f'{sym} {v / 1e6:.0f} million'
-    return f'{sym} {v:,.0f}'
+        return f'{sym}{v / 1e6:.0f} million'
+    return f'{sym}{v:,.0f}'
 
 
 def fdate(d):
@@ -161,12 +161,6 @@ def elapsed(a, b):
     return ', '.join(f'{n} {w}' + ('' if n == 1 else 's') for n, w in parts if n)
 
 
-def sector_label(sector):
-    infra = [x.lower() for x in ids(sector) if x in GROUPS['Infrastructure']]
-    rest = [x for x in ids(sector) if x not in GROUPS['Infrastructure']]
-    return e(' · '.join(([f'Infrastructure ({", ".join(infra)})'] if infra else []) + rest))
-
-
 def az(p):
     return unicodedata.normalize('NFD', p['name']).encode('ascii', 'ignore').decode().lower()
 
@@ -184,7 +178,7 @@ def progress(st, unofficial=''):
         return f'<p class="prog-off">{status_dot(st)}</p>'
     n = steps.index(st)
     lis = ''.join(f'<li class="{"done" if i <= n else ""}{" now" if i == n else ""}"{" aria-current=\'step\'" if i == n else ""}>{x}</li>' for i, x in enumerate(steps))
-    return f'<ol class="prog st-{st.lower().replace(" ", "-")}" aria-label="Status: {e(st)}">{lis}</ol>'
+    return f'<ol class="pp-steps st-{st.lower().replace(" ", "-")}" aria-label="Status: {e(st)}">{lis}</ol>'
 
 
 def src_links(sids):
@@ -196,7 +190,7 @@ def src_links(sids):
 
 
 SUN_MARK = '''<svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true" class="mark"><clipPath id="m{c}"><rect x="0" y="0" width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#m{c})"/><line x1="2" y1="18" x2="38" y2="18" stroke="{c2}" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'''
-HERO = '''<svg viewBox="0 0 380 300" role="img" aria-label="A mustard sun rising over a horizon marked like a chart axis, reflected as coloured bars of different lengths"><defs><clipPath id="sky"><rect x="0" y="0" width="380" height="190"/></clipPath></defs><circle cx="190" cy="190" r="120" fill="#e8c46e" fill-opacity="0.9" clip-path="url(#sky)"/><line x1="0" y1="190" x2="380" y2="190" stroke="#191e1a" stroke-width="1.6"/><path d="M10 190V196 M40 190V196 M70 190V196 M100 190V196 M130 190V196 M160 190V196 M190 190V196 M220 190V196 M250 190V196 M280 190V196 M310 190V196 M340 190V196 M370 190V196" stroke="#191e1a" stroke-width="1.2" stroke-opacity="0.5"/><rect x="75" y="210" width="230" height="6" rx="3" fill="#8cc0d8"/><rect x="105" y="226" width="170" height="6" rx="3" fill="#e8c46e"/><rect x="87.5" y="242" width="205" height="6" rx="3" fill="#eb9575"/><rect x="130" y="258" width="120" height="6" rx="3" fill="#8fd0ae"/><rect x="150" y="274" width="80" height="6" rx="3" fill="#bcaee0"/></svg>'''
+HERO = '''<svg viewBox="0 62 380 224" role="img" aria-label="A mustard sun rising over a horizon marked like a chart axis, reflected as colored bars of different lengths"><defs><clipPath id="sky"><rect x="0" y="0" width="380" height="190"/></clipPath></defs><circle cx="190" cy="190" r="120" fill="#e8c46e" clip-path="url(#sky)"/><line x1="0" y1="190" x2="380" y2="190" stroke="#fff" stroke-width="1.6"/><path d="M10 190V196 M40 190V196 M70 190V196 M100 190V196 M130 190V196 M160 190V196 M190 190V196 M220 190V196 M250 190V196 M280 190V196 M310 190V196 M340 190V196 M370 190V196" stroke="#fff" stroke-width="1.2" stroke-opacity="0.5"/><rect x="75" y="210" width="230" height="6" rx="3" fill="#8cc0d8"/><rect x="105" y="226" width="170" height="6" rx="3" fill="#e8c46e"/><rect x="87.5" y="242" width="205" height="6" rx="3" fill="#eb9575"/><rect x="130" y="258" width="120" height="6" rx="3" fill="#8fd0ae"/><rect x="150" y="274" width="80" height="6" rx="3" fill="#bcaee0"/></svg>'''
 CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com'
 
 
@@ -211,15 +205,12 @@ def tell_band(about='', gaps=()):
     return f'''<aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="{e(href)}">Send a source</a></div></aside>'''
 
 
-def page(path, title, body, desc='An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.', active='', project=False, about='', gaps=()):
-    """project=True: the standard project page design, with its own font and header color.
-    about, gaps: the project's name and what is missing in it, written into the source email."""
+def page(path, title, body, desc='An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.', active='', about='', gaps=()):
+    """about, gaps: the project's name and what is missing in it, written into the source email."""
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
         for key, href, label in [('projects', '/projects/', 'Projects'), ('timeline', '/timeline/', 'Timeline'),
                                  ('about', '/about/', 'About'), ('template', '/template/', 'Template')])
-    fonts = '&family=Schibsted+Grotesk:wght@400;500;600;700' if project else ''
-    extra = '\n<link rel="stylesheet" href="/assets/project.css">' if project else ''
     robots = '\n<meta name="robots" content="noindex">' if active == 'template' else ''
     banner = '<div class="preview">Preview · not yet approved · drafts are shown</div>' if PREVIEW else ''
     full = f'''<!doctype html>
@@ -229,12 +220,11 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500{fonts}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">{extra}{robots}
+<link rel="preload" href="/assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/project.css">{robots}
 </head>
-<body{" class=" + chr(34) + "pp" + chr(34) if project else ""}>
+<body{' class="home"' if path == '/' else ''}>
 {banner}
 <header class="masthead"><div class="wrap head">
 <a class="brand" href="/">{SUN_MARK.format(c='h', c2='#ffffff')}<span>cosmosmello</span></a>
@@ -249,7 +239,7 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
 <nav class="foot-nav" aria-label="Footer"><a href="/projects/">Projects</a><a href="/timeline/">Timeline</a><a href="/about/">About</a><a href="/about/#methodology">Methodology</a><a href="/about/#contact">Contact</a></nav>
 </div>
-<div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data licence: CC BY 4.0 · Version {VERSION}</span></div>
+<div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data license: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>
 </body>
 </html>
@@ -260,14 +250,38 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
         f.write(full)
 
 
+def filter_data(p):
+    return f'data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}"'
+
+
+def subsector(p):
+    return e(', '.join(ids(p['sector'])).capitalize())
+
+
+def places(p):
+    """Positions from the map column: single points, and routes as lists of points."""
+    points, lines = [], []
+    for item in filter(None, (x.strip() for x in p.get('map', '').split(';'))):
+        kind, rest = item.split(' ', 1)
+        line = [tuple(float(n) for n in pair.split()) for pair in rest.split('>')]
+        if kind == 'dot':
+            points += line
+        elif kind == 'route':
+            lines.append(line)
+    return points, lines
+
+
+def hosts(p):
+    """The countries the project is built in: named in the location, or crossed by the route."""
+    land = mapsvg._load()
+    steps = [(a[1] + (b[1] - a[1]) * t / 20, a[0] + (b[0] - a[0]) * t / 20) for ln in places(p)[1] for a, b in zip(ln, ln[1:]) for t in range(21)]
+    return [c for c in ids(p['countries']) if c in mapsvg.ISO and (COUNTRIES[c] in p['location'] or any(project_page._inside(x, y, land[mapsvg.ISO[c]]) for x, y in steps))]
+
+
 def project_rows(rows):
-    out = ''
-    for p in rows:
-        out += f'''<tr data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}">
-<th scope="row"><div class="pcell"><div><a class="ptitle" href="/projects/{p["id"]}/">{e(p["name"])}</a><span class="sub">{e(route(p))}</span></div></div></th>
-<td>{status_dot(p["status"])}</td></tr>'''
-    return f'''<div class="tablewrap"><table class="pt"><thead><tr><th scope="col" style="width:80%">Project</th><th scope="col" style="width:20%">Status</th></tr></thead>
-<tbody>{out}</tbody></table></div>'''
+    out = ''.join(f'''<tr {filter_data(p)}><th scope="row"><a class="ptitle" href="/projects/{p["id"]}/">{e(p["name"])}</a><span class="sub">{e(route(p))}</span></th>
+<td>{subsector(p)}</td><td>{status_dot(p["status"])}</td></tr>''' for p in rows)
+    return f'<table class="pt"><thead><tr><th scope="col">Project</th><th scope="col">Sector</th><th scope="col">Status</th></tr></thead><tbody>{out}</tbody></table>'
 
 
 def event_list(evs, show_project=True):
@@ -277,15 +291,15 @@ def event_list(evs, show_project=True):
     for ev in evs:
         p = P[ev['project']]
         proj = f'<a href="/projects/{p["id"]}/">{e(p["name"])}</a> · ' if show_project else ''
-        out += f'''<li><time datetime="{ev["date"]}">{e(fdate(ev["date"]))}</time><div><p class="etype">{proj}{e(ev["type"])}</p><p>{e(ev["what_happened"])}</p><p class="src">Source: {src_links(ev["sources"])}</p></div></li>'''
-    return f'<ol class="events">{out}</ol>'
+        out += f'''<li><time datetime="{ev["date"]}">{e(fdate(ev["date"]))}</time><div><p><b>{proj}{e(ev["type"])}</b></p><p>{e(ev["what_happened"])}</p><p class="src">Source: {src_links(ev["sources"])}</p></div></li>'''
+    return f'<ol class="pp-list pp-events">{out}</ol>'
 
 
 # ---------------------------------------------------------------- pages
 if os.path.exists(OUT):
     shutil.rmtree(OUT)
 os.makedirs(os.path.join(OUT, 'assets'))
-for name in ('site.css', 'project.css', 'mikael-mello.jpg'):
+for name in ('site.css', 'project.css', 'schibsted-grotesk.woff2', 'mikael-mello.jpg'):
     shutil.copy(os.path.join(ROOT, 'assets', name), os.path.join(OUT, 'assets', name))
 
 latest_date = max([r['last_checked'] for r in live] or [TODAY])
@@ -305,9 +319,9 @@ FILTERS = f'''<div class="chiprow" role="group" aria-label="Filter projects">
 FILTER_JS = f'''<script>
 (function(){{var pick=[],st=document.getElementById('f-status'),co=document.getElementById('f-country'),sub=document.getElementById('infra');
 var list=function(v){{return v?v.split(', '):[]}};
-function run(){{var shown=0;document.querySelectorAll('.pt tbody tr').forEach(function(tr){{
+function run(){{var shown=0;document.querySelectorAll('.pt tbody tr,.pp-dot').forEach(function(tr){{
 var has=list(tr.dataset.sector),ok=(!co.value||list(tr.dataset.countries).indexOf(co.value)>-1)&&(!pick.length||has.some(function(x){{return pick.indexOf(x)>-1}}))&&(!st.value||tr.dataset.status===st.value);
-tr.hidden=!ok;if(ok)shown++;}});document.getElementById('none').hidden=shown>0;
+if(tr.tagName==='TR'){{tr.hidden=!ok;if(ok)shown++;}}else tr.style.display=ok?'':'none';}});document.getElementById('none').hidden=shown>0;
 st.parentNode.classList.toggle('on',!!st.value);co.parentNode.classList.toggle('on',!!co.value);}}
 function mark(row,b){{row.querySelectorAll('button').forEach(function(x){{var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}});}}
 document.querySelectorAll('.chiprow button').forEach(function(b){{b.addEventListener('click',function(){{
@@ -323,7 +337,7 @@ def cards(rows):
     out = ''
     for p in rows:
         fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
-        out += f'''<li class="card" data-countries="{e(p["countries"])}" data-sector="{e(p["sector"])}" data-status="{e(p["status"])}"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
+        out += f'''<li class="card"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
 <p class="ctag">{e(p.get("tagline") or "")}</p>
 <p class="cmeta">{e(route(p))}</p>
 {fig}
@@ -339,10 +353,10 @@ featured = sorted(live, key=lambda p: newest.get(p['id'], ''), reverse=True)[:3]
 browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS)
 
 home = f'''
-<section class="hero compact"><div class="wrap hero-in">
+<section class="hero"><div class="wrap">
 <div class="hero-text"><h1>The projects that connect the Americas to the world.</h1>
 <p class="lead">A repository of projects that reach across borders, and the money behind them.</p></div>
-<figure class="hero-fig">{HERO}</figure></div></section>
+<figure class="hero-sun">{HERO}</figure></div></section>
 <section class="sec tint" id="projects"><div class="wrap">
 <div class="sechead"><h2>Recently updated</h2><span class="muted">Last checked {e(fdate(latest_date))}</span></div>
 {cards(featured)}
@@ -355,9 +369,15 @@ home = f'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
 
 # Projects
-projects = f'''<section class="sec"><div class="wrap">
-<p class="eyebrow violet">Projects</p><h1 class="ph">Projects</h1>
-<p class="lead narrow">Projects that involve a country of the Americas and cross a border, through money, companies or trade. Each one is past the announcement stage and sourced.</p>
+project_page.NAMES.update(COUNTRIES)
+dots = []
+for p in live:
+    points, lines = places(p)
+    dots += [(*pt, filter_data(p), e(p['name'])) for pt in points or [ln[len(ln) // 2] for ln in lines]]
+projects = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>Projects</h1>
+<p class="lead">Projects that involve a country of the Americas and cross a border, through money, companies or trade. Each one is past the announcement stage and sourced.</p></div>
+<figure>{project_page._map({}, 520, 400, dots)}</figure></div></section>
+<section class="sec"><div class="wrap">
 {FILTERS}
 {project_rows(sorted(live, key=az))}
 <p class="muted" id="none" hidden>No projects match these filters.</p>
@@ -374,43 +394,33 @@ for p in live:
         if s not in used:
             used.append(s)
     def actor_list(field):
-        a = ids(p.get(field, ''))
-        return ', '.join(f'{e(A[x]["name"])}' for x in a) if a else '<span class="muted">Not known yet</span>'
-    facts = [('Countries', e(', '.join(country_names(p['countries'])))), ('Sector', sector_label(p['sector'])),
-             ('Status', status_dot(p['status'])), ('Location', e(p['location']) or '<span class="muted">Not known yet</span>'),
-             ('Last checked', e(fdate(p['last_checked'])))]
+        return ''.join(f'<p>{e(A[x]["name"])}</p>' for x in ids(p.get(field, ''))) or '<p class="pp-mute">Not found</p>'
+    assert hosts(p), f'{p["id"]}: no host country for the map'
     came = [r for r in D['agreements'] if p['id'] in ids(r['projects']) and (PREVIEW or r['publish'] == 'yes')]
-    if came:
-        facts.insert(-1, ('Came from', '<br>'.join(f'<a href="/timeline/#{r["id"]}">{e(r["name"])}</a>, {r["date"][:4]}' for r in came)))
-    money_html = (f'<p class="figure">{e(money(p["value"], p["currency"]))}</p><p class="muted">{e(p["value_kind"])}'
-                  + (f' · about {e(money(p["value_usd"], "USD"))}' if p['currency'] != 'USD' and p['value_usd'] else '') + '</p>') if p['value'] else '<p class="muted">No sourced figure yet.</p>'
-    pol_html = ''.join(f'<li><b>{e(r["name"])}</b> · {e(COUNTRIES.get(r["country"], r["country"]))} · {e(r["status"])} since {e(fdate(r["date"]))}<br><span class="src">Source: {src_links(r["sources"])}</span></li>' for r in ppol) or '<li class="muted">None recorded yet.</li>'
+    came_html = f'<p>Came from {", ".join(f"<a href=\'/timeline/#{r["id"]}\'>{e(r["name"])}</a>, {r["date"][:4]}" for r in came)}.</p>' if came else ''
+    usd = f'<p class="pp-kind">About {e(money(p["value_usd"], "USD"))}</p>' if p['currency'] != 'USD' and p['value_usd'] else ''
+    figure = e(money(p['value'], p['currency'])) if p['value'] else 'Not found'
+    kind = e(p['value_kind']) if p['value'] else 'No sourced figure yet'
+    points, lines = places(p)
+    where = project_page._map({'name': e(p['name']), 'host': hosts(p), 'at': points, 'route': lines})
+    pol_html = ''.join(f'<li><b>{e(r["name"])}</b>, {e(COUNTRIES.get(r["country"], r["country"]))}. {e(r["status"])} since {e(fdate(r["date"]))}<p class="src">Source: {src_links(r["sources"])}</p></li>' for r in ppol) or '<li class="pp-mute">None recorded yet.</li>'
     src_html = ''.join(f'<li id="{s}"><a href="{e(S[s]["url"])}" rel="noopener">{e(S[s]["title"])}</a>. {e(S[s]["publisher"])}, {e(fdate(S[s]["date"]))}. <span class="tag">{e(S[s]["type"])}</span>{" <a href=\"" + e(S[s]["archive_url"]) + "\">Saved copy</a>" if S[s]["archive_url"] else ""}</li>' for s in used)
-    map_html = ''
-    if p.get('map'):
-        kinds = {it.strip().split(' ', 1)[0] for it in p['map'].split(';') if it.strip()}
-        key = ('<span class="key"></span>route ' if 'route' in kinds else '') + ('<span class="key d"></span>money ' if 'money' in kinds else '')
-        map_html = f'<figure class="pmap">{mapsvg.svg(300, 200, p["map"], ids(p["countries"]), p["sector"], label="Map of " + p["name"] + ": " + p["location"], zoom=True)}<figcaption>{key + "· " if key else ""}{e(p["location"])} · positions approximate</figcaption></figure>'
-    cite = f'Mello, M. (2026). {e(p["name"])}. In <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com/projects/{p["id"]}/. Accessed [DATE].'
-    body = f'''<section class="sec"><div class="wrap">
-<p class="crumbs"><a href="/projects/">Projects</a> / {e(p["name"])}</p>
-<div class="pgrid">
-<div class="pmain">
-<div class="ptop"><div><h1 class="ph">{e(p["name"])}</h1><p class="sub big">{e(route(p))}</p></div></div>
+    body = f'''<section class="pp-hero"><div class="wrap">
+<div class="pp-text"><p class="pp-eyebrow">{subsector(p)}, {e(p["status"].lower())}</p><h1>{e(p["name"])}</h1>
+<p class="pp-lead">{e(p.get("tagline") or "")}</p></div>
+<div class="pp-where">{where}<p><b>{e(p["location"])}.</b> Approximate {"route" if lines else "position"}.</p></div>
+</div></section>
+<div class="wrap pp-body">
 {progress(p["status"], p.get("unofficial", ""))}
-{map_html.replace('class="pmap"', 'class="pmap mob"').replace('mc300200', 'mm300200')}
-<section id="summary"><h2 class="h3">Summary</h2><p class="body">{e(p["summary"])}</p><p class="src">Sources: {src_links(p["sources"])}</p></section>
-<section id="money"><h2 class="h3">Money</h2>{money_html}</section>
-<section id="actors"><h2 class="h3">Actors</h2><dl class="facts"><dt>Owners</dt><dd>{actor_list("owners")}</dd><dt>Builders</dt><dd>{actor_list("builders")}</dd><dt>Funders</dt><dd>{actor_list("funders")}</dd></dl></section>
-<section id="timeline"><h2 class="h3">Timeline</h2>{event_list(pevents, show_project=False)}</section>
-<section id="policies"><h2 class="h3">Policies</h2><ul class="plain">{pol_html}</ul></section>
-<section id="sources"><h2 class="h3">Sources</h2><ol class="sources">{src_html}</ol></section>
-</div>
-<aside class="pside">
-{map_html}
-<div class="factsbox"><p class="eyebrow river">Facts</p><dl class="facts">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>
-</aside>
-</div></div></section>'''
+<p class="pp-small">Last checked {e(fdate(p["last_checked"]))}</p>
+<section class="pp-sec" id="summary"><h2>Summary</h2><p class="pp-sum">{e(p["summary"])}</p>{came_html}<p class="src">Sources: {src_links(p["sources"])}</p></section>
+<section class="pp-sec"><h2>Countries</h2><ul class="pp-countries">{"".join(f"<li><p>{e(c)}</p></li>" for c in country_names(p["countries"]))}</ul></section>
+<section class="pp-sec" id="actors"><h2>Actors</h2><div class="pp-three"><div><h3>Owners</h3>{actor_list("owners")}</div><div><h3>Builders</h3>{actor_list("builders")}</div><div><h3>Funders</h3>{actor_list("funders")}</div></div></section>
+<section class="pp-money" id="money"><h2>Money</h2><p class="pp-total{"" if p["value"] else " pp-none"}">{figure}</p><p class="pp-kind">{kind}</p>{usd}</section>
+<section class="pp-sec" id="timeline"><h2>Timeline</h2>{event_list(pevents, show_project=False)}</section>
+<section class="pp-sec" id="policies"><h2>Policies</h2><ul class="pp-list">{pol_html}</ul></section>
+<section class="pp-sec" id="sources"><h2>Sources</h2><ol class="pp-sources">{src_html}</ol></section>
+</div>'''
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', body, desc=p['summary'][:155], active='projects', about=p['name'],
          gaps=[word for key, word in (('builders', 'build company'), ('owners', 'owners'), ('value', 'total cost'), ('funders', 'funders')) if not p[key]])
 
@@ -435,18 +445,19 @@ def promise_list(rows):
     return f'<ol class="annc">{out}</ol>' if rows else '<p class="muted">No entries yet.</p>'
 
 
-body = f'''<section class="sec"><div class="wrap">
-<h1 class="ph">Timeline</h1>
-<p class="lead narrow">Partnerships that could lead to projects, and the ones that did.</p>
-<p class="muted">A first selection, not a complete list.</p>
+body = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>Timeline</h1>
+<p class="lead">Partnerships that could lead to projects, and the ones that did.</p>
+<p class="small">A first selection, not a complete list.</p></div></div></section>
+<section class="sec"><div class="wrap">
 <p class="akey"><span><i class="has"></i>Became a project</span><span><i></i>No project yet</span></p>
 {promise_list(agreements)}
 </div></section>'''
 page('/timeline/', 'Timeline · cosmosmello', body, active='timeline')
 
 # About
-about = f'''<section class="sec"><div class="wrap">
-<p class="eyebrow laterite">About</p><h1 class="ph">About the tracker</h1>
+about = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>About</h1>
+<p class="lead">How projects are chosen, how facts are checked, and who is behind the work.</p></div></div></section>
+<section class="sec"><div class="wrap">
 <div class="aboutgrid">
 <div>
 <section id="methodology"><h2>Methodology</h2>
@@ -457,7 +468,7 @@ about = f'''<section class="sec"><div class="wrap">
 <li><b>Evidence.</b> It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control. Those need two independent sources.</li></ol>
 <h3>What goes on the Timeline</h3><p class="body">A partnership between at least two countries, or state companies from two countries, with a promise that could lead to something being built. It becomes a project when it meets the four rules above.</p>
 <h3>How it is verified</h3><p class="body">Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.</p>
-<h3>Statuses</h3><dl class="facts wide"><dt><span class="status st-announced">Announced</span></dt><dd>A public plan; no license or money yet</dd><dt><span class="status st-in-licensing">In licensing</span></dt><dd>Permits requested, studies under way</dd><dt><span class="status st-licensed">Licensed</span></dt><dd>Main permit granted</dd><dt><span class="status st-under-construction">Under construction</span></dt><dd>Works started on site</dd><dt><span class="status st-operating">Operating</span></dt><dd>In regular use</dd><dt><span class="status st-suspended">Suspended</span></dt><dd>Stopped by a court, regulator or owner</dd><dt><span class="status st-cancelled">Cancelled</span></dt><dd>Officially abandoned</dd></dl>
+<h3>Statuses</h3><dl class="facts"><dt><span class="status st-announced">Announced</span></dt><dd>A public plan; no license or money yet</dd><dt><span class="status st-in-licensing">In licensing</span></dt><dd>Permits requested, studies under way</dd><dt><span class="status st-licensed">Licensed</span></dt><dd>Main permit granted</dd><dt><span class="status st-under-construction">Under construction</span></dt><dd>Works started on site</dd><dt><span class="status st-operating">Operating</span></dt><dd>In regular use</dd><dt><span class="status st-suspended">Suspended</span></dt><dd>Stopped by a court, regulator or owner</dd><dt><span class="status st-cancelled">Cancelled</span></dt><dd>Officially abandoned</dd></dl>
 <h3>Money</h3><p class="body">Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.</p>
 <h3>Corrections</h3><p class="body">Corrections are public and dated. The old value stays in the change log, so anyone who cited it can see what changed.</p>
 </section>
@@ -471,8 +482,7 @@ page('/about/', 'About · cosmosmello', about, active='about')
 
 # ---------------------------------------------------------------- template
 # The standard project page with no record: every field shows its blank value.
-project_page.NAMES.update(COUNTRIES)
-page('/template/', 'Template · cosmosmello', project_page.render({}), desc='The standard cosmosmello project page, with blank values.', active='template', project=True)
+page('/template/', 'Template · cosmosmello', project_page.render({}), desc='The standard cosmosmello project page, with blank values.', active='template')
 
 # ---------------------------------------------------------------- link check
 bad = []

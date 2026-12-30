@@ -4,7 +4,7 @@ render({}) is the empty template and shows sample words. On a real record, a mis
 except the optional ones, which only appear when they are known: opening, stopped_by, stopped_on, stopped_why,
 concession, notes. Values are trusted HTML prepared by build.py (already escaped, with source links added there).
 
-Record: name, sector, status, summary, place, host (country code, or a list when it is in several), at (lat, lon),
+Record: name, sector, status, summary, place, host (country code, or a list when it is in several), at (lat, lon) or a list of them,
   route [[(lat, lon), ...], ...] one list for each line, confirmed, opening ("Expected to open in 2028"),
   stage (last stage reached, when suspended or cancelled), stopped_by, stopped_on, stopped_why,
   countries [(name, roles)], missing_roles, builder, builder_facts {Role, Country, Type, Legal name},
@@ -76,9 +76,10 @@ def _names(codes, land, lines):
     return out
 
 
-def _map(d):
+def _map(d, W=W, H=H, dots=()):
     """The host countries in yellow with the project's site or route; all the Americas when the record is blank.
 
+    dots: [(lat, lon, data attributes, name)], small marks for the map of all projects.
     One host: the map frames the whole country. Several hosts: it frames the site or route, so the crossing is visible.
     """
     shapes = mapsvg._load()
@@ -86,7 +87,8 @@ def _map(d):
     codes = [codes] if isinstance(codes, str) else codes
     hosts = [mapsvg.ISO[c] for c in codes]
     at, route = d.get('at'), d.get('route') or []
-    marks = [p for ln in route for p in ln] or ([at] if at else [])
+    ats = [at] if isinstance(at, tuple) else list(at or [])
+    marks = [p for ln in route for p in ln] or ats
     if len(hosts) > 1 and marks:
         lats, lons = [p[0] for p in marks], [p[1] for p in marks]
         cx, cy = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
@@ -137,12 +139,13 @@ def _map(d):
     drawn = [[place(lon, lat) for lat, lon in ln] for ln in route]
     line = ''.join('<polyline{} points="{}"/>'.format(c, ' '.join(f'{x:g},{y:g}' for x, y in ln))
                    for c in ('', ' class="in"') for ln in drawn)
-    ends = [ln[-1] for ln in route] + [route[0][0]] if route else [at] if at else []
-    names = _names(codes, {c: [[place(*p) for p in r] for r in rs] for c, rs in shapes.items()}, drawn + ([[place(at[1], at[0])]] if at else [])) if len(hosts) > 1 else ''
-    dots = ''.join('<circle cx="{}" cy="{}" r="8"/>'.format(*place(lon, lat)) for lat, lon in ends)
+    ends = [ln[-1] for ln in route] + [route[0][0]] if route else ats
+    names = _names(codes, {c: [[place(*p) for p in r] for r in rs] for c, rs in shapes.items()}, drawn + ([[place(lon, lat)] for lat, lon in ats])) if len(hosts) > 1 else ''
+    small = ''.join('<circle class="pp-dot" cx="{}" cy="{}" r="6" {}><title>{}</title></circle>'.format(*place(lon, lat), attrs, name) for lat, lon, attrs, name in dots)
+    marks_svg = ''.join('<circle cx="{}" cy="{}" r="8"/>'.format(*place(lon, lat)) for lat, lon in ends)
     what = 'route' if route else 'position'
-    label = f'Map showing the {what} of {d["name"]}' if marks and d.get('name') else 'Map of the Americas, with no project marked'
-    return f'<svg class="pp-map" viewBox="0 0 {W} {H}" role="img" aria-label="{label}"><path class="pp-near" d="{near}"/>{own}{line}{dots}{names}</svg>'
+    label = f'Map of the Americas with the position of {len(dots)} projects' if dots else f'Map showing the {what} of {d["name"]}' if marks and d.get('name') else 'Map of the Americas, with no project marked'
+    return f'<svg class="pp-map" viewBox="0 0 {W} {H}" role="img" aria-label="{label}"><path class="pp-near" d="{near}"/>{own}{line}{marks_svg}{small}{names}</svg>'
 
 
 def _facts(rows):

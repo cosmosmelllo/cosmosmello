@@ -225,12 +225,17 @@ CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in th
 CONTACT = 'mikaelmello.p@gmail.com'
 
 
-def tell_band(about='', gaps=()):
-    """The invitation to send a source, on every page."""
+def source_link(about='', gaps=()):
+    """An email with the project and its gaps already written in it."""
     subject = f'Source for {about}' if about else 'Source for cosmosmello'
     lines = ([f'Project: {about}'] if about else []) + ([f'Still missing: {", ".join(gaps)}'] if gaps else []) + ['What I found:', '', 'Link to the source:', '']
     href = f'mailto:{CONTACT}?subject={quote(subject)}&body={quote(chr(13) + chr(10)).join(quote(x) for x in lines)}'
-    return f'''<aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="{e(href)}">Send a source</a></div></aside>'''
+    return e(href)
+
+
+def tell_band(about='', gaps=()):
+    """The invitation to send a source, at the bottom of every page. Home has it inside its last section."""
+    return f'''<aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="{source_link(about, gaps)}">Send a source</a></div></aside>'''
 
 
 def page(path, title, body, desc='An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.', active='', about='', gaps=()):
@@ -259,7 +264,7 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 <main id="main">
 {body}
 </main>
-{tell_band(about, gaps)}
+{'' if path == '/' else tell_band(about, gaps)}
 <footer class="foot"><div class="wrap">
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
@@ -446,7 +451,7 @@ home = f'''
 <section class="sec" id="projects"><div class="wrap"><h2>What are they building?</h2>
 <ul class="posters">{posters}</ul>
 <div class="browse"><a class="btn" href="/projects/">See all projects</a>{kinds}</div></div></section>
-<section class="sec plain" id="about"><div class="wrap"><p>Every fact has a source. When we can’t find something, we say so.</p><a class="btn" href="/about/">How it works</a></div></section>
+<section class="sec plain" id="about"><div class="wrap"><div><h2>Every fact has a source.</h2><p>When we can’t find one, we say so. If you have it, tell us.</p></div><div class="browse"><a class="btn" href="{source_link()}">Send a source</a><a class="btn line" href="/about/">How it works</a></div></div></section>
 {worldmap.SCRIPT}'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
 

@@ -102,7 +102,7 @@ page('Purpose and scope', 'An open, sourced repository of projects that connect 
 
 W = '<i class="w"></i>'
 OUT = [
-    ('Home', '/', [('Header', 'Headline and moving map', 1), ('What are they building?', '6 real projects, each with its own drawing and colors', 0), ('Kinds of projects', 'Buttons to the Projects list', 0), ('Every fact has a source', 'One line, and how it works', 0)]),
+    ('Home', '/', [('Header', 'Headline and moving map', 1), ('What are they building?', '6 real projects, each with its own drawing and colors', 0), ('Kinds of projects', 'Buttons to the Projects list', 0), ('Every fact has a source', 'With the button to send one, and how it works', 0)]),
     ('Projects', '/projects', [('Page intro', 'What counts as a project, and a map of them all', 0), ('Filters', 'Sector, status, country', 0), ('Projects list', 'Name, countries, status', 1)]),
     ('About', '/about', [('Methodology', 'Rules, definitions', 0), ('About Mikael', 'Bio and photo', 0), ('Independence', 'Who funds this', 0), ('Contact', 'Email', 0)]),
 ]
@@ -116,7 +116,7 @@ page('Site outline', f'3 pages, and one page for every project. {W} marks what i
 <div class="panel" style="padding:26px 36px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:40px"><p class="big" style="font-size:32px">Project page</p><p class="s m">The page of all 39 projects today. What the data lacks shows as “Not found”.</p></div>
 <h2 style="margin:6px 0 14px">The map of the database: what to look for in each section</h2>
 <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:18px 36px">{"".join(f'<div style="border-top:1px solid #4a8093;padding-top:8px"><h3>{a}</h3><p class="s m">{b}</p></div>' for a, b in MAP)}</div></div>
-<div class="cols" style="grid-template-columns:1fr 1.5fr 1fr;gap:40px"><p class="s m"><b style="color:var(--ink)">Top of every page:</b> “Prototype: data still being checked.”, Projects, About</p><p class="s m"><b style="color:var(--ink)">Bottom of every page:</b> “Have a source? Tell us.”, links, contact, data license</p><p class="s m">Waiting: the Timeline page. Its data is kept.</p></div>''')
+<div class="cols" style="grid-template-columns:1fr 1.5fr 1fr;gap:40px"><p class="s m"><b style="color:var(--ink)">Top of every page:</b> “Prototype: data still being checked.”, Projects, About</p><p class="s m"><b style="color:var(--ink)">Bottom of every page:</b> “Have a source? Tell us.” (on Home, inside its last section), links, contact, data license</p><p class="s m">Waiting: the Timeline page. Its data is kept.</p></div>''')
 
 
 def fields(name, note, items, style=''):

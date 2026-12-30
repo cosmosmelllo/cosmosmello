@@ -23,7 +23,7 @@ def _proj(lon, lat):  # Lambert azimuthal equal-area
     return x, -y
 
 
-def _load():
+def _load(world=False):
     t = json.load(open(os.path.join(HERE, 'countries-110m.json')))
     sx, sy = t['transform']['scale']; tx, ty = t['transform']['translate']
     arcs = []
@@ -45,7 +45,7 @@ def _load():
         for poly in polys:
             r = ring(poly[0])
             cx = sum(p[0] for p in r) / len(r); cy = sum(p[1] for p in r) / len(r)
-            if -170 <= cx <= -30 and -60 <= cy <= 70:
+            if world or -170 <= cx <= -30 and -60 <= cy <= 70:
                 rings.append(r)
         if rings:
             countries[g.get('id', '')] = rings

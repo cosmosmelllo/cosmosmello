@@ -8,7 +8,7 @@ The build stops with a list of problems if any check fails.
 """
 import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
-import mapsvg, project_page
+import mapsvg, project_page, worldmap
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +37,7 @@ REQUIRED = {
     'agreements': ['id', 'date', 'name', 'countries', 'kind', 'promised', 'named', 'sources', 'publish'],
     'actors': ['id', 'name', 'type', 'country'],
     'funding': ['project', 'funders', 'amount', 'kind', 'paid', 'sources'],
+    'home': ['project', 'reading', 'sources'],
     'sources': ['id', 'title', 'publisher', 'date', 'url', 'type', 'language'],
 }
 
@@ -112,6 +113,9 @@ for r in D['funding']:
         errors.append(f'funding {r["project"]}: unknown project, funder or source')
     elif P[r['project']]['value'] and sum(float(x['amount']) for x in D['funding'] if x['project'] == r['project']) > float(P[r['project']]['value']):
         errors.append(f'funding {r["project"]}: the funders add up to more than the project costs')
+for r in D['home']:
+    if r['project'] not in P or any(x not in S for x in ids(r['sources'])):
+        errors.append(f'home {r["project"]}: unknown project or source')
 for r in D['sources']:
     if not r['url'].startswith('https://'):
         errors.append(f'sources {r["id"]}: url must start with https://')
@@ -338,42 +342,6 @@ function open(){{var h=location.hash.slice(1);document.querySelectorAll('.chipro
 window.addEventListener('hashchange',open);open();}})();
 </script>'''
 
-# Home
-def cards(rows):
-    out = ''
-    for p in rows:
-        fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
-        out += f'''<li class="card"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
-<p class="ctag">{e(p.get("tagline") or "")}</p>
-<p class="cmeta">{e(route(p))}</p>
-{fig}
-<p class="cfoot">{status_dot(p["status"])}</p></li>'''
-    return f'<ul class="cards">{out}</ul>'
-
-
-# Home shows the 3 projects with the newest events; the rest live on the Projects page
-newest = {}
-for ev in events:
-    newest[ev['project']] = max(newest.get(ev['project'], ''), ev['date'])
-featured = sorted(live, key=lambda p: newest.get(p['id'], ''), reverse=True)[:3]
-browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS)
-
-home = f'''
-<section class="hero"><div class="wrap">
-<div class="hero-text"><h1>The projects that connect the Americas to the world.</h1>
-<p class="lead">A repository of projects that reach across borders, and the money behind them.</p></div>
-<figure class="hero-sun">{HERO}</figure></div></section>
-<section class="sec tint" id="projects"><div class="wrap">
-<div class="sechead"><h2>Recently updated</h2><span class="muted">Last checked {e(fdate(latest_date))}</span></div>
-{cards(featured)}
-<div class="browse">{browse}</div>
-</div></section>
-<section class="sec" id="about"><div class="wrap closing">
-<p class="body">Every fact here carries a source and a date. cosmosmello is an independent research project by Mikael Mello.</p>
-<a class="btn" href="/about/">About</a>
-</div></section>'''
-page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
-
 # Projects
 project_page.NAMES.update(COUNTRIES)
 dots = []
@@ -412,7 +380,7 @@ def record(p):
     money_rows += [(e(x['name']), None, '', '', e(named(x['country']))) for x in funders if x['id'] not in counted]
     used = list(dict.fromkeys(ids(p['sources']) + [x for r in rows for x in ids(r['sources'])]))
     d = dict(name=e(p['name']), sector=subsector(p), status=p['status'], summary=e(p['summary']), place=e(p['location']), host=host, at=points, route=lines,
-             confirmed=e(fdate(p['last_checked'])), checked=e(fdate(p['last_checked'])), record=p['id'],
+             confirmed=e(fdate(p['last_checked'])), checked=e(fdate(p['last_checked'])), record=p['id'], source_ids=used,
              countries=[(e(COUNTRIES[c]), (roles(c) or 'role not found').capitalize()) for c in ids(p['countries'])],
              owners=[((e(x['name']), e(f'{x["type"]}, {named(x["country"])}')), None, None) for x in owners],
              funders=money_rows, fmt=lambda a: money(a, p['currency']),
@@ -430,6 +398,75 @@ def record(p):
 for p in live:
     d = record(p)
     page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', project_page.render(d), desc=p['summary'][:155], active='projects', about=p['name'], gaps=project_page.missing(d))
+
+# Home
+def cards(rows):
+    out = ''
+    for p in rows:
+        fig = f'<p class="cfig">{e(money(p["value"], p["currency"]))}<span>{e(p["value_kind"])}</span></p>' if p['value'] else ''
+        out += f'''<li class="card"><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3>
+<p class="ctag">{e(p.get("tagline") or "")}</p>
+<p class="cmeta">{e(route(p))}</p>
+{fig}
+<p class="cfoot">{status_dot(p["status"])}</p></li>'''
+    return f'<ul class="cards">{out}</ul>'
+
+
+# Home shows the 3 projects with the newest events; the rest live on the Projects page
+newest = {}
+for ev in events:
+    newest[ev['project']] = max(newest.get(ev['project'], ''), ev['date'])
+featured = sorted(live, key=lambda p: newest.get(p['id'], ''), reverse=True)[:3]
+browse = f'<a class="btn" href="/projects/">All {len(live)}</a>' + ''.join(f'<a class="chip" href="/projects/#{g.lower()}">{g}</a>' for g in GROUPS)
+
+# The moving map: every project with the countries involved in it, spread so that neighbors don't follow each other
+order = sorted(live, key=lambda p: p['id'])
+order = [order[i * 8 % len(order)] for i in range(len(order))] if len(order) % 2 else order
+items, caps = [], ''
+for p in order:
+    points, lines = places(p)
+    host = hosts(p)
+    items.append({'id': p['id'], 'at': points[0] if points else lines[0][len(lines[0]) // 2], 'hosts': host, 'partners': [c for c in ids(p['countries']) if c not in host]})
+    who = '. '.join(f'<b>{n}</b>: {r[0].lower() + r[1:]}' for n, r in record(p)['countries'])
+    caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{who}.</p></li>'
+used_sources = {x for p in live for x in record(p)['source_ids']}
+stats = [(len(live), 'projects'), (len({c for p in live for c in ids(p['countries'])}), 'countries'), (sum(p['status'] == 'Under construction' for p in live), 'under construction'), (len(used_sources), 'sources')]
+
+# The worked example
+ex = D['home'][0]
+xp, xr = P[ex['project']], record(P[ex['project']])
+listed = lambda names: ' and '.join(names) if len(names) < 3 else ', '.join(names[:-1]) + ' and ' + names[-1]
+paid = [x for x in xr['funders'] if x[1]]
+answers = [('Who builds it?', listed([e(A[x]['name']) for x in ids(xp['builders'])]), ''),
+           ('Who owns it?', listed([e(A[x]['name']) for x in ids(xp['owners'])]), ''),
+           ('Who pays?', listed([x[0] for x in paid]), ', '.join(f'{x[3]}: {money(x[1], xp["currency"])} {x[2]}' for x in paid) + (f', out of {money(xp["value"], xp["currency"])}' if xp['value'] else '')),
+           ('Who has power over it?', listed([x[0] for x in xr.get('authorities', [])]), '')]
+qa = ''.join(f'<div><dt>{q}</dt><dd>{a or "<span class=muted>Not found yet</span>"}{f"<small>{n}</small>" if n else ""}</dd></div>' for q, a, n in answers)
+
+home = f'''
+<section class="hero"><div class="wrap">
+<div class="hero-text"><h1>The projects that connect the Americas to the world.</h1>
+<p class="lead">Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.</p></div>
+<figure class="hero-sun">{HERO}</figure></div></section>
+<section class="world" id="map"><div class="wrap world-top"><h2>Every project has countries behind it.</h2><p>Each line starts in a country that takes part and ends where the project is built.</p></div>
+{worldmap.draw(items)}
+<div class="wrap world-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next project</button></div></div>
+<div class="wrap"><dl class="stats">{"".join(f"<div><dt>{t}</dt><dd>{n}</dd></div>" for n, t in stats)}</dl></div></section>
+<section class="sec" id="example"><div class="wrap"><h2>What one project can tell you</h2>
+<div class="ex"><div class="ex-map">{project_page._map({"name": xr["name"], "host": xr["host"], "at": xr["at"], "route": xr["route"]})}<h3>{xr["name"]}</h3><p>{e(xp["tagline"])}. {xr["place"]}.</p></div>
+<dl class="ex-qa">{qa}</dl></div>
+<div class="ex-read"><p class="ex-label">One way to read it</p><p class="ex-text">{e(ex["reading"])}</p><p class="src">Source: {src_links(ex["sources"])}</p><a class="btn" href="/projects/{xp["id"]}/">See the full project</a></div></div></section>
+<section class="sec tint" id="projects"><div class="wrap">
+<div class="sechead"><h2>Recently updated</h2><span class="muted">Last checked {e(fdate(latest_date))}</span></div>
+{cards(featured)}
+<div class="browse">{browse}</div>
+</div></section>
+<section class="sec" id="about"><div class="wrap"><h2>Why you can check it yourself</h2>
+<ol class="trust"><li><h3>Every fact has a source</h3><p>With its date and a link, at the bottom of each project.</p></li><li><h3>A person checks it</h3><p>Country by country, starting with the United States.</p></li><li><h3>Gaps are shown</h3><p>When we can’t find something, the page says “Not found”.</p></li></ol>
+<a class="btn" href="/about/">How it works</a>
+</div></section>
+{worldmap.SCRIPT}'''
+page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
 
 # Timeline: partnerships that could lead to projects, and the ones that did
 agreements = sorted([r for r in D['agreements'] if PREVIEW or r['publish'] == 'yes'], key=lambda r: r['date'], reverse=True)

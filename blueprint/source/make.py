@@ -102,7 +102,7 @@ page('Purpose and scope', 'An open, sourced repository of projects that connect 
 
 W = '<i class="w"></i>'
 OUT = [
-    ('Home', '/', [('Intro', 'Headline and sun graphic', 0), ('Recently updated', '3 newest projects', 1), ('About line', 'Button to About', 0)]),
+    ('Home', '/', [('Intro', 'Headline, what the site is, sun graphic', 0), ('Moving map', 'Countries behind each project; four totals', 1), ('One project', 'Four answers and one way to read them', 0), ('Recently updated', '3 newest projects', 1), ('Why check', 'Sources, review, gaps', 0)]),
     ('Projects', '/projects', [('Page intro', 'What counts as a project, and a map of them all', 0), ('Filters', 'Sector, status, country', 0), ('Projects list', 'Name, countries, status', 1)]),
     ('About', '/about', [('Methodology', 'Rules, definitions', 0), ('About Mikael', 'Bio and photo', 0), ('Independence', 'Who funds this', 0), ('Contact', 'Email', 0)]),
 ]
@@ -226,7 +226,7 @@ page('Decisions and history', '', table(['Decision, all in December 2026', 'Why'
     ['No Timeline page yet, no Template page; a “Prototype” line on every page', 'Fewer pages until the checked data is in']], '60% 40%', 'dec') + '''<style>.dec th,.dec td{font-size:16px;line-height:22px;padding-top:4px;padding-bottom:4px}.dec tbody th{font-weight:600}.hist{display:grid;grid-template-columns:repeat(9,1fr);gap:14px}.hist p{font-size:14px;line-height:20px}</style>
 <div class="panel"><h2 style="margin-bottom:12px">Version history</h2><ol class="hist">''' + ''.join(f'<li><p class="big" style="font-size:28px;line-height:32px">{v}</p><p class="m" style="margin-bottom:6px">{d} December</p><p>{t}</p></li>' for v, d, t in [
     ('0.1', 13, 'First Blueprint: 5 pages, 1 template, 3 projects'), ('0.2', 14, 'Location maps; How to cite, Data and other languages hidden'), ('0.3', 23, 'Project cards; new scope; status colors'), ('0.4', 24, '39 projects; Home shows 3; Timeline menu'),
-    ('0.5', 24, 'Timeline shows partnerships and what came of them'), ('0.6', 28, 'Template page; “Have a source?” on every page'), ('0.7', 29, 'New look, matching the Template; facts corrected'), ('0.8', 29, 'New scope and headline; Template is the project page'), ('0.9', 30, 'New look on the whole site; every project uses the Template')]) + '''</ol></div>
+    ('0.5', 24, 'Timeline shows partnerships and what came of them'), ('0.6', 28, 'Template page; “Have a source?” on every page'), ('0.7', 29, 'New look, matching the Template; facts corrected'), ('0.8', 29, 'New scope and headline; Template is the project page'), ('0.9', 30, 'New look; new Home with a moving map; every project uses the Template')]) + '''</ol></div>
 <p><b>To update it:</b> <span class="m">change the site and the Blueprint in the same step, give it a new version number, and save a copy in Drive and in GitHub.</span></p>''')
 
 

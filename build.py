@@ -202,7 +202,6 @@ def src_links(sids):
 
 
 SUN_MARK = '''<svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true" class="mark"><clipPath id="m{c}"><rect x="0" y="0" width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#m{c})"/><line x1="2" y1="18" x2="38" y2="18" stroke="{c2}" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'''
-HERO = '''<svg viewBox="0 62 380 224" role="img" aria-label="A mustard sun rising over a horizon marked like a chart axis, reflected as colored bars of different lengths"><defs><clipPath id="sky"><rect x="0" y="0" width="380" height="190"/></clipPath></defs><circle cx="190" cy="190" r="120" fill="#e8c46e" clip-path="url(#sky)"/><line x1="0" y1="190" x2="380" y2="190" stroke="#fff" stroke-width="1.6"/><path d="M10 190V196 M40 190V196 M70 190V196 M100 190V196 M130 190V196 M160 190V196 M190 190V196 M220 190V196 M250 190V196 M280 190V196 M310 190V196 M340 190V196 M370 190V196" stroke="#fff" stroke-width="1.2" stroke-opacity="0.5"/><rect x="75" y="210" width="230" height="6" rx="3" fill="#8cc0d8"/><rect x="105" y="226" width="170" height="6" rx="3" fill="#e8c46e"/><rect x="87.5" y="242" width="205" height="6" rx="3" fill="#eb9575"/><rect x="130" y="258" width="120" height="6" rx="3" fill="#8fd0ae"/><rect x="150" y="274" width="80" height="6" rx="3" fill="#bcaee0"/></svg>'''
 CITE = f'Mello, M. (2026). <em>cosmosmello: An Open Tracker of Integration in the Americas</em> (Version {VERSION}). cosmosmello.com'
 
 
@@ -430,7 +429,7 @@ for p in order:
     who = '. '.join(f'<b>{n}</b>: {r[0].lower() + r[1:]}' for n, r in record(p)['countries'])
     caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{who}.</p></li>'
 used_sources = {x for p in live for x in record(p)['source_ids']}
-stats = [(len(live), 'projects'), (len({c for p in live for c in ids(p['countries'])}), 'countries'), (sum(p['status'] == 'Under construction' for p in live), 'under construction'), (len(used_sources), 'sources')]
+stats = [(len(live), 'projects'), (len({c for p in live for c in ids(p['countries'])}), 'countries'), (sum(p['status'] == 'Under construction' for p in live), 'being built'), (len(used_sources), 'sources')]
 
 # The worked example
 ex = D['home'][0]
@@ -444,14 +443,12 @@ answers = [('Who builds it?', listed([e(A[x]['name']) for x in ids(xp['builders'
 qa = ''.join(f'<div><dt>{q}</dt><dd>{a or "<span class=muted>Not found yet</span>"}{f"<small>{n}</small>" if n else ""}</dd></div>' for q, a, n in answers)
 
 home = f'''
-<section class="hero"><div class="wrap">
+<section class="hero world" id="map"><div class="wrap">
 <div class="hero-text"><h1>The projects that connect the Americas to the world.</h1>
 <p class="lead">Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.</p></div>
-<figure class="hero-sun">{HERO}</figure></div></section>
-<section class="world" id="map"><div class="wrap world-top"><h2>Every project has countries behind it.</h2><p>Each line starts in a country that takes part and ends where the project is built.</p></div>
-{worldmap.draw(items)}
-<div class="wrap world-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next project</button></div></div>
-<div class="wrap"><dl class="stats">{"".join(f"<div><dt>{t}</dt><dd>{n}</dd></div>" for n, t in stats)}</dl></div></section>
+<div class="wm-side">{worldmap.draw(items)}
+<div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div>
+<dl class="stats">{"".join(f"<div><dt>{t}</dt><dd>{n}</dd></div>" for n, t in stats)}</dl></div></section>
 <section class="sec" id="example"><div class="wrap"><h2>What one project can tell you</h2>
 <div class="ex"><div class="ex-map">{project_page._map({"name": xr["name"], "host": xr["host"], "at": xr["at"], "route": xr["route"]})}<h3>{xr["name"]}</h3><p>{e(xp["tagline"])}. {xr["place"]}.</p></div>
 <dl class="ex-qa">{qa}</dl></div>

@@ -81,5 +81,5 @@ box.classList.add('live');box.querySelector('.wm-buttons').hidden=false;show(0);
 play.addEventListener('click',function(){on=!on;if(on)next();run()});
 box.querySelector('[data-next]').addEventListener('click',function(){next();run()});
 svg.querySelector('.wm-dots').addEventListener('click',function(e){if(e.target.dataset.i){on=false;show(+e.target.dataset.i);run()}});
-if('IntersectionObserver' in window)new IntersectionObserver(function(x){seen=x[0].isIntersecting;run()},{threshold:.3}).observe(box);else{seen=true;run()}})();
+if('IntersectionObserver' in window)new IntersectionObserver(function(x){seen=x[0].isIntersecting;run()},{threshold:.2}).observe(box);else{seen=true;run()}})();
 </script>'''

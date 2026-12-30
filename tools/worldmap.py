@@ -1,7 +1,7 @@
 """The moving map on Home: one project at a time, with a line from each country involved to the place where it is built.
 
 draw(items) -> (svg, order). items: [{'id', 'at': (lat, lon), 'hosts': [codes], 'partners': [codes]}]
-Everything is drawn once here; the page's script only switches one project on at a time.
+Everything is drawn once here; the page's script switches one project on at a time and glides the view (.wm-cam) to it.
 """
 import math
 import mapsvg
@@ -58,26 +58,41 @@ def draw(items):
     groups = dots = ''
     for i, it in enumerate(items):
         x, y = place(*it['at'])
-        lines = ''
+        lines, seen, n = '', [(x, y)], 0
         for c in it['partners']:
             a, b = place(*CAPITAL[c])
-            dist = math.hypot(x - a, y - b)
+            dx, dy = x - a, y - b
+            dist = math.hypot(dx, dy)
             if dist < 8:
                 continue
-            lines += f'<path pathLength="1" d="M{a:g} {b:g}Q{(a + x) / 2:.1f} {(b + y) / 2 - dist * .24:.1f} {x:g} {y:g}"/><circle class="from" cx="{a:g}" cy="{b:g}" r="4"/>'
-        groups += f'<g class="wm-one" data-i="{i}" data-host="{" ".join(it["hosts"])}" data-from="{" ".join(it["partners"])}">{lines}<circle class="at" cx="{x:g}" cy="{y:g}" r="8"/></g>'
-        dots += f'<circle data-i="{i}" cx="{x:g}" cy="{y:g}" r="4.5"/>'
-    return f'''<svg class="wm" viewBox="0 0 {W} {H}" role="img" aria-label="World map with {len(items)} projects and lines from the countries involved in each one"><path class="wm-land" d="{land}"/><g class="wm-own">{own}</g><g class="wm-dots">{dots}</g>{groups}</svg>'''
-
+            seen.append((a, b))
+            # an uneven curve: it lifts off steeply and lands softly, a little differently for each project
+            lift, lean = .20 + .035 * ((i * 5 + n * 3) % 4), .04 * ((i + n) % 3 - 1)
+            up, over = max(b + dy * .18 - dist * lift * 1.25, min(b, y) - 95), max(b + dy * .66 - dist * lift, min(b, y) - 75)
+            bow = dist * .2 * max(0, 1 - abs(dx) / (dist * .6))  # north to south lines bend toward the ocean
+            curve = f'M{a:g} {b:g}C{a + dx * .18 - dy * lean + bow:.1f} {up:.1f} {a + dx * .66 + dy * lean + bow:.1f} {over:.1f} {x:g} {y:g}'
+            seen.append((a + dx * .4, .43 * up + .29 * over + .28 * min(b, y)))  # about the top of the curve
+            wait = f' style="--d:{n * .7:g}s"'
+            lines += f'<g{wait}><path class="way" pathLength="1" d="{curve}"/><path class="light" pathLength="1" d="{curve}"/><circle class="from" cx="{a:g}" cy="{b:g}" r="4"/></g>'
+            n += 1
+        # where the view goes: the site and the countries involved, never closer than makes sense
+        x0, x1, y0, y1 = min(p[0] for p in seen), max(p[0] for p in seen), min(p[1] for p in seen), max(p[1] for p in seen)
+        k = max(1.08, min(1.85, W * .66 / max(x1 - x0, 1), H * .5 / max(y1 - y0, 1)))
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        tx, ty = min(110, max(W - W * k - 60, W / 2 - cx * k)), min(90, max(H - H * k - 60, H / 2 - cy * k))  # it may slide past its edges, which fade out
+        groups += f'<g class="wm-one" data-i="{i}" data-view="translate({tx:.0f}px,{ty:.0f}px) scale({k:.3f})" data-host="{" ".join(it["hosts"])}" data-from="{" ".join(it["partners"])}">{lines}<circle class="ring" cx="{x:g}" cy="{y:g}" r="8"/><circle class="at" cx="{x:g}" cy="{y:g}" r="7"/></g>'
+        dots += f'<circle data-i="{i}" cx="{x:g}" cy="{y:g}" r="4.5" style="--d:-{i * 1.7 % 9:.1f}s"/>'
+    return f'''<svg class="wm" viewBox="0 0 {W} {H}" role="img" aria-label="World map with {len(items)} projects and lines from the countries involved in each one"><g class="wm-cam"><path class="wm-land" d="{land}"/><g class="wm-own">{own}</g><g class="wm-dots">{dots}</g>{groups}</g></svg>'''
 
 
 SCRIPT = '''<script>
 (function(){var box=document.querySelector('.world'),svg=box.querySelector('svg'),caps=[].slice.call(box.querySelectorAll('.wm-cap li')),ones=[].slice.call(svg.querySelectorAll('.wm-one')),
-own=[].slice.call(svg.querySelectorAll('.wm-own path')),play=box.querySelector('[data-play]'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,on=!still,seen=false,now=-1,timer;
+own=[].slice.call(svg.querySelectorAll('.wm-own path')),cam=svg.querySelector('.wm-cam'),play=box.querySelector('[data-play]'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,on=!still,seen=false,now=-1,timer;
 function show(i){now=(i+ones.length)%ones.length;ones.forEach(function(g,k){g.classList.toggle('on',k===now)});caps.forEach(function(c,k){c.classList.toggle('on',k===now)});
+cam.style.transform=ones[now].dataset.view;
 var h=ones[now].dataset.host.split(' '),f=ones[now].dataset.from.split(' ');own.forEach(function(p){var c=p.dataset.c;p.setAttribute('class',h.indexOf(c)>-1?'host':f.indexOf(c)>-1?'from':'')});}
 function next(){var i=now;do{i=(i+1)%ones.length}while(!ones[i].dataset.from&&i!==now);show(i)}  // projects with no other country are shown only when clicked
-function run(){clearInterval(timer);if(on&&seen)timer=setInterval(function(){if(!document.hidden)next()},9000);play.textContent=on?'Pause':'Play';}
+function run(){clearInterval(timer);if(on&&seen)timer=setInterval(function(){if(!document.hidden)next()},9500);box.classList.toggle('run',on&&seen);play.textContent=on?'Pause':'Play';}
 box.classList.add('live');box.querySelector('.wm-buttons').hidden=false;show(0);
 play.addEventListener('click',function(){on=!on;if(on)next();run()});
 box.querySelector('[data-next]').addEventListener('click',function(){next();run()});

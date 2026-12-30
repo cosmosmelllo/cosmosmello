@@ -71,50 +71,6 @@ def draw(items):
 
 
 
-def story(hosts, partners, at):
-    """One project: the country it is in, the other countries we can draw, and a line from each of them to the site."""
-    land = mapsvg._load(world=True)
-    drawn = [c for c in hosts + partners if ISO.get(c) in land]
-    main = [r for c in drawn for r in land[ISO[c]] if len(r) > 12 and -130 < sum(p[0] for p in r) / len(r)]
-    lons, lats = [p[0] for r in main for p in r], [p[1] for r in main for p in r]
-    lon0, lat0 = math.radians((min(lons) + max(lons)) / 2), math.radians((min(lats) + max(lats)) / 2)
-
-    def proj(lon, lat):  # Lambert azimuthal equal-area
-        l, p = math.radians(lon) - lon0, math.radians(lat)
-        c = 1 + math.sin(lat0) * math.sin(p) + math.cos(lat0) * math.cos(p) * math.cos(l)
-        k = math.sqrt(2 / max(.05, c))
-        return k * math.cos(p) * math.sin(l), -k * (math.cos(lat0) * math.sin(p) - math.sin(lat0) * math.cos(p) * math.cos(l)), c > .35
-    pts = [proj(*p) for r in main for p in r]
-    x0, x1, y0, y1 = min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)
-    w, h = 600, 560
-    s = min((w - 60) / (x1 - x0), (h - 60) / (y1 - y0))
-
-    def put(lon, lat):
-        x, y, near = proj(lon, lat)
-        return round(w / 2 + (x - (x0 + x1) / 2) * s, 1), round(h / 2 + (y - (y0 + y1) / 2) * s, 1), near
-
-    def path(rings):
-        out = ''
-        for r in rings:
-            q = [put(*p) for p in r]
-            if all(n for _, _, n in q) and any(-160 < x < w + 160 and -160 < y < h + 160 for x, y, _ in q):
-                out += 'M' + ' '.join(f'{x:g} {y:g}' for x, y, _ in q) + 'Z'
-        return out
-    rest = path([r for c, rs in land.items() if c != '010' and c not in [ISO[d] for d in drawn] for r in rs])
-    own = ''.join(f'<path class="{"host" if c in hosts else f"n{drawn.index(c) - len(hosts)}"}" d="{path(land[ISO[c]])}"/>' for c in drawn)
-    x, y, _ = put(at[1], at[0])
-    lines = ''
-    for c in drawn:
-        if c not in hosts:
-            a, b, _ = put(CAPITAL[c][1], CAPITAL[c][0])
-            lines += f'<path class="line" pathLength="1" d="M{a:g} {b:g}Q{(a + x) / 2 + 25:.1f} {(b + y) / 2 - 25:.1f} {x:g} {y:g}"/><circle class="end" cx="{a:g}" cy="{b:g}" r="6"/>'
-    for i, c in enumerate(partners):  # too small to draw: its line comes in from its direction
-        if c not in drawn and c in CAPITAL:
-            a, b, _ = put(CAPITAL[c][1], CAPITAL[c][0])
-            lines += f'<path class="line from{i}" d="M{a:g} {b:g}Q{(a + x) / 2 + 40:.1f} {y - 110:.1f} {x:g} {y:g}"/><circle class="n{i}" cx="{a:g}" cy="{b:g}" r="8"/>'
-    return f'<svg viewBox="-90 -50 760 690" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="rest" d="{rest}"/>{own}{lines}<circle class="site" cx="{x:g}" cy="{y:g}" r="12"/></svg>'
-
-
 SCRIPT = '''<script>
 (function(){var box=document.querySelector('.world'),svg=box.querySelector('svg'),caps=[].slice.call(box.querySelectorAll('.wm-cap li')),ones=[].slice.call(svg.querySelectorAll('.wm-one')),
 own=[].slice.call(svg.querySelectorAll('.wm-own path')),play=box.querySelector('[data-play]'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,on=!still,seen=false,now=-1,timer;

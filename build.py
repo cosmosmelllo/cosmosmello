@@ -37,7 +37,6 @@ REQUIRED = {
     'agreements': ['id', 'date', 'name', 'countries', 'kind', 'promised', 'named', 'sources', 'publish'],
     'actors': ['id', 'name', 'type', 'country'],
     'funding': ['project', 'funders', 'amount', 'kind', 'paid', 'sources'],
-    'home': ['project'],
     'sources': ['id', 'title', 'publisher', 'date', 'url', 'type', 'language'],
 }
 
@@ -113,9 +112,6 @@ for r in D['funding']:
         errors.append(f'funding {r["project"]}: unknown project, funder or source')
     elif P[r['project']]['value'] and sum(float(x['amount']) for x in D['funding'] if x['project'] == r['project']) > float(P[r['project']]['value']):
         errors.append(f'funding {r["project"]}: the funders add up to more than the project costs')
-for r in D['home']:
-    if r['project'] not in P or any(x not in S for x in ids(r['sources'])):
-        errors.append(f'home {r["project"]}: unknown project or source')
 for r in D['sources']:
     if not r['url'].startswith('https://'):
         errors.append(f'sources {r["id"]}: url must start with https://')
@@ -433,18 +429,7 @@ for p in order:
     items.append({'id': p['id'], 'at': points[0] if points else lines[0][len(lines[0]) // 2], 'hosts': host, 'partners': [c for c in ids(p['countries']) if c not in host]})
     caps += f'<li><h3><a href="/projects/{p["id"]}/">{e(p["name"])}</a></h3><p>{e(p.get("tagline") or route(p))}</p></li>'
 
-# One project in one picture: each country, and what it brings
-xr = record(P[D['home'][0]['project']])
-CODE = {v: k for k, v in COUNTRIES.items()}
-PART = {'host': 'the place', 'builder': 'the builders', 'owner': 'the owner', 'funder': 'some of the money'}
-brings = []
-for n, r in xr['countries']:
-    words = [PART[x] for x in r.lower().split(', ') if x in PART]
-    if words:
-        brings.append((n, ' and '.join([', '.join(words[:-1])] * (len(words) > 1) + words[-1:]).capitalize()))
-drawn = [CODE.get(n, '') for n, _ in brings if CODE.get(n) not in xr['host']]
-number = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][len(brings)]
-story = ''.join(f'<li><i class="{"host" if CODE.get(n) in xr["host"] else f"n{drawn.index(CODE.get(n, ''))}"}"></i><h3>{n}</h3><p>{w}</p></li>' for n, w in brings)
+# Six real projects as posters, and the kinds of projects
 kinds = ''.join(f'<a class="chip" href="/projects/#{k.lower().replace(" ", "-")}">{t}</a>' for k, t in scenes.KINDS.items() if any(k in ids(p['sector']) for p in live))
 posters = ''
 for i, (size, where, back, ink, draw) in scenes.POSTERS.items():
@@ -458,9 +443,6 @@ home = f'''
 <p class="lead">Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.</p></div>
 <div class="wm-side">{worldmap.draw(items)}
 <div class="wm-bottom"><ul class="wm-cap">{caps}</ul><div class="wm-buttons" hidden><button type="button" data-play>Pause</button><button type="button" data-next>Next</button></div></div></div></div></section>
-<section class="sec earth" id="example"><div class="wrap"><h2>One {scenes.ONE[xr["sector"].split(",")[0]]}, {number} countries</h2><p class="story-name">{xr["name"]}</p>
-<div class="story-map">{worldmap.story(xr["host"], drawn, xr["at"] if isinstance(xr["at"], tuple) else xr["at"][0])}</div>
-<div class="story"><ul>{story}</ul><a class="btn" href="/projects/{xr["record"]}/">See this project</a></div></div></section>
 <section class="sec" id="projects"><div class="wrap"><h2>What are they building?</h2>
 <ul class="posters">{posters}</ul>
 <div class="browse"><a class="btn" href="/projects/">See all projects</a>{kinds}</div></div></section>

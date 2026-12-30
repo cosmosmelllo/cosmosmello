@@ -97,4 +97,3 @@ POSTERS = {
     'granmorgu-oil': ('wide', '', '#c8372d', '#fff', _granmorgu),
 }
 KINDS = {'Mining': 'Mines', 'Energy': 'Energy', 'Transport': 'Roads, ports and trains', 'Digital': 'Internet and data', 'Water': 'Water', 'Public works': 'Hospitals and public works'}
-ONE = {'Mining': 'mine', 'Energy': 'energy project', 'Transport': 'transport project', 'Digital': 'internet project', 'Water': 'water project', 'Public works': 'public work'}

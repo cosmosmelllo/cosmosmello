@@ -57,7 +57,7 @@ def record(db, p):
     elif p.get('latitude') is not None:
         d['at'] = (p['latitude'], p['longitude'])
     if p.get('opening_year'):
-        d['opening'] = ('Opened in ' if p['status'] == 'Operating' else 'Expected to open in ') + str(p['opening_year'])
+        d['opening'] = ('Opened in ' if p['status'] == 'Operating' else 'Expected to open in ') + str(int(p['opening_year']))
     if p.get('stopped_by'):
         d.update(stopped_by=e(O[p['stopped_by']]['name']))
     if p.get('stopped_on'):

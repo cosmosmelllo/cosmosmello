@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../../tools'))
 import project_page
 
-VERSION, DATE = '0.12', '30 December 2026'
+VERSION, DATE = '0.13', '31 December 2026'
 FONT = base64.b64encode(open(os.path.join(HERE, 'schibsted-grotesk-latin-wght-normal.woff2'), 'rb').read()).decode()
 SUN = '<svg viewBox="0 0 40 24" width="44" height="26" class="sun"><clipPath id="s"><rect width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#s)"/><path d="M2 18H38" stroke="#fff" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'
 
@@ -116,7 +116,7 @@ page('Site outline', f'3 pages, and one page for every project. {W} marks what i
 <div class="panel" style="padding:26px 36px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:40px"><p class="big" style="font-size:32px">Project page</p><p class="s m">The page of all 39 projects today. What the data lacks shows as “Not found”.</p></div>
 <h2 style="margin:6px 0 14px">The map of the database: what to look for in each section</h2>
 <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:18px 36px">{"".join(f'<div style="border-top:1px solid #4a8093;padding-top:8px"><h3>{a}</h3><p class="s m">{b}</p></div>' for a, b in MAP)}</div></div>
-<div class="cols" style="grid-template-columns:1fr 1.5fr 1fr;gap:40px"><p class="s m"><b style="color:var(--ink)">Top of every page:</b> “Prototype: data still being checked.”, Projects, About</p><p class="s m"><b style="color:var(--ink)">Bottom of every page:</b> “Every fact has a source.” in yellow, with the buttons to send one and to see how it works; links, contact, data license</p><p class="s m">Waiting: the Timeline page. Its data is kept.</p></div>''')
+<div class="cols" style="grid-template-columns:1fr 1.5fr 1fr;gap:40px"><p class="s m"><b style="color:var(--ink)">Top of every page:</b> “Prototype: data still being checked.”, Projects, About, and the language switch</p><p class="s m"><b style="color:var(--ink)">Bottom of every page:</b> “Every fact has a source.” in yellow, with the buttons to send one and to see how it works; links, contact, data license</p><p class="s m">Waiting: the Timeline page. Its data is kept.</p></div>''')
 
 
 def fields(name, note, items, style=''):
@@ -156,8 +156,8 @@ page('Rules', 'Every fact has a source and a date.', '''
     ('Sources disagree', 'Show both.'),
     ('Links disappear', 'Save an archived copy of every link.'),
     ('Corrections', 'Public and dated. The old value stays in the change log, so anyone who cited it can see what changed. Nothing is changed silently.'),
-    ('Reports from readers', 'Through “Have a source? Tell us.”, at the bottom of every page. Every report of an error gets an answer.'),
-    ('Languages', 'English is the reference. Portuguese and Spanish are hidden for now; when they return, they follow within a week. Names of laws, companies and places stay in their original language.'),
+    ('Reports from readers', 'Through “Send a source”, at the bottom of every page. Every report of an error gets an answer.'),
+    ('Languages', 'English is the reference. Portuguese is live; Spanish waits for a native reader. The site can’t be updated while a translation is missing. Names of companies and places, and source titles, stay in the original.'),
     ('Style', 'Plain words, short sentences. Describe; don’t advocate. No judging adjectives.'),
     ('Independence', 'No money from the companies or governments the site covers. All funding is listed on About. The same rules for every country.')]) + '</div>')
 
@@ -197,7 +197,7 @@ page('Naming and versions', '', table(['Thing', 'Rule', 'Example'], [
     ['Dates', 'Year-month-day, everywhere', '2026-12-13'], ['Briefs in Drive', 'Date, project id, “brief”', '2026-12-14 serra-verde brief'],
     ['Data versions', '0.1, 0.2… one for each release; 1.0 at ' + todo('milestone to fill in'), '0.1'], ['Blueprint', 'New version when the structure or the look changes', 'Blueprint v' + VERSION]], '22% 48% 30%', 'tight') +
      '<div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:72px">' + folders('Google Drive', [('00 Blueprint', 'every version'), ('01 Data', 'the Sheet'), ('02 To review', 'new briefs'), ('03 Approved', ''), ('04 Published', ''), ('05 Brand book', ''), ('06 Instructions', '')]) +
-     folders('GitHub', [('data/', 'approved rows'), ('build.py', 'checks the data, builds the pages'), ('tools/', 'maps and the project page'), ('assets/', 'styles, fonts, photo'), ('public/', 'the finished site'), ('blueprint/', 'every version')]) +
+     folders('GitHub', [('data/', 'approved rows, translations'), ('build.py', 'checks the data, builds the pages'), ('tools/', 'maps and the project page'), ('assets/', 'styles, fonts, photo'), ('public/', 'the finished site'), ('blueprint/', 'every version')]) +
      '<div class="panel" style="align-self:start"><h2>Why the numbers</h2><p class="big" style="font-size:30px;margin-top:8px">Same order everywhere.</p><p class="m" style="margin-top:10px">Numbers keep the Drive folders in place.</p></div></div>')
 
 page('Rhythm and upkeep', '', '<div style="display:grid;gap:34px">' + rows([
@@ -219,13 +219,13 @@ page('Decisions and history', '', table(['Decision, all in December 2026', 'Why'
     ['Name: cosmosmello, for now', 'You already own the domain; a final name can come later'], ['Launch with 3 projects', 'Three excellent pages beat thirty thin ones'],
     ['Data in a Google Sheet, site on Vercel, master copy in GitHub', 'Easy to edit, free to run, every version kept'], ['Weekly research, published only after approval', 'Speed from automation, trust from your review'],
     ['Location map on each project page; corridors, compare, email and videos come later', 'The map helps now; the rest needs dozens of projects'], ['Data free under CC BY 4.0; no paywall, no ads', 'Citations are the point; ads cheapen research'],
-    ['English is the reference; Portuguese, Spanish, How to cite and data downloads hidden for now', 'Simpler launch; they return when ready'], ['New Blueprint version only when the structure or the look changes', 'Weekly data updates leave both alone'],
+    ['English is the reference; Portuguese is live; Spanish, How to cite and data downloads wait', 'Each returns when it is checked'], ['New Blueprint version only when the structure or the look changes', 'Weekly data updates leave both alone'],
     ['Scope: any project, anywhere, that involves a country of the Americas and crosses a border', 'Replaces “projects in the Americas”; purely domestic projects stay out'],
     ['Fill the site country by country: United States, Brazil, then by size of economy', 'One person checks everything, so it grows at a pace that can be trusted'], ['Cards are projects, pills are buttons, color means status', 'People see at once where to click'],
     ['The standard project page (the Template) is the page of every project; the database is built from it', 'Show what matters first, then look for exactly that data'],
     ['No Timeline page yet, no Template page; a “Prototype” line on every page', 'Fewer pages until the checked data is in']], '60% 40%', 'dec') + '''<style>.dec th,.dec td{font-size:16px;line-height:22px;padding-top:4px;padding-bottom:4px}.dec tbody th{font-weight:600}.hist{display:grid;grid-template-columns:repeat(7,1fr);gap:12px 20px}.hist p{font-size:14px;line-height:19px}</style>
 <div class="panel"><h2 style="margin-bottom:12px">Version history</h2><ol class="hist">''' + ''.join(f'<li><p class="big" style="font-size:28px;line-height:32px">{v}</p><p class="m" style="margin-bottom:6px">{d} December</p><p>{t}</p></li>' for v, d, t in [
-    ('0.1 to 0.6', '13 to 28', 'From 3 projects to 39; maps, status colors, the Template'), ('0.7', 29, 'New look, matching the Template; facts corrected'), ('0.8', 29, 'New scope and headline; Template is the project page'), ('0.9', 30, 'New look; new Home with a moving map; every project uses the Template'), ('0.10', 30, 'Money: one line for each funder, its payments behind a button'), ('0.11', 30, 'Simpler Home: country shapes and three drawn cards'), ('0.12', 30, 'White look with thin lines on every page; yellow source row everywhere; maps without borders')]) + '''</ol></div>
+    ('0.1 to 0.7', '13 to 29', 'From 3 projects to 39; maps, status colors, the Template and its look'), ('0.8', 29, 'New scope and headline; Template is the project page'), ('0.9', 30, 'New look; new Home with a moving map; every project uses the Template'), ('0.10', 30, 'Money: one line for each funder, its payments behind a button'), ('0.11', 30, 'Simpler Home: country shapes and three drawn cards'), ('0.12', 30, 'White look with thin lines on every page; yellow source row everywhere; maps without borders'), ('0.13', 31, 'Portuguese, with a switch in the top bar; fewer lines on Home')]) + '''</ol></div>
 <p><b>To update it:</b> <span class="m">change the site and the Blueprint in the same step, give it a new version number, and save a copy in Drive and in GitHub.</span></p>''')
 
 

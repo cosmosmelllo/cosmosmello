@@ -8,7 +8,7 @@ The build stops with a list of problems if any check fails.
 """
 import csv, html, os, re, shutil, sys, datetime, unicodedata
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', x) for x in ('', 'database')]
-import mapsvg, project_page, read_sheet, scenes, shapes, worldmap
+import mapsvg, project_page, read_sheet, scenes, shapes, translate, worldmap
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +28,7 @@ SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Di
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
 GROUPS = {'Infrastructure': ['Transport', 'Energy', 'Digital', 'Water', 'Public works'], 'Mining': ['Mining'], 'Finance': ['Finance']}
 SHOW_TIMELINE = False  # the Timeline page waits, with its data kept in agreements.csv; True brings back the page and its links
+LANGUAGES = ['pt']  # translations that are live; Spanish ('es') is written and checked, and waits for a native speaker to read it
 PROTOTYPE = True  # the line at the top of every page; False removes it when the checked data is in
 STATUSES = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating', 'Suspended', 'Cancelled']
 REQUIRED = {
@@ -238,8 +239,34 @@ def source_row(about='', gaps=()):
     return f'''<aside class="plain" aria-labelledby="source-row"><div class="wrap"><div><h2 id="source-row">Every fact has a source.</h2><p>When we can’t find one, we say so. If you have it, tell us.</p></div><div class="browse"><a class="btn" href="{source_link(about, gaps)}">Send a source</a><a class="btn line" href="/about/#methodology">How it works</a></div></div></aside>'''
 
 
-def page(path, title, body, desc='An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.', active='', about='', gaps=()):
-    """about, gaps: the project's name and what is missing in it, written into the source email."""
+ORGS = [o for o in DB['Organizations']] + D['actors']
+NAMES = {n.removeprefix(x) for o in ORGS for n in (o['name'], o.get('legal_name') or '') if n for x in ('', 'The ')}
+NAMES.add('Mikael Mello')
+PLACES = {p.get('location') or p.get('place') for p in live} | {p['place'] for p in DBP.values()}
+TRANSLATORS = {k: translate.Translator(os.path.join(ROOT, 'data', 'translations.csv'), k, COUNTRIES.values(), NAMES) for k in ('pt', 'es')}
+untranslated = []
+
+
+def write(path, lang, doc):
+    path = path if lang == 'en' else f'/{lang}{path}'
+    dest = os.path.join(OUT, *path.strip('/').split('/'), 'index.html')
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, 'w') as f:
+        f.write(doc.replace('<!--alternates-->', translate.head_links(PATHS[-1], LANGUAGES)).replace('<!--switch-->', translate.switch(PATHS[-1], lang, LANGUAGES)))
+
+
+PATHS = []
+
+
+def by_name(doc):
+    """The projects and the countries, in the order of their translated names."""
+    key = lambda x: unicodedata.normalize('NFD', re.search(r'>([^<]+)<', re.sub(r'^<tr.*?class="ptitle"', '', x, flags=re.S))[1]).encode('ascii', 'ignore').decode().lower()
+    doc = re.sub(r'(<tbody>)(.*?)(</tbody>)', lambda m: m[1] + ''.join(sorted(re.findall(r'<tr .*?</tr>', m[2], re.S), key=key)) + m[3], doc, flags=re.S)
+    return re.sub(r'(<select id="f-country"><option.*?</option>)(.*?)(</select>)', lambda m: m[1] + ''.join(sorted(re.findall(r'<option.*?</option>', m[2]), key=key)) + m[3], doc, flags=re.S)
+
+
+def page(path, title, body, desc='An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.', active='', about='', gaps=(), about_text=''):
+    """about, gaps: the project's name and what is missing in it, written into the source email. about_text: its description."""
     nav = ''.join(
         f'<a href="{href}"{" aria-current=\"page\"" if active == key else ""}>{label}</a>'
         for key, href, label in [('projects', '/projects/', 'Projects')] + [('timeline', '/timeline/', 'Timeline')] * SHOW_TIMELINE + [('about', '/about/', 'About')])
@@ -251,7 +278,8 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="preload" href="/assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<!--alternates-->
+{translate.greet(LANGUAGES) if path == '/' else ''}<link rel="preload" href="/assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/{'home' if path == '/' else 'project'}.css">
 </head>
@@ -259,7 +287,8 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 {banner}
 <header class="masthead"><div class="wrap head">
 <a class="brand" href="/">{SUN_MARK.format(c='h', c2='#111111')}<span>cosmosmello</span></a>
-<nav aria-label="Main">{nav}</nav>
+<div class="head-right"><nav aria-label="Main">{nav}</nav>
+<!--switch--></div>
 </div></header>
 <main id="main">
 {body}
@@ -272,13 +301,19 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 </div>
 <div class="foot-base"><span>© 2026 Mikael Mello · cosmosmello.com</span><span>Data license: CC BY 4.0 · Version {VERSION}</span></div>
 </div></footer>
+{translate.REMEMBER}
 </body>
 </html>
 '''
-    dest = os.path.join(OUT, path.strip('/'), 'index.html') if path != '/' else os.path.join(OUT, 'index.html')
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with open(dest, 'w') as f:
-        f.write(full)
+    PATHS.append(path)
+    write(path, 'en', full)
+    example = path.startswith('/projects/') and path != '/projects/' and path.split('/')[2] not in DBP
+    for lang, t in TRANSLATORS.items():
+        doc, gaps_ = t.page(full.replace(translate.greet(LANGUAGES), ''), PLACES, example)
+        if lang in LANGUAGES:
+            write(path, lang, by_name(doc) if path == '/projects/' else doc)
+        # The description of an example project may stay in English; everything else needs its translation
+        untranslated.extend((lang, path, x) for x in gaps_ if not (example and x in (about_text, desc)))
 
 
 def filter_data(p):
@@ -421,7 +456,7 @@ def record(p):
 
 for p in live:
     d = record(p)
-    page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', project_page.render(d), desc=p['summary'][:155], active='projects', about=p['name'], gaps=project_page.missing(d))
+    page(f'/projects/{p["id"]}/', f'{p["name"]} · cosmosmello', project_page.render(d), desc=p['summary'][:155], active='projects', about=p['name'], gaps=project_page.missing(d), about_text=p['summary'])
 
 # Home
 # The moving map: every project with the countries involved in it, spread so that neighbors don't follow each other
@@ -511,6 +546,18 @@ about = f'''<section class="hero"><div class="wrap"><div class="hero-text"><h1>A
 <section id="contact"><h2>Contact</h2><p class="body">Corrections, sources and questions: <a href="mailto:mikaelmello.p@gmail.com">mikaelmello.p@gmail.com</a>. Every report of an error gets an answer.</p></section>
 </div></div></div></section>'''
 page('/about/', 'About · cosmosmello', about, active='about')
+
+# ---------------------------------------------------------------- translation check
+if untranslated:
+    seen = {}
+    for lang, path, x in untranslated:
+        seen.setdefault((lang, x), path)
+    print(f'BUILD STOPPED. {len(seen)} texts have no translation in data/translations.csv:\n- ' + '\n- '.join(f'{lang}, {path}: {x}' for (lang, x), path in seen.items()))
+    sys.exit(1)
+
+stale = [w for w in TRANSLATORS['pt'].words if w not in TRANSLATORS['pt'].used]
+if stale:
+    warnings.append(f'{len(stale)} translations are not used by any page: ' + '; '.join(x[:60] for x in stale[:8]))
 
 # ---------------------------------------------------------------- old addresses
 # Pages that were public once send their visitors to Projects.

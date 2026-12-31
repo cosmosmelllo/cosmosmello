@@ -18,6 +18,12 @@ h2{font-size:34px;line-height:1.12;letter-spacing:-.03em}h3{font-size:18px;line-
 .masthead nav{display:flex;gap:24px;font-size:15px}
 .masthead nav a{color:#5f5f5f;text-decoration:none;padding:6px 0}.masthead nav a:hover,.masthead nav a[aria-current]{color:#111}.masthead nav a[aria-current]{font-weight:600}
 .masthead a:focus-visible{outline-color:#111}
+/* the language switch: the same page in English, Portuguese or Spanish */
+.head-right{display:flex;align-items:center;gap:22px}
+.langs{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.langs a{padding:3px 8px;border-radius:5px;color:#5f5f5f;text-decoration:none;font-size:13px;line-height:20px;font-weight:500}.langs a:hover{color:#111}.langs a[aria-current]{background:#111;color:#fff}
+/* on a phone the menu goes on its own line, under the name and the languages */
+@media (max-width:560px){.head{flex-wrap:wrap;gap:6px 16px;padding-top:10px;padding-bottom:8px}.head-right{display:contents}.langs{order:2}.masthead nav{order:3;width:100%}}
 /* the opening of every page: white, words on the left and the map on the right. Home has its own in home.css */
 .hero{background:#fff;border-bottom:1px solid var(--line)}
 .hero .wrap{display:grid;padding:0}.hero .wrap:has(figure){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

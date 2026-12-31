@@ -5,6 +5,7 @@
 .pp-eyebrow{margin:0;font-size:15px;line-height:22px;color:var(--soft)}
 .pp-hero h1{margin:12px 0 0;font-size:clamp(38px,4.9vw,58px);line-height:1.02;letter-spacing:-.055em;font-weight:600}
 .pp-lead{margin:20px 0 0;max-width:32em;font-size:18px;line-height:28px;color:var(--soft)}
+.pp-example{margin:16px 0 0;font-size:14px;line-height:20px;color:var(--soft)}
 /* maps: gray land that fades into the page, the host country in yellow, no frame */
 .pp-map{display:block;width:100%;height:auto}
 .pp-near,.pp-host{stroke:#fff;stroke-width:1;stroke-linejoin:round}.pp-near{fill:#ececec}.pp-host{fill:#e8c46e}.pp-map polyline{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.pp-map polyline.in{stroke:#a84a28;stroke-width:3.5}.pp-map text{font-size:16px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#191e1a}.pp-map text.water{fill:#5f5f5f}.pp-map circle{fill:#a84a28;stroke:#fff;stroke-width:3}
@@ -69,3 +70,4 @@
 /* map of all projects, on the Projects page */
 .pp-map .pp-dot{fill:var(--river);stroke:#fff;stroke-width:1.5}
 .pp-chain .pp-share{margin:3px 0 0;line-height:19px}.pp-many{font-size:clamp(24px,2.6vw,32px);line-height:1.2;letter-spacing:-.03em}.pp-many span{display:block}.pp-many span+span{margin-top:14px}
+@media(max-width:560px){.pp-money td:last-child{white-space:normal}}

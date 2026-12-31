@@ -1,0 +1,316 @@
+where,english,portuguese,spanish
+frame,Prototype: data still being checked.,Protótipo: os dados ainda estão sendo verificados.,Prototipo: los datos aún se están verificando.
+frame,Projects,Projetos,Proyectos
+frame,About,Sobre,Acerca de
+frame,Main,Principal,Principal
+frame,Footer,Rodapé,Pie de página
+frame,Every fact has a source.,Todo dado tem uma fonte.,Todo dato tiene una fuente.
+frame,"When we can’t find one, we say so. If you have it, tell us.","Quando não encontramos a fonte, dizemos. Se você tem, conte para nós.","Cuando no la encontramos, lo decimos. Si usted la tiene, cuéntenos."
+frame,Send a source,Enviar uma fonte,Enviar una fuente
+frame,How it works,Como funciona,Cómo funciona
+frame,"Independent research project, Los Angeles and Manaus.","Projeto de pesquisa independente, Los Angeles e Manaus.","Proyecto de investigación independiente, Los Ángeles y Manaos."
+frame,Data license: CC BY 4.0 · Version 0.1,Licença dos dados: CC BY 4.0 · Versão 0.1,Licencia de los datos: CC BY 4.0 · Versión 0.1
+frame,"An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.","Um repositório aberto, com fontes, dos projetos que conectam as Américas ao mundo e do dinheiro por trás deles.","Un repositorio abierto, con fuentes, de los proyectos que conectan las Américas con el mundo y del dinero que hay detrás."
+frame,Source for cosmosmello,Fonte para o cosmosmello,Fuente para cosmosmello
+frame,What I found:,O que encontrei:,Lo que encontré:
+frame,Link to the source:,Link da fonte:,Enlace a la fuente:
+frame,build company,construtora,empresa constructora
+frame,owners,donos,dueños
+frame,operator,operador,operador
+frame,authorities,autoridades,autoridades
+frame,total cost,custo total,costo total
+frame,funders,financiadores,financiadores
+about,"How projects are chosen, how facts are checked, and who is behind the work.","Como os projetos são escolhidos, como os dados são verificados e quem está por trás do trabalho.","Cómo se eligen los proyectos, cómo se verifican los datos y quién está detrás del trabajo."
+about,Methodology,Metodologia,Metodología
+about,What is included,O que entra,Qué se incluye
+about,A project is tracked when it meets all four rules:,Um projeto é acompanhado quando cumpre as quatro regras:,Un proyecto se sigue cuando cumple las cuatro reglas:
+about,The Americas.,As Américas.,Las Américas.
+about,"At least one country of the Americas hosts, pays for, owns, operates or builds it, or has any part in its ownership or direction. The site can be anywhere in the world.","Pelo menos um país das Américas abriga, paga, possui, opera ou constrói o projeto, ou tem qualquer participação na sua propriedade ou direção. O local pode ser em qualquer lugar do mundo.","Al menos un país de las Américas alberga, paga, posee, opera o construye el proyecto, o tiene cualquier participación en su propiedad o dirección. El sitio puede estar en cualquier lugar del mundo."
+about,Sector.,Setor.,Sector.
+about,"It is infrastructure, mining or finance. Infrastructure means transport, energy, digital, water, and public works such as hospitals, schools and housing.","É infraestrutura, mineração ou finanças. Infraestrutura quer dizer transporte, energia, digital, água e obras públicas, como hospitais, escolas e moradia.","Es infraestructura, minería o finanzas. Infraestructura significa transporte, energía, digital, agua y obras públicas, como hospitales, escuelas y vivienda."
+about,Border.,Fronteira.,Frontera.
+about,"It crosses a border: it uses foreign money or a foreign company, or moves goods, energy or data across a border.","Cruza uma fronteira: usa dinheiro estrangeiro ou uma empresa estrangeira, ou leva mercadorias, energia ou dados de um país a outro.","Cruza una frontera: usa dinero extranjero o una empresa extranjera, o lleva mercancías, energía o datos de un país a otro."
+about,Evidence.,Provas.,Pruebas.
+about,"It is more than an announcement, and its key facts can be sourced. This includes works that were never announced and are being built outside government control. Those need two independent sources.","É mais do que um anúncio, e seus dados principais têm fonte. Isso inclui obras que nunca foram anunciadas e estão sendo feitas fora do controle do governo. Essas precisam de duas fontes independentes.","Es más que un anuncio, y sus datos principales tienen fuente. Esto incluye obras que nunca se anunciaron y se construyen fuera del control del gobierno. Esas necesitan dos fuentes independientes."
+about,How it is verified,Como é verificado,Cómo se verifica
+about,"Every fact carries a source and a date. Sources are ranked: official documents first, then company filings, then established news outlets, then research and NGO reports. Contested facts need two independent sources; when sources disagree, both are shown.","Todo dado tem uma fonte e uma data. As fontes seguem uma ordem: primeiro os documentos oficiais, depois os documentos entregues pelas empresas aos reguladores, depois os veículos de imprensa estabelecidos e, por fim, pesquisas e relatórios de ONGs. Dados contestados precisam de duas fontes independentes; quando as fontes discordam, mostramos as duas.","Todo dato lleva una fuente y una fecha. Las fuentes siguen un orden: primero los documentos oficiales, luego los documentos que las empresas presentan a los reguladores, luego los medios de prensa establecidos y, por último, los estudios y los informes de ONG. Los datos en disputa necesitan dos fuentes independientes; cuando las fuentes no coinciden, se muestran ambas."
+about,Statuses,Situações,Estados
+about,A public plan; no license or money yet,Um plano público; ainda sem licença nem dinheiro,Un plan público; aún sin licencia ni dinero
+about,"Permits requested, studies under way","Licenças pedidas, estudos em andamento","Permisos solicitados, estudios en curso"
+about,Main permit granted,Licença principal concedida,Permiso principal otorgado
+about,Works started on site,Obras iniciadas no local,Obras iniciadas en el sitio
+about,In regular use,Em uso regular,En uso regular
+about,"Stopped by a court, regulator or owner","Parado por um tribunal, um regulador ou o dono","Detenido por un tribunal, un regulador o el dueño"
+about,Officially abandoned,Abandonado oficialmente,Abandonado oficialmente
+about,Money,Dinheiro,Dinero
+about,"Amounts appear in the currency the source uses, with US dollars beside them, converted at the rate on the announcement date and not adjusted for inflation. Each figure says what kind of money it is: a loan, an investment, a grant or a guarantee.","Os valores aparecem na moeda usada pela fonte, com o valor em dólares ao lado, convertido pela cotação da data do anúncio e sem correção pela inflação. Cada valor diz que tipo de dinheiro é: empréstimo, investimento, doação ou garantia.","Los montos aparecen en la moneda que usa la fuente, con el valor en dólares al lado, convertido al tipo de cambio de la fecha del anuncio y sin ajuste por inflación. Cada cifra dice qué tipo de dinero es: préstamo, inversión, donación o garantía."
+about,Corrections,Correções,Correcciones
+about,"Corrections are public and dated. The old value stays in the change log, so anyone who cited it can see what changed.","As correções são públicas e têm data. O valor antigo fica no registro de mudanças, para que quem o citou possa ver o que mudou.","Las correcciones son públicas y llevan fecha. El valor anterior queda en el registro de cambios, para que quien lo haya citado pueda ver qué cambió."
+about,"cosmosmello is an independent research project by Mikael Mello. He grew up in Manaus, where the Rio Negro and the Solimões run side by side before they mix, and studies Global Studies at UCLA. Brazil and the United States are his two homes.","O cosmosmello é um projeto de pesquisa independente de Mikael Mello. Ele cresceu em Manaus, onde o Rio Negro e o Solimões correm lado a lado antes de se misturar, e estuda Global Studies na UCLA. O Brasil e os Estados Unidos são suas duas casas.","cosmosmello es un proyecto de investigación independiente de Mikael Mello. Creció en Manaos, donde el río Negro y el Solimões corren lado a lado antes de mezclarse, y estudia Global Studies en la UCLA. Brasil y Estados Unidos son sus dos hogares."
+about,Independence,Independência,Independencia
+about,cosmosmello takes no money from the companies or governments it covers. Any funding will be listed here. The same rules apply to every country.,O cosmosmello não recebe dinheiro das empresas nem dos governos que aparecem aqui. Qualquer financiamento será listado nesta página. As mesmas regras valem para todos os países.,cosmosmello no recibe dinero de las empresas ni de los gobiernos que aparecen aquí. Cualquier financiamiento se publicará en esta página. Las mismas reglas valen para todos los países.
+about,Contact,Contato,Contacto
+about,"Corrections, sources and questions:","Correções, fontes e perguntas:","Correcciones, fuentes y preguntas:"
+about,. Every report of an error gets an answer.,. Todo aviso de erro recebe uma resposta.,. Todo aviso de error recibe una respuesta.
+home,cosmosmello: the projects that connect the Americas to the world,cosmosmello: os projetos que conectam as Américas ao mundo,cosmosmello: los proyectos que conectan las Américas con el mundo
+home,The projects that connect the Americas to the world.,Os projetos que conectam as Américas ao mundo.,Los proyectos que conectan las Américas con el mundo.
+home,"Mines, ports, railways and power lines across borders: who builds them, who owns them, and who pays.","Minas, portos, ferrovias e linhas de energia que cruzam fronteiras: quem constrói, quem é dono e quem paga.","Minas, puertos, ferrocarriles y líneas eléctricas que cruzan fronteras: quién los construye, quién es el dueño y quién paga."
+home,Pause,Pausar,Pausar
+home,Play,Continuar,Continuar
+home,Next,Próximo,Siguiente
+home,Who is behind what?,Quem está por trás de quê?,¿Quién está detrás de qué?
+home,The five countries in the most projects.,Os cinco países presentes em mais projetos.,Los cinco países presentes en más proyectos.
+home,"Ports, roads and railways","Portos, estradas e ferrovias","Puertos, carreteras y ferrocarriles"
+home,They carry goods and people from one country to another.,Levam mercadorias e pessoas de um país a outro.,Llevan mercancías y personas de un país a otro.
+home,"Oil, gas and electricity. Produced in one country, they can power homes in another.","Petróleo, gás e eletricidade. Produzidos em um país, podem levar energia a casas em outro.","Petróleo, gas y electricidad. Producidos en un país, pueden dar energía a hogares en otro."
+home,Mines,Minas,Minas
+home,"The metals inside phones, cars and batteries start here, and travel the world.","Os metais dos celulares, carros e baterias começam aqui e viajam o mundo.","Los metales de los teléfonos, autos y baterías empiezan aquí y viajan por el mundo."
+home,See all projects,Ver todos os projetos,Ver todos los proyectos
+home,Example data for now. It changes as real projects are added.,"Por enquanto, os dados são de exemplo. Eles mudam conforme projetos reais entram.","Por ahora, los datos son de ejemplo. Cambian a medida que se agregan proyectos reales."
+projects page,"Projects that involve a country of the Americas and cross a border, through money, companies or trade. Each one is past the announcement stage and sourced.","Projetos que envolvem um país das Américas e cruzam uma fronteira, por dinheiro, empresas ou comércio. Todos já passaram da fase de anúncio e têm fontes.","Proyectos que involucran a un país de las Américas y cruzan una frontera, por dinero, empresas o comercio. Todos ya pasaron la etapa de anuncio y tienen fuentes."
+projects page,All,Todos,Todos
+projects page,Infrastructure,Infraestrutura,Infraestructura
+projects page,All infrastructure,Toda a infraestrutura,Toda la infraestructura
+projects page,Status,Situação,Estado
+projects page,Any status,Qualquer situação,Cualquier estado
+projects page,Any country,Qualquer país,Cualquier país
+projects page,Project,Projeto,Proyecto
+projects page,Sector,Setor,Sector
+projects page,No projects match these filters.,Nenhum projeto corresponde a esses filtros.,Ningún proyecto coincide con estos filtros.
+projects page,Filter projects,Filtrar projetos,Filtrar proyectos
+projects page,Kinds of infrastructure,Tipos de infraestrutura,Tipos de infraestructura
+words that combine,Transport,Transporte,Transporte
+words that combine,Energy,Energia,Energía
+words that combine,Mining,Mineração,Minería
+words that combine,Digital,Digital,Digital
+words that combine,Water,Água,Agua
+words that combine,Public works,Obras públicas,Obras públicas
+words that combine,Finance,Finanças,Finanzas
+words that combine,Announced,Anunciado,Anunciado
+words that combine,In licensing,Em licenciamento,En trámite de permisos
+words that combine,Licensed,Licenciado,Con permisos
+words that combine,Under construction,Em construção,En construcción
+words that combine,Operating,Em operação,En operación
+words that combine,Suspended,Suspenso,Suspendido
+words that combine,Cancelled,Cancelado,Cancelado
+words that combine,Host,Abriga o projeto,Alberga el proyecto
+words that combine,Owner,Dono,Dueño
+words that combine,Builder,Construtor,Constructor
+words that combine,Funder,Financiador,Financiador
+words that combine,Company,Empresa,Empresa
+words that combine,State-owned company,Empresa estatal,Empresa estatal
+words that combine,Government,Governo,Gobierno
+words that combine,Private,Privada,Privada
+words that combine,State-owned,Estatal,Estatal
+words that combine,Public,Pública,Pública
+words that combine,Public and private,Pública e privada,Pública y privada
+words that combine,International,Internacional,Internacional
+words that combine,Loan,Empréstimo,Préstamo
+words that combine,still owed,ainda em aberto,aún por pagar
+words that combine,repaid,quitado,pagado
+words that combine,Royalty,Royalty,Regalía
+words that combine,continues,continua,continúa
+words that combine,Official,Oficial,Oficial
+words that combine,Research,Pesquisa,Investigación
+words that combine,News,Imprensa,Prensa
+countries,Argentina,Argentina,Argentina
+countries,Australia,Austrália,Australia
+countries,Bermuda,Bermudas,Bermudas
+countries,Bolivia,Bolívia,Bolivia
+countries,Brazil,Brasil,Brasil
+countries,Canada,Canadá,Canadá
+countries,Chile,Chile,Chile
+countries,China,China,China
+countries,Colombia,Colômbia,Colombia
+countries,Dominican Republic,República Dominicana,República Dominicana
+countries,Ecuador,Equador,Ecuador
+countries,El Salvador,El Salvador,El Salvador
+countries,France,França,Francia
+countries,Guernsey,Guernsey,Guernsey
+countries,Guyana,Guiana,Guyana
+countries,Japan,Japão,Japón
+countries,Malaysia,Malásia,Malasia
+countries,Mexico,México,México
+countries,Norway,Noruega,Noruega
+countries,Panama,Panamá,Panamá
+countries,Paraguay,Paraguai,Paraguay
+countries,Peru,Peru,Perú
+countries,Portugal,Portugal,Portugal
+countries,Russia,Rússia,Rusia
+countries,South Korea,Coreia do Sul,Corea del Sur
+countries,Spain,Espanha,España
+countries,Suriname,Suriname,Surinam
+countries,Switzerland,Suíça,Suiza
+countries,The Bahamas,Bahamas,Bahamas
+countries,Turkey,Turquia,Turquía
+countries,United Kingdom,Reino Unido,Reino Unido
+countries,United States,Estados Unidos,Estados Unidos
+countries,Uruguay,Uruguai,Uruguay
+countries,Venezuela,Venezuela,Venezuela
+project page,Countries,Países,Países
+project page,Country,País,País
+project page,Build company,Construtora,Empresa constructora
+project page,Details,Detalhes,Detalles
+project page,Role,Função,Función
+project page,Type,Tipo,Tipo
+project page,Legal name,Razão social,Razón social
+project page,Not found,Não encontrado,No encontrado
+project page,Role not found,Função não encontrada,Función no encontrada
+project page,Share not found,Participação não encontrada,Participación no encontrada
+project page,The sources we checked don’t name the company building it.,As fontes que consultamos não dizem qual empresa está construindo.,Las fuentes que consultamos no dicen qué empresa lo construye.
+project page,Owner and operator,Dono e operador,Dueño y operador
+project page,Owned by,Pertence a,Pertenece a
+project page,Held through,Por meio de,A través de
+project page,Operated by,Operado por,Operado por
+project page,From the owner down to the project,Do dono até o projeto,Del dueño hasta el proyecto
+project page,A company created to hold this project,Uma empresa criada para ter este projeto,Una empresa creada para tener este proyecto
+project page,No separate company,Sem empresa separada,Sin empresa separada
+project page,The owners hold the project directly,Os donos têm o projeto diretamente,Los dueños tienen el proyecto directamente
+project page,Runs the project day to day,Cuida do projeto no dia a dia,Maneja el proyecto en el día a día
+project page,Authorities,Autoridades,Autoridades
+project page,Organization,Organização,Organización
+project page,Power over the project,Poder sobre o projeto,Poder sobre el proyecto
+project page,Date,Data,Fecha
+project page,Amount,Valor,Monto
+project page,Not confirmed,Não confirmado,No confirmado
+project page,Amount not found,Valor não encontrado,Monto no encontrado
+project page,Funder and country not found,Financiador e país não encontrados,Financiador y país no encontrados
+project page,Total cost of the project,Custo total do projeto,Costo total del proyecto
+project page,Sources,Fontes,Fuentes
+project page,Show fewer,Mostrar menos,Mostrar menos
+project page,Approximate position.,Posição aproximada.,Posición aproximada.
+project page,Approximate route.,Trajeto aproximado.,Trazado aproximado.
+project page,This project is an example for now. Its description is in English.,"Por enquanto, este projeto é um exemplo. A descrição está em inglês.","Por ahora, este proyecto es un ejemplo. La descripción está en inglés."
+money kinds on the example projects,Approved cost of the first stage,Custo aprovado da primeira etapa,Costo aprobado de la primera etapa
+money kinds on the example projects,"Both contracts together, approximate","Os dois contratos juntos, valor aproximado","Los dos contratos juntos, valor aproximado"
+money kinds on the example projects,"Bridge cost, approximate","Custo da ponte, valor aproximado","Costo del puente, valor aproximado"
+money kinds on the example projects,"Construction contract, approximate","Contrato de construção, valor aproximado","Contrato de construcción, valor aproximado"
+money kinds on the example projects,Estimated cost,Custo estimado,Costo estimado
+money kinds on the example projects,Estimated cost of the first phase,Custo estimado da primeira fase,Costo estimado de la primera fase
+money kinds on the example projects,"Estimated cost, July 2025","Custo estimado, julho de 2025","Costo estimado, julio de 2025"
+money kinds on the example projects,"Estimated initial capital cost, from a 2022 study","Custo inicial estimado, de um estudo de 2022","Costo inicial estimado, de un estudio de 2022"
+money kinds on the example projects,Expected investment,Investimento previsto,Inversión prevista
+money kinds on the example projects,Forecast total investment,Investimento total previsto,Inversión total prevista
+money kinds on the example projects,Initial investment announced; the total is reported at over R$200 billion,Investimento inicial anunciado; o total noticiado passa de R$ 200 bilhões,Inversión inicial anunciada; el total informado supera los R$200.000 millones
+money kinds on the example projects,Investment committed,Investimento comprometido,Inversión comprometida
+money kinds on the example projects,Loan from a group of banks,Empréstimo de um grupo de bancos,Préstamo de un grupo de bancos
+money kinds on the example projects,"Loan, amount paid not found","Empréstimo, valor pago não encontrado","Préstamo, monto pagado no encontrado"
+money kinds on the example projects,"Loan, paid so far","Empréstimo, pago até agora","Préstamo, pagado hasta ahora"
+money kinds on the example projects,"Loans, together, amount paid not found","Empréstimos somados, valor pago não encontrado","Préstamos sumados, monto pagado no encontrado"
+money kinds on the example projects,"Pipeline cost, approximate","Custo do gasoduto, valor aproximado","Costo del gasoducto, valor aproximado"
+money kinds on the example projects,Planned investment,Investimento planejado,Inversión planificada
+money kinds on the example projects,"Planned investment, approximate","Investimento planejado, valor aproximado","Inversión planificada, valor aproximado"
+money kinds on the example projects,Private investment,Investimento privado,Inversión privada
+money kinds on the example projects,Reported cost,Custo noticiado,Costo informado
+money kinds on the example projects,Reported cost of the terminal,Custo noticiado do terminal,Costo informado de la terminal
+money kinds on the example projects,Reported cost; another estimate is US$400 million,Custo noticiado; outra estimativa é de US$ 400 milhões,Costo informado; otra estimación es de US$400 millones
+money kinds on the example projects,Reported cost; another report says R$23 billion,Custo noticiado; outra fonte diz R$ 23 bilhões,Costo informado; otra fuente dice R$23.000 millones
+money kinds on the example projects,Reported cost; first estimated at US$10.5 billion,"Custo noticiado; a primeira estimativa era de US$ 10,5 bilhões",Costo informado; la primera estimación era de US$10.500 millones
+money kinds on the example projects,"Total financing: US$420 million debt, US$245 million equity","Financiamento total: US$ 420 milhões em dívida, US$ 245 milhões em capital próprio","Financiamiento total: US$420 millones en deuda, US$245 millones en capital propio"
+money kinds on the example projects,Total investment,Investimento total,Inversión total
+money kinds on the example projects,"Total investment, approximate","Investimento total, valor aproximado","Inversión total, valor aproximado"
+money kinds on the example projects,"World Bank and Inter-American Development Bank loans, December 2025","Empréstimos do Banco Mundial e do Banco Interamericano de Desenvolvimento, dezembro de 2025","Préstamos del Banco Mundial y del Banco Interamericano de Desarrollo, diciembre de 2025"
+project names and their line on Home,Ports of Acajutla and La Unión,Portos de Acajutla e La Unión,Puertos de Acajutla y La Unión
+project names and their line on Home,A Turkish company expands El Salvador’s ports,Uma empresa turca amplia os portos de El Salvador,Una empresa turca amplía los puertos de El Salvador
+project names and their line on Home,Port of Chancay,Porto de Chancay,Puerto de Chancay
+project names and their line on Home,Peru’s Chinese-controlled port to Asia,"O porto do Peru para a Ásia, sob controle chinês","El puerto de Perú hacia Asia, bajo control chino"
+project names and their line on Home,LNG Canada Phase 2,LNG Canada Fase 2,LNG Canada Fase 2
+project names and their line on Home,Canada’s gas export plant doubles in size,A usina de exportação de gás do Canadá dobra de tamanho,La planta de exportación de gas de Canadá duplica su tamaño
+project names and their line on Home,Rosarito Desalination Plant,Usina de Dessalinização de Rosarito,Planta Desaladora de Rosarito
+project names and their line on Home,Drinking water from the sea for Tijuana,"Água do mar, potável, para Tijuana",Agua potable del mar para Tijuana
+project names and their line on Home,Tía María Copper,Cobre Tía María,Cobre Tía María
+project names and their line on Home,"A copper mine in southern Peru, half built","Uma mina de cobre no sul do Peru, metade construída","Una mina de cobre en el sur de Perú, a medio construir"
+project names and their line on Home,Autazes Potash Project,Projeto Potássio Autazes,Proyecto de Potasa Autazes
+project names and their line on Home,A planned fertilizer mine in the Amazon,Uma mina de fertilizante planejada na Amazônia,Una mina de fertilizante planificada en la Amazonía
+project names and their line on Home,Cobre Panamá,Cobre Panamá,Cobre Panamá
+project names and their line on Home,A giant copper mine closed since 2023,"Uma mina de cobre gigante, fechada desde 2023","Una mina de cobre gigante, cerrada desde 2023"
+project names and their line on Home,Manzanillo Power Land,Manzanillo Power Land,Manzanillo Power Land
+project names and their line on Home,A large gas power plant paid for by foreign banks,Uma grande usina a gás paga por bancos estrangeiros,Una gran central a gas pagada por bancos extranjeros
+project names and their line on Home,Saguaro Energía LNG,Saguaro Energía LNG,Saguaro Energía LNG
+project names and their line on Home,A gas export plant blocked by whale lawsuits,Uma usina de exportação de gás parada por ações em defesa das baleias,Una planta de exportación de gas frenada por demandas en defensa de las ballenas
+project names and their line on Home,Trion Oil Field,Campo de Petróleo Trion,Campo Petrolero Trion
+project names and their line on Home,Mexico’s first ultra-deepwater oil field,O primeiro campo de petróleo do México em águas ultraprofundas,El primer campo petrolero de México en aguas ultraprofundas
+project names and their line on Home,Bacalhau Oil Field,Campo de Petróleo Bacalhau,Campo Petrolero Bacalhau
+project names and their line on Home,A deep-sea oil field run by a foreign company,Um campo de petróleo em mar profundo operado por uma empresa estrangeira,Un campo petrolero en aguas profundas operado por una empresa extranjera
+project names and their line on Home,Colossus Rare Earths,Terras Raras Colossus,Tierras Raras Colossus
+project names and their line on Home,A rare earths mine in a licensing dispute,Uma mina de terras raras em disputa de licenciamento,Una mina de tierras raras en disputa por sus permisos
+project names and their line on Home,Paysandú E-fuels Plant,Usina de E-combustíveis de Paysandú,Planta de E-combustibles de Paysandú
+project names and their line on Home,A plant to make fuel from green hydrogen,Uma usina para fazer combustível com hidrogênio verde,Una planta para hacer combustible con hidrógeno verde
+project names and their line on Home,Salvador–Itaparica Bridge,Ponte Salvador–Itaparica,Puente Salvador–Itaparica
+project names and their line on Home,A 12-kilometre bridge built by Chinese companies,Uma ponte de 12 quilômetros feita por empresas chinesas,Un puente de 12 kilómetros hecho por empresas chinas
+project names and their line on Home,"UC-105 Road, Ucayali","Estrada UC-105, Ucayali","Carretera UC-105, Ucayali"
+project names and their line on Home,"An Amazon road reported as illegal, near Brazil","Uma estrada na Amazônia denunciada como ilegal, perto do Brasil","Una carretera en la Amazonía denunciada como ilegal, cerca de Brasil"
+project names and their line on Home,New Providence Hospital,Hospital de New Providence,Hospital de New Providence
+project names and their line on Home,A Bahamas hospital built with a Chinese loan,Um hospital nas Bahamas feito com empréstimo chinês,Un hospital en Bahamas hecho con un préstamo chino
+project names and their line on Home,Gordie Howe International Bridge,Ponte Internacional Gordie Howe,Puente Internacional Gordie Howe
+project names and their line on Home,A new bridge between Detroit and Windsor,Uma nova ponte entre Detroit e Windsor,Un nuevo puente entre Detroit y Windsor
+project names and their line on Home,Pecém Data Center,Data Center do Pecém,Centro de Datos de Pecém
+project names and their line on Home,TikTok’s first data center in Latin America,O primeiro data center do TikTok na América Latina,El primer centro de datos de TikTok en América Latina
+project names and their line on Home,Santos–Guarujá Tunnel,Túnel Santos–Guarujá,Túnel Santos–Guarujá
+project names and their line on Home,Brazil’s first underwater tunnel,O primeiro túnel submerso do Brasil,El primer túnel sumergido de Brasil
+project names and their line on Home,Uyuni Lithium Plants,Usinas de Lítio de Uyuni,Plantas de Litio de Uyuni
+project names and their line on Home,Chinese and Russian lithium plants on hold,Usinas de lítio chinesas e russas paradas,Plantas de litio chinas y rusas en pausa
+project names and their line on Home,Bioceanic Route,Rota Bioceânica,Ruta Bioceánica
+project names and their line on Home,A road from Brazil to Chile's Pacific ports,Uma estrada do Brasil aos portos do Chile no Pacífico,Una carretera de Brasil a los puertos de Chile en el Pacífico
+project names and their line on Home,Graça Aranha–Silvânia Power Line,Linha de Transmissão Graça Aranha–Silvânia,Línea de Transmisión Graça Aranha–Silvânia
+project names and their line on Home,A Chinese power line across three Brazilian states,Uma linha de energia chinesa em três estados brasileiros,Una línea eléctrica china en tres estados brasileños
+project names and their line on Home,Raia Gas,Gás Raia,Gas Raia
+project names and their line on Home,Offshore gas for 15% of Brazil’s demand,Gás do mar para 15% da demanda do Brasil,Gas marino para el 15% de la demanda de Brasil
+project names and their line on Home,São Paulo–Campinas Train,Trem São Paulo–Campinas,Tren São Paulo–Campinas
+project names and their line on Home,A fast train with a Chinese partner,Um trem rápido com um sócio chinês,Un tren rápido con un socio chino
+project names and their line on Home,Vicuña Copper,Cobre Vicuña,Cobre Vicuña
+project names and their line on Home,A giant copper mine on the Argentina–Chile border,Uma mina de cobre gigante na fronteira entre Argentina e Chile,Una mina de cobre gigante en la frontera entre Argentina y Chile
+project names and their line on Home,Bogotá Metro Line 1,Linha 1 do Metrô de Bogotá,Línea 1 del Metro de Bogotá
+project names and their line on Home,"Bogotá’s first metro, built by Chinese companies","O primeiro metrô de Bogotá, feito por empresas chinesas","El primer metro de Bogotá, hecho por empresas chinas"
+project names and their line on Home,GranMorgu Oil,Petróleo GranMorgu,Petróleo GranMorgu
+project names and their line on Home,Suriname’s first offshore oil field,O primeiro campo de petróleo no mar do Suriname,El primer campo petrolero marino de Surinam
+project names and their line on Home,RegioTram de Occidente,RegioTram de Occidente,RegioTram de Occidente
+project names and their line on Home,"A commuter train into Bogotá, built by China","Um trem regional até Bogotá, feito pela China","Un tren de cercanías hacia Bogotá, hecho por China"
+project names and their line on Home,Serra Verde rare earths mine,Mina de terras raras Serra Verde,Mina de tierras raras Serra Verde
+project names and their line on Home,Brazil's only producing rare-earth mine,A única mina de terras raras em produção no Brasil,La única mina de tierras raras en producción en Brasil
+project names and their line on Home,Villeta Green Fertilizer,Fertilizante Verde de Villeta,Fertilizante Verde de Villeta
+project names and their line on Home,A green fertilizer plant stopped by a dispute,Uma fábrica de fertilizante verde parada por uma disputa,Una planta de fertilizante verde detenida por una disputa
+project names and their line on Home,Caldeira Rare Earths,Terras Raras Caldeira,Tierras Raras Caldeira
+project names and their line on Home,An Australian rare earths mine in Minas Gerais,Uma mina australiana de terras raras em Minas Gerais,Una mina australiana de tierras raras en Minas Gerais
+project names and their line on Home,Guyana Gas-to-Energy,Gás para Energia da Guiana,Gas a Energía de Guyana
+project names and their line on Home,A gas power plant for Guyana’s grid,Uma usina a gás para a rede elétrica da Guiana,Una central a gas para la red eléctrica de Guyana
+project names and their line on Home,Rincon Lithium,Lítio Rincon,Litio Rincón
+project names and their line on Home,A lithium plant in Argentina’s high desert,Uma usina de lítio no deserto de altitude da Argentina,Una planta de litio en la puna argentina
+project names and their line on Home,Southern Energy LNG,Southern Energy LNG,Southern Energy LNG
+project names and their line on Home,Floating plants to export Argentina’s gas,Usinas flutuantes para exportar o gás da Argentina,Plantas flotantes para exportar el gas de Argentina
+project names and their line on Home,Volta Grande Gold,Ouro Volta Grande,Oro Volta Grande
+project names and their line on Home,An Amazon gold mine stopped by the Supreme Court,Uma mina de ouro na Amazônia parada pelo Supremo,Una mina de oro en la Amazonía detenida por la Corte Suprema
+project names and their line on Home,Cascabel Copper,Cobre Cascabel,Cobre Cascabel
+project names and their line on Home,A Chinese-owned copper project in Ecuador,Um projeto de cobre no Equador com donos chineses,Un proyecto de cobre en Ecuador con dueños chinos
+project names and their line on Home,Humboldt Cable,Cabo Humboldt,Cable Humboldt
+project names and their line on Home,An internet cable from Chile to Australia,Um cabo de internet do Chile à Austrália,Un cable de internet de Chile a Australia
+project names and their line on Home,Río Indio Reservoir,Reservatório do Río Indio,Embalse de Río Indio
+project names and their line on Home,A new reservoir for the Panama Canal,Um novo reservatório para o Canal do Panamá,Un nuevo embalse para el Canal de Panamá
+project names and their line on Home,Thacker Pass Lithium,Lítio Thacker Pass,Litio Thacker Pass
+project names and their line on Home,A Nevada mine for battery lithium,Uma mina em Nevada para o lítio das baterias,Una mina en Nevada para el litio de las baterías
+serra verde,"A mine and processing plant for rare earths, including the metals used in strong magnets. The owner expects it to reach about 6,400 tonnes of rare earth oxides a year by the end of 2027. The US company USA Rare Earth bought it in September 2026 and has a 15-year contract to sell the output to US SIIE.","Uma mina e usina de processamento de terras raras, incluindo os metais usados em ímãs fortes. A dona espera chegar a cerca de 6.400 toneladas de óxidos de terras raras por ano até o fim de 2027. A empresa americana USA Rare Earth comprou a mina em setembro de 2026 e tem um contrato de 15 anos para vender a produção à US SIIE.","Una mina y planta de procesamiento de tierras raras, incluidos los metales que se usan en imanes potentes. La dueña espera llegar a unas 6.400 toneladas de óxidos de tierras raras al año para fines de 2027. La empresa estadounidense USA Rare Earth la compró en septiembre de 2026 y tiene un contrato de 15 años para vender la producción a US SIIE."
+serra verde,Electromechanical assembly of the processing plant,Montagem eletromecânica da usina de processamento,Montaje electromecánico de la planta de procesamiento
+serra verde,"Mine infrastructure, from 2021. Completion not confirmed","Infraestrutura da mina, a partir de 2021. Conclusão não confirmada","Infraestructura de la mina, desde 2021. Finalización no confirmada"
+serra verde,"Steel tanks, silos and ducts only","Apenas tanques, silos e dutos de aço","Solo tanques, silos y ductos de acero"
+serra verde,Laboratory only,Apenas o laboratório,Solo el laboratorio
+serra verde,Ministry of Mines and Energy (MME),Ministério de Minas e Energia (MME),Ministerio de Minas y Energía (MME)
+serra verde,"Grants mining concessions, and can cancel them",Concede as lavras e pode cancelá-las,Otorga las concesiones mineras y puede cancelarlas
+serra verde,National Mining Agency (ANM),Agência Nacional de Mineração (ANM),Agencia Nacional de Minería (ANM)
+serra verde,"Can inspect the mine, fine the company and order work to stop","Pode fiscalizar a mina, multar a empresa e mandar parar os trabalhos","Puede inspeccionar la mina, multar a la empresa y ordenar que se detengan los trabajos"
+serra verde,SEMAD Goiás (state environment agency),SEMAD Goiás (secretaria estadual de meio ambiente),SEMAD Goiás (secretaría estatal de medio ambiente)
+serra verde,"Grants and renews the environmental operating licence (No. 225/2023), valid until 18 October 2028","Concede e renova a licença ambiental de operação (nº 225/2023), válida até 18 de outubro de 2028","Otorga y renueva la licencia ambiental de operación (n.º 225/2023), válida hasta el 18 de octubre de 2028"
+serra verde,Federal environment agency (IBAMA),Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis (IBAMA),Agencia federal de medio ambiente (IBAMA)
+serra verde,"Handed the environmental licensing of this mine to the state of Goiás in December 2023, for 10 years","Passou o licenciamento ambiental desta mina ao estado de Goiás em dezembro de 2023, por 10 anos","Traspasó el licenciamiento ambiental de esta mina al estado de Goiás en diciembre de 2023, por 10 años"
+serra verde,National Nuclear Safety Authority (ANSN),Autoridade Nacional de Segurança Nuclear (ANSN),Autoridad Nacional de Seguridad Nuclear (ANSN)
+serra verde,"In charge of nuclear licensing and inspection since August 2025, when it took over from CNEN","Responsável pelo licenciamento e pela fiscalização nuclear desde agosto de 2025, quando assumiu o lugar da CNEN","A cargo de las licencias y la inspección nuclear desde agosto de 2025, cuando reemplazó a la CNEN"
+serra verde,National Council for Critical and Strategic Minerals (CIMCE),Conselho Nacional para Industrialização de Minerais Críticos e Estratégicos (CIMCE),Consejo Nacional para la Industrialización de Minerales Críticos y Estratégicos (CIMCE)
+serra verde,"Approves changes of control at companies with rights to critical minerals, since September 2026","Aprova mudanças de controle em empresas com direitos sobre minerais críticos, desde setembro de 2026","Aprueba los cambios de control en empresas con derechos sobre minerales críticos, desde septiembre de 2026"
+serra verde,US International Development Finance Corporation (DFC),Corporação Financeira dos EUA para o Desenvolvimento Internacional (DFC),Corporación Financiera de EE. UU. para el Desarrollo Internacional (DFC)
+serra verde,"As lender, had to approve the 2026 sale. Can name a director of the company that holds the mine","Como credora, precisou aprovar a venda de 2026. Pode indicar um membro do conselho de administração da empresa que tem a mina","Como acreedora, tuvo que aprobar la venta de 2026. Puede nombrar a un miembro del directorio de la empresa que tiene la mina"
+serra verde,US Department of War (Department of Defense),Departamento de Guerra dos EUA (Departamento de Defesa),Departamento de Guerra de EE. UU. (Departamento de Defensa)
+serra verde,"Must approve changes of control of the company that sells the output, with some exceptions, and its directors from outside the United States","Precisa aprovar as mudanças de controle da empresa que vende a produção, com algumas exceções, e os membros do conselho dela que são de fora dos Estados Unidos","Debe aprobar los cambios de control de la empresa que vende la producción, con algunas excepciones, y a los miembros de su directorio que son de fuera de Estados Unidos"
+serra verde,"Buys the output, with money from the US government and private investors. Can buy the company that holds the mine if certain events happen, such as mining stopping for 60 days","Compra a produção, com dinheiro do governo dos EUA e de investidores privados. Pode comprar a empresa que tem a mina se certos eventos acontecerem, como a mineração parar por 60 dias","Compra la producción, con dinero del gobierno de EE. UU. y de inversionistas privados. Puede comprar la empresa que tiene la mina si ocurren ciertos hechos, como que la minería se detenga por 60 días"
+serra verde,"More than this was raised over 16 years, up to April 2026, says the owner","Mais do que isto foi captado em 16 anos, até abril de 2026, segundo a dona","Se recaudó más que esto en 16 años, hasta abril de 2026, según la dueña"
+serra verde,"Shares, sold in 2026","Ações, vendidas em 2026","Acciones, vendidas en 2026"
+serra verde,"Preferred shares, repaid","Ações preferenciais, quitadas","Acciones preferentes, reembolsadas"
+serra verde,National Nuclear Energy Commission,Comissão Nacional de Energia Nuclear,Comisión Nacional de Energía Nuclear

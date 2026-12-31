@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../../tools'))
 import project_page
 
-VERSION, DATE = '0.13', '31 December 2026'
+VERSION, DATE = '0.14', '31 December 2026'
 FONT = base64.b64encode(open(os.path.join(HERE, 'schibsted-grotesk-latin-wght-normal.woff2'), 'rb').read()).decode()
 SUN = '<svg viewBox="0 0 40 24" width="44" height="26" class="sun"><clipPath id="s"><rect width="40" height="18"/></clipPath><circle cx="20" cy="18" r="11" fill="#e8c46e" clip-path="url(#s)"/><path d="M2 18H38" stroke="#fff" stroke-width="1.6"/><rect x="12" y="21" width="16" height="2" rx="1" fill="#8cc0d8"/></svg>'
 
@@ -157,7 +157,7 @@ page('Rules', 'Every fact has a source and a date.', '''
     ('Links disappear', 'Save an archived copy of every link.'),
     ('Corrections', 'Public and dated. The old value stays in the change log, so anyone who cited it can see what changed. Nothing is changed silently.'),
     ('Reports from readers', 'Through “Send a source”, at the bottom of every page. Every report of an error gets an answer.'),
-    ('Languages', 'English is the reference. Portuguese is live; Spanish waits for a native reader. The site can’t be updated while a translation is missing. Names of companies and places, and source titles, stay in the original.'),
+    ('Languages', 'English is the reference. Portuguese and Spanish are live; a native speaker still has to read the Spanish. The site can’t be updated while a translation is missing. Names of companies and places, and source titles, stay in the original.'),
     ('Style', 'Plain words, short sentences. Describe; don’t advocate. No judging adjectives.'),
     ('Independence', 'No money from the companies or governments the site covers. All funding is listed on About. The same rules for every country.')]) + '</div>')
 
@@ -219,13 +219,13 @@ page('Decisions and history', '', table(['Decision, all in December 2026', 'Why'
     ['Name: cosmosmello, for now', 'You already own the domain; a final name can come later'], ['Launch with 3 projects', 'Three excellent pages beat thirty thin ones'],
     ['Data in a Google Sheet, site on Vercel, master copy in GitHub', 'Easy to edit, free to run, every version kept'], ['Weekly research, published only after approval', 'Speed from automation, trust from your review'],
     ['Location map on each project page; corridors, compare, email and videos come later', 'The map helps now; the rest needs dozens of projects'], ['Data free under CC BY 4.0; no paywall, no ads', 'Citations are the point; ads cheapen research'],
-    ['English is the reference; Portuguese is live; Spanish, How to cite and data downloads wait', 'Each returns when it is checked'], ['New Blueprint version only when the structure or the look changes', 'Weekly data updates leave both alone'],
+    ['English is the reference; Portuguese and Spanish are live; How to cite and data downloads wait', 'Each returns when it is ready'], ['New Blueprint version only when the structure or the look changes', 'Weekly data updates leave both alone'],
     ['Scope: any project, anywhere, that involves a country of the Americas and crosses a border', 'Replaces “projects in the Americas”; purely domestic projects stay out'],
     ['Fill the site country by country: United States, Brazil, then by size of economy', 'One person checks everything, so it grows at a pace that can be trusted'], ['Cards are projects, pills are buttons, color means status', 'People see at once where to click'],
     ['The standard project page (the Template) is the page of every project; the database is built from it', 'Show what matters first, then look for exactly that data'],
     ['No Timeline page yet, no Template page; a “Prototype” line on every page', 'Fewer pages until the checked data is in']], '60% 40%', 'dec') + '''<style>.dec th,.dec td{font-size:16px;line-height:22px;padding-top:4px;padding-bottom:4px}.dec tbody th{font-weight:600}.hist{display:grid;grid-template-columns:repeat(7,1fr);gap:12px 20px}.hist p{font-size:14px;line-height:19px}</style>
 <div class="panel"><h2 style="margin-bottom:12px">Version history</h2><ol class="hist">''' + ''.join(f'<li><p class="big" style="font-size:28px;line-height:32px">{v}</p><p class="m" style="margin-bottom:6px">{d} December</p><p>{t}</p></li>' for v, d, t in [
-    ('0.1 to 0.7', '13 to 29', 'From 3 projects to 39; maps, status colors, the Template and its look'), ('0.8', 29, 'New scope and headline; Template is the project page'), ('0.9', 30, 'New look; new Home with a moving map; every project uses the Template'), ('0.10', 30, 'Money: one line for each funder, its payments behind a button'), ('0.11', 30, 'Simpler Home: country shapes and three drawn cards'), ('0.12', 30, 'White look with thin lines on every page; yellow source row everywhere; maps without borders'), ('0.13', 31, 'Portuguese, with a switch in the top bar; fewer lines on Home')]) + '''</ol></div>
+    ('0.1 to 0.8', '13 to 29', 'From 3 projects to 39; maps, status colors, the Template, new scope'), ('0.9', 30, 'New look; new Home with a moving map; every project uses the Template'), ('0.10', 30, 'Money: one line for each funder, its payments behind a button'), ('0.11', 30, 'Simpler Home: country shapes and three drawn cards'), ('0.12', 30, 'White look with thin lines on every page; yellow source row everywhere; maps without borders'), ('0.13', 31, 'Portuguese, with a switch in the top bar; fewer lines on Home'), ('0.14', 31, 'Spanish')]) + '''</ol></div>
 <p><b>To update it:</b> <span class="m">change the site and the Blueprint in the same step, give it a new version number, and save a copy in Drive and in GitHub.</span></p>''')
 
 

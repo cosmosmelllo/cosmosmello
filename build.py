@@ -28,7 +28,7 @@ SECTORS = {'Transport': 'river', 'Energy': 'solimoes', 'Mining': 'laterite', 'Di
 # Parent groups. The data holds only the subgroup (for example Transport); the parent is worked out here.
 GROUPS = {'Infrastructure': ['Transport', 'Energy', 'Digital', 'Water', 'Public works'], 'Mining': ['Mining'], 'Finance': ['Finance']}
 SHOW_TIMELINE = False  # the Timeline page waits, with its data kept in agreements.csv; True brings back the page and its links
-LANGUAGES = ['pt']  # translations that are live; Spanish ('es') is written and checked, and waits for a native speaker to read it
+LANGUAGES = ['pt', 'es']  # translations that are live; a native speaker has not read the Spanish yet
 PROTOTYPE = True  # the line at the top of every page; False removes it when the checked data is in
 STATUSES = ['Announced', 'In licensing', 'Licensed', 'Under construction', 'Operating', 'Suspended', 'Cancelled']
 REQUIRED = {

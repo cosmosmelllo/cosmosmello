@@ -78,11 +78,19 @@ def _names(codes, land, lines):
     return out
 
 
+def _fade(w, h):
+    """White gradients over the neighboring land, under the host country, so the map has no edges."""
+    side = lambda k, x1, y1, x2, y2: f'<linearGradient id="fade{k}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    a, b = round(w * .2), round(h * .22)
+    return ('<defs>' + side(1, 0, 0, 1, 0) + side(2, 1, 0, 0, 0) + side(3, 0, 0, 0, 1) + side(4, 0, 1, 0, 0) + '</defs>'
+            f'<path fill="url(#fade1)" d="M0 0H{a}V{h}H0Z"/><path fill="url(#fade2)" d="M{w} 0H{w - a}V{h}H{w}Z"/><path fill="url(#fade3)" d="M0 0H{w}V{b}H0Z"/><path fill="url(#fade4)" d="M0 {h}H{w}V{h - b}H0Z"/>')
+
+
 def _map(d, W=W, H=H, dots=()):
     """The host countries in yellow with the project's site or route; all the Americas when the record is blank.
 
     dots: [(lat, lon, data attributes, name)], small marks for the map of all projects.
-    One host: the map frames the whole country. Several hosts: it frames the site or route, so the crossing is visible.
+    The map frames the whole host country, or all of them when there are several. The land around fades into the white page.
     """
     shapes = mapsvg._load()
     codes = d.get('host') or []
@@ -92,11 +100,11 @@ def _map(d, W=W, H=H, dots=()):
     ats = [at] if isinstance(at, tuple) else list(at or [])
     marks = [p for ln in route for p in ln] or ats
     if len(hosts) > 1 and marks:
-        lats, lons = [p[0] for p in marks], [p[1] for p in marks]
-        cx, cy = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
-        half = max((max(lons) - min(lons)) * .85, (max(lats) - min(lats)) * 1.2, 11)
-        rings = [[(cx - half, cy), (cx + half, cy)]]
-        ref = rings[0]
+        rings = [max((r for r in shapes[h] if c != 'US' or sum(p[0] for p in r) / len(r) > -130), key=len) for c, h in zip(codes, hosts)]
+        rings = [[(x, min(y, 71)) for x, y in r] for r in rings]
+        if 'US' in codes and 'CA' in codes:  # leave room for Alaska at the top
+            rings.append([(-141, 71), (-156, 71)])
+        ref = [p for r in rings for p in r]
     elif hosts:
         rings = shapes[hosts[0]]
         if codes[0] == 'US':  # frame the contiguous states
@@ -147,7 +155,7 @@ def _map(d, W=W, H=H, dots=()):
     marks_svg = ''.join('<circle cx="{}" cy="{}" r="8"/>'.format(*place(lon, lat)) for lat, lon in ends)
     what = 'route' if route else 'position'
     label = f'Map of the Americas with the position of {len(dots)} projects' if dots else f'Map showing the {what} of {d["name"]}' if marks and d.get('name') else 'Map of the Americas, with no project marked'
-    return f'<svg class="pp-map" viewBox="0 0 {W} {H}" role="img" aria-label="{label}"><path class="pp-near" d="{near}"/>{own}{line}{marks_svg}{small}{names}</svg>'
+    return f'<svg class="pp-map" viewBox="0 0 {W} {H}" role="img" aria-label="{label}"><path class="pp-near" d="{near}"/>{_fade(W, H)}{own}{line}{marks_svg}{small}{names}</svg>'
 
 
 def _facts(rows):
@@ -236,6 +244,16 @@ def _status(d):
 {stop}<p class="pp-small pp-dates">{opening}<span>Confirmed on {d.get('confirmed', 'date')}</span></p>'''
 
 
+def _sources(items):
+    """The first four sources; the others open with a button when there are more than five."""
+    show = items if len(items) < 6 else items[:4]
+    out = '<ol class="pp-sources">' + ''.join(f'<li>{s}</li>' for s in show) + '</ol>'
+    if len(items) > len(show):
+        rest = ''.join(f'<li>{s}</li>' for s in items[4:])
+        out += f'<details class="pp-more"><summary><span class="shut">See all {len(items)} sources</span><span class="open">Show fewer</span></summary><ol class="pp-sources" start="5">{rest}</ol></details>'
+    return out
+
+
 def render(d):
     blank = not d
 
@@ -267,7 +285,7 @@ def render(d):
     run = f'<p>{val("operator", "Organization name")}</p>' + (f'<span>Runs the project day to day{"<br>" + ends if ends else ""}</span>' if blank or d.get('operator') else '')
     sample = [('Organization name', 'Public', 'What it can approve, change or stop'), ('Organization name', 'Private', 'What it can approve, change or stop')]
     auth = ''.join(f'<tr><th scope="row">{_two((n, k))}</th><td>{p}</td></tr>' for n, k, p in (sample if blank else d.get('authorities', []))) or f'<tr><th scope="row">{NOT_FOUND}</th><td></td></tr>'
-    sources = ''.join(f'<li>{s}</li>' for s in ([f'Title of the source. Publisher, date. <span class="pp-tag">{t}</span>' for t in SOURCE_TYPES] if blank else d.get('sources', []))) or f'<li>{NOT_FOUND}</li>'
+    sources = _sources([f'Title of the source. Publisher, date. <span class="pp-tag">{t}</span>' for t in SOURCE_TYPES] if blank else d.get('sources') or [NOT_FOUND])
     note = 'Shares on date' if blank else d.get('owners_note', '')
     where = 'Exact or approximate position.' if blank else 'Approximate route.' if d.get('route') else 'Approximate position.' if d.get('at') else ''
     return f'''<section class="pp-hero"><div class="wrap">
@@ -284,6 +302,6 @@ def render(d):
 <p class="pp-small pp-gap">{note}</p></section>
 <section class="pp-sec"><h2>Authorities</h2><table class="pp-table pp-auth"><thead><tr><th scope="col">Organization</th><th scope="col">Power over the project</th></tr></thead><tbody>{auth}</tbody></table></section>
 {_money(d)}
-<section class="pp-sec"><h2>Sources</h2><ol class="pp-sources">{sources}</ol></section>
+<section class="pp-sec"><h2>Sources</h2>{sources}</section>
 <p class="pp-small pp-record">Record {d.get('record', 'number')}. Last checked {d.get('checked', 'date')}.</p>
 </div>'''

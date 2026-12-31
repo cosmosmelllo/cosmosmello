@@ -233,9 +233,9 @@ def source_link(about='', gaps=()):
     return e(href)
 
 
-def tell_band(about='', gaps=()):
-    """The invitation to send a source, at the bottom of every page. Home has it inside its last section."""
-    return f'''<aside class="tell" aria-labelledby="tell"><div class="wrap"><div><h2 id="tell">Have a source? Tell us.</h2><p>Send a document that fills a gap or corrects a mistake.</p></div><a href="{source_link(about, gaps)}">Send a source</a></div></aside>'''
+def source_row(about='', gaps=()):
+    """The yellow row at the bottom of every page: the promise, and the button to send a source."""
+    return f'''<aside class="plain" aria-labelledby="source-row"><div class="wrap"><div><h2 id="source-row">Every fact has a source.</h2><p>When we can’t find one, we say so. If you have it, tell us.</p></div><div class="browse"><a class="btn" href="{source_link(about, gaps)}">Send a source</a><a class="btn line" href="/about/#methodology">How it works</a></div></div></aside>'''
 
 
 def page(path, title, body, desc='An open, sourced repository of the projects that connect the Americas to the world, and the money behind them.', active='', about='', gaps=()):
@@ -253,18 +253,18 @@ def page(path, title, body, desc='An open, sourced repository of the projects th
 <meta name="description" content="{e(desc)}">
 <link rel="preload" href="/assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/project.css">
+<link rel="stylesheet" href="/assets/{'home' if path == '/' else 'project'}.css">
 </head>
-<body{' class="home"' if path == '/' else ''}>
+<body class="{'home' if path == '/' else 'list' if path == '/projects/' else 'about' if path == '/about/' else 'project'}">
 {banner}
 <header class="masthead"><div class="wrap head">
-<a class="brand" href="/">{SUN_MARK.format(c='h', c2='#ffffff')}<span>cosmosmello</span></a>
+<a class="brand" href="/">{SUN_MARK.format(c='h', c2='#111111')}<span>cosmosmello</span></a>
 <nav aria-label="Main">{nav}</nav>
 </div></header>
 <main id="main">
 {body}
 </main>
-{'' if path == '/' else tell_band(about, gaps)}
+{source_row(about, gaps)}
 <footer class="foot"><div class="wrap">
 <div class="foot-top">
 <div class="foot-brand"><span class="brand dark">{SUN_MARK.format(c='f', c2='#191e1a')}<span>cosmosmello</span></span><p>Independent research project, Los Angeles and Manaus.</p></div>
@@ -330,7 +330,7 @@ def event_list(evs, show_project=True):
 if os.path.exists(OUT):
     shutil.rmtree(OUT)
 os.makedirs(os.path.join(OUT, 'assets'))
-for name in ('site.css', 'project.css', 'schibsted-grotesk.woff2', 'mikael-mello.jpg'):
+for name in ('site.css', 'home.css', 'project.css', 'schibsted-grotesk.woff2', 'mikael-mello.jpg'):
     shutil.copy(os.path.join(ROOT, 'assets', name), os.path.join(OUT, 'assets', name))
 
 latest_date = max([r['last_checked'] for r in live] or [TODAY])
@@ -451,7 +451,6 @@ home = f'''
 {picture}
 <ul class="posters">{cards}</ul>
 <div class="browse"><a class="btn" href="/projects/">See all projects</a>{'<span class="muted">Example data for now. It changes as real projects are added.</span>' if PROTOTYPE else ''}</div></div></section>
-<section class="sec plain" id="about"><div class="wrap"><div><h2>Every fact has a source.</h2><p>When we can’t find one, we say so. If you have it, tell us.</p></div><div class="browse"><a class="btn" href="{source_link()}">Send a source</a><a class="btn line" href="/about/">How it works</a></div></div></section>
 {worldmap.SCRIPT}'''
 page('/', 'cosmosmello: the projects that connect the Americas to the world', home)
 
